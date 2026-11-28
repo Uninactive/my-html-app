@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Games Backlog</title>
+<style>
+:root{--bg:#12141a;--panel:#1b1e27;--panel2:#242836;--line:#32374a;--text:#e8eaf2;--mute:#8b91a8;--accent:#6c8cff;--danger:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:20px;margin:0 12px 0 0}
+.statbox{display:flex;flex-direction:column;gap:2px}
+.titlebox{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.titlebox h1{margin:0}
+.home{padding:48px 18px}
+.homewrap{max-width:900px;margin:0 auto}
+.homewrap h2{font-size:30px;margin:0 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:22px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.tile:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.ticon{font-size:34px;line-height:1}
+.tname{font-size:18px;font-weight:650}
+.tsub{color:var(--mute);font-size:13px}
+textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;resize:vertical;width:100%;font-size:14px}
+.stat{color:var(--mute);font-size:13px}
+button,select,input,textarea{font:inherit;color:var(--text)}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.danger{color:var(--danger)}
+button.sm{padding:3px 8px;font-size:12px}
+input[type=text],input[type=search],input[type=number],input[type=date],input[type=url],select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+#q{flex:1;min-width:200px;max-width:380px}
+.controls{margin-top:10px}
+.spacer{flex:1}
+.num{width:80px}
+main{padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;position:relative}
+.card>.cover{border-radius:11px 11px 0 0}
+/* card outlines: Mod = yellow, Recomp/Pirated/Emulated = teal, has DLC = purple.
+   The first color that applies is the border; if a second applies it is the thin outer ring. */
+.card.outl{border-color:var(--o1);box-shadow:0 0 0 1px var(--o2)}
+.card.outl:hover{border-color:var(--o1);box-shadow:0 0 0 1px var(--o2),0 10px 28px rgba(0,0,0,.55)}
+.adddlc{position:absolute;top:8px;right:10px;font-size:10px;padding:1px 6px;border-radius:6px;line-height:1.5;color:var(--mute)}
+.adddlc:hover{color:var(--text)}
+.info .title{padding-right:42px}
+.fly{display:none;position:absolute;top:0;z-index:30;padding:0 10px;width:max-content}
+.card:hover>.fly.on{display:block}
+.fly.right{left:100%}
+.fly.left{right:100%}
+.flyin{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid #4b2478;border-radius:12px;padding:10px;box-shadow:0 0 0 1px #4b2478,0 12px 32px rgba(0,0,0,.6)}
+.fly.left .flyin{justify-content:flex-end}
+.mini{width:var(--mw,150px);background:var(--panel);border:1px solid #4b2478;box-shadow:0 0 0 1px #4b2478;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .12s ease,border-color .12s ease}
+.mini:hover{transform:scale(1.04)}
+.tog{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;padding:2px 0;color:var(--text);font-size:14px}
+.tog:hover{border:0}
+.sw{width:44px;height:24px;border-radius:999px;background:#4a5068;position:relative;flex:none;transition:background .18s}
+.knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tog.on .sw{background:#2fbf71}
+.tog.on .knob{transform:translateX(20px)}
+.mini .info{padding:8px 9px 10px;gap:5px}
+.mini .info .title{padding-right:0;font-size:13px}
+.mini .info .stars{pointer-events:none}
+.mini .info .star{font-size:14px}
+.mini .info .chip{font-size:10.5px;padding:1px 7px}
+.mini .info .meta{font-size:11px}
+.mini .info .price{font-size:12px;right:9px;bottom:8px}
+#spinOv{position:fixed;inset:0;z-index:100;background:rgba(8,9,13,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center}
+#spinOv[hidden]{display:none}
+.spinbox{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(920px,94vw)}
+.spinhead{font-size:18px;font-weight:700}
+.spinwin{position:relative;overflow:hidden;width:100%;height:240px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.spinwin::before,.spinwin::after{content:'';position:absolute;top:0;bottom:0;width:90px;z-index:2;pointer-events:none}
+.spinwin::before{left:0;background:linear-gradient(90deg,var(--panel),transparent)}
+.spinwin::after{right:0;background:linear-gradient(270deg,var(--panel),transparent)}
+.spintrack{display:flex;align-items:center;height:100%;will-change:transform}
+.spi{flex:none;width:130px;height:195px;margin:0 6px;border-radius:10px;overflow:hidden;position:relative;background:var(--panel2);border:1px solid var(--line);transition:transform .3s ease,box-shadow .3s ease}
+.spi img{width:100%;height:100%;object-fit:cover;display:block}
+.spi .ph{height:100%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:var(--mute)}
+.spi .sn{position:absolute;left:0;right:0;bottom:0;padding:20px 6px 6px;font-size:11px;font-weight:650;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.spi.win{transform:scale(1.12);box-shadow:0 0 0 3px var(--accent),0 0 28px rgba(108,140,255,.8);z-index:1}
+.spinmark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--accent);z-index:3;box-shadow:0 0 10px var(--accent)}
+.spinname{font-size:20px;font-weight:700;min-height:28px;text-align:center}
+.sidegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.sidel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sidel .stars{display:flex}
+.sider{display:flex;flex-direction:column;min-width:0}
+.sider textarea{flex:1;min-height:170px;resize:vertical}
+@media(max-width:560px){.sidegrid{grid-template-columns:1fr}}
+.dlcrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:4px}
+.dthumb{width:84px;cursor:pointer;color:var(--text);font-size:11px;line-height:1.25}
+.dthumb .dc{aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:700;font-size:26px;margin-bottom:3px}
+.dthumb:hover .dc{border-color:var(--accent)}
+.dthumb .dc img{width:100%;height:100%;object-fit:cover}
+.dadd{width:84px;aspect-ratio:2/3;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);padding:4px}
+.card.hidden{opacity:.45}
+/* finished games / watched movies fade like hidden ones; only the cover and info fade so the DLC hover box stays clear */
+.card.done>.cover,.card.done>.info{opacity:.45;transition:opacity .15s ease}
+.card.done:hover>.cover,.card.done:hover>.info{opacity:1}
+.card{transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.card:hover{transform:scale(1.03);z-index:2;border-color:var(--accent);box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.card:hover .acts{opacity:1}
+.cover{aspect-ratio:2/3;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover .ph{font-size:46px;color:var(--mute);font-weight:700}
+.acts{position:absolute;bottom:6px;right:6px;display:flex;gap:4px;justify-content:flex-end}
+.badge.bl{top:auto;bottom:6px;max-width:calc(100% - 12px)}
+.badge.tr{left:auto;right:6px}
+.badge .free{background:rgba(214,51,108,.5)}
+.acts button{background:#000b;backdrop-filter:blur(4px);padding:4px 7px;font-size:12px}
+.badge{position:absolute;top:6px;left:6px;display:flex;gap:4px;flex-wrap:wrap}
+.badge span{background:rgba(0,0,0,.5);backdrop-filter:blur(3px);border-radius:6px;padding:1.65px 5.5px;font-size:9.35px;font-weight:700;border-radius:5.5px}
+.badge .vr{background:rgba(166,124,0,.5)}
+.badge .dlc{background:rgba(75,36,120,.5)}
+.badge .mod{background:rgba(255,230,0,.5);color:#fff;text-shadow:0 1px 2px #000}
+.badge .mp{background:rgba(31,163,122,.5)}
+.badge .sp{background:rgba(47,111,214,.5)}
+.info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:7px}
+.title{font-weight:650;font-size:15px;line-height:1.25}
+.meta{color:var(--mute);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--c,#666);background:color-mix(in srgb,var(--c,#666) 20%,transparent);border-radius:999px;padding:1px 8px;font-size:11.5px;white-space:nowrap}
+.stars{display:inline-flex;gap:1px}
+.info .chips{gap:calc(4px*var(--cs,1))}
+.card>.info{flex:1}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:auto}
+.info{position:relative}
+.foot.hasp{min-height:18px}
+.price{position:absolute;right:12px;bottom:10px;font-weight:700;font-size:13px;line-height:18px;color:#5fd68a;white-space:nowrap}
+.info .chip{font-size:calc(11.5px*var(--cs,1));padding:1px calc(8px*var(--cs,1))}
+.chip .pre{opacity:.65;margin-right:4px}
+.rl{color:var(--mute);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;width:64px;flex:none;padding-top:4px}
+.chips.lab{flex-wrap:nowrap;align-items:flex-start}
+.cw{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
+.star{cursor:pointer;font-size:17px;color:#475;user-select:none;line-height:1}
+.star.on{color:#ffc83d}
+.fwrap{position:relative;display:flex;gap:8px;align-items:center}
+.fpanel{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:min(580px,92vw);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 12px 36px #000b}
+.fwrap.open .fpanel{display:block}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.fld select,.fld input{font-size:14px;color:var(--text)}
+.fld .num{width:100%}
+.cnt{background:var(--accent);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700;margin-left:4px}
+.saved{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.savedlist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sf{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.sf.act{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.sf button{border:0;border-radius:0;background:none;padding:4px 10px;font-size:12.5px}
+.sf button.x{padding:4px 7px;color:var(--mute)}
+.sf button:hover{background:#ffffff14}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
+.empty{text-align:center;color:var(--mute);padding:70px 10px}
+/* multiselect */
+.ms{position:relative;display:inline-block;min-width:150px}
+.ms.full{display:block}
+.ms-btn{width:100%;display:flex;flex-wrap:wrap;gap:4px;align-items:center;text-align:left;background:var(--panel);min-height:34px;padding:4px 26px 4px 8px;position:relative}
+.ms-btn .ph{color:var(--mute)}
+.ms-btn .car{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.ms-panel{display:none;position:absolute;z-index:50;left:0;top:calc(100% + 4px);min-width:100%;width:max-content;max-width:300px;max-height:240px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 10px 30px #000a}
+.ms.open .ms-panel{display:block}
+.opt{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:pointer}
+.opt:hover{background:#ffffff12}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+/* dialogs */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;width:min(720px,94vw);max-height:92vh}
+dialog::backdrop{background:#000a}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:5}
+.dh h2{margin:0;font-size:17px}
+.db{padding:16px 18px;overflow:visible}
+.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:var(--panel)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg .w{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+label.f>input,label.f>select{color:var(--text);font-size:14px}
+.imgrow{display:flex;gap:12px;align-items:flex-start}
+.prev{width:100px;aspect-ratio:2/3;background:var(--panel2);border-radius:8px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:11px;text-align:center}
+.prev img{width:100%;height:100%;object-fit:cover}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button.act{background:var(--accent);border-color:var(--accent);color:#fff}
+.lr{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.lr input[type=text]{flex:1}
+.hint{color:var(--mute);font-size:12px}
+.check{display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px;flex-direction:row}
+@media(max-width:560px){.fg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="home" class="home">
+  <div class="homewrap">
+    <h2>Home</h2>
+    <p class="hint">Pick where you want to go.</p>
+    <div class="tiles">
+      <button type="button" class="tile" id="tileMovies">
+        <span class="ticon">🎬</span>
+        <span class="tname">Movies Backlog</span>
+        <span class="tsub" id="tileMovieCount"></span>
+      </button>
+      <button type="button" class="tile" id="tileBacklog">
+        <span class="ticon">🎮</span>
+        <span class="tname">Games Backlog</span>
+        <span class="tsub" id="tileCount"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<div id="backlogView" hidden>
+<header>
+  <div class="row">
+    <div class="titlebox"><button type="button" class="sm" id="homeBtn">← Home</button><h1>🎮 Games Backlog</h1></div>
+    <div class="statbox"><span class="stat" id="stat"></span><span class="stat" id="spent"></span></div>
+    <span class="spacer"></span>
+    <button class="primary" id="addBtn">＋ Add game</button>
+    <button id="manageBtn">⚙ Edit dropdowns</button>
+    <button id="exportBtn">Export</button>
+    <button id="importBtn">Import</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+  <div class="row controls">
+    <input type="search" id="q" placeholder="Search games, genres, platforms…">
+    <select id="sort" title="Sort"></select>
+    <select id="vis" title="Hidden games">
+      <option value="hide">Hide hidden games</option>
+      <option value="all">Show all (incl. hidden)</option>
+      <option value="only">Only hidden games</option>
+    </select>
+    <div class="fwrap" id="fwrap">
+      <button type="button" id="fBtn">⚗ Filters <span id="fCount" class="cnt" hidden></span></button>
+      <button type="button" id="randBtn" title="Open a random game from the current list" aria-label="Random game" style="font-size:16px;padding:5px 10px">🎲</button>
+      <div class="fpanel" id="fpanel">
+        <div class="saved">
+          <div class="fld">Saved filters</div>
+          <div class="savedlist" id="savedList"></div>
+          <div class="row"><input type="text" id="sfName" placeholder="Name the current filters…" style="flex:1"><button type="button" class="sm primary" id="sfSave">Save current filters</button></div>
+        </div>
+        <div class="fgrid" id="filters"></div>
+        <div class="fgrid" style="margin-top:10px">
+          <div class="fld">VR
+            <select id="vrf"><option value="">VR &amp; non-VR</option><option value="vr">VR only</option><option value="nonvr">Non-VR only</option></select>
+          </div>
+          <div class="fld">Multiplayer
+            <select id="mpf"><option value="">Any</option><option value="mp">Multiplayer only</option><option value="notmp">Not multiplayer only</option></select>
+          </div>
+          <div class="fld">Singleplayer
+            <select id="spf"><option value="">Any</option><option value="sp">Singleplayer only</option><option value="notsp">Not singleplayer only</option></select>
+          </div>
+          <div class="fld" style="grid-column:1/-1">DLC display
+            <button type="button" id="dlcTog" class="tog" role="switch" aria-checked="false"><span class="sw"><span class="knob"></span></span><span class="tl"></span></button>
+          </div>
+          <div class="fld">HLTB hours (min – max)
+            <div class="row"><input type="number" id="hmin" class="num" placeholder="min" min="0" step="0.5"><input type="number" id="hmax" class="num" placeholder="max" min="0" step="0.5"></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px"><button type="button" class="sm" id="clearF">Clear all filters</button><span class="spacer"></span><button type="button" class="sm primary" id="fDone">Done</button></div>
+      </div>
+    </div>
+  </div>
+</header>
+<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>No games match. Add one or clear your filters.</div></main>
+</div>
+
+<div id="spinOv" hidden>
+  <div class="spinbox">
+    <div class="spinhead">🎲 Picking a random game…</div>
+    <div class="spinwin" id="spinWin"><div class="spintrack" id="spinTrack"></div><div class="spinmark"></div></div>
+    <div class="spinname" id="spinName">&nbsp;</div>
+    <button type="button" class="sm" id="spinSkip">Skip (Esc)</button>
+  </div>
+</div>
+
+<div id="moviesView" hidden>
+<header>
+  <div class="row">
+    <div class="titlebox"><button type="button" class="sm" id="mvHomeBtn">← Home</button><h1>🎬 Movies Backlog</h1></div>
+    <span class="stat" id="mvStat"></span>
+    <span class="spacer"></span>
+    <button class="primary" id="mvAdd">＋ Add movie</button>
+    <button id="mvManage">⚙ Edit dropdowns</button>
+  </div>
+  <div class="row controls">
+    <input type="search" id="mvQ" placeholder="Search movies, genres, notes…" style="flex:1;min-width:200px;max-width:380px">
+    <select id="mvSort" title="Sort">
+      <option value="added">Sort: Recently added</option>
+      <option value="az">Sort: Alphabetical A → Z</option>
+      <option value="za">Sort: Alphabetical Z → A</option>
+      <option value="runAsc">Sort: Runtime lowest → highest</option>
+      <option value="runDesc">Sort: Runtime highest → lowest</option>
+      <option value="status">Sort: Status (dropdown order)</option>
+      <option value="relNew">Sort: Release date newest</option>
+      <option value="relOld">Sort: Release date oldest</option>
+      <option value="rating">Sort: Rating highest</option>
+    </select>
+    <select id="mvVis" title="Hidden movies">
+      <option value="hide">Hide hidden movies</option>
+      <option value="all">Show all (incl. hidden)</option>
+      <option value="only">Only hidden movies</option>
+    </select>
+    <span class="row" id="mvFilters"></span>
+  </div>
+</header>
+<main><div class="grid" id="mvGrid"></div><div class="empty" id="mvEmpty" hidden>No movies yet. Click “Add movie” to start your list.</div></main>
+</div>
+
+<dialog id="movieDlg">
+  <div class="dh"><h2 id="mvDlgTitle">Add movie</h2><button type="button" class="sm" id="mvClose">✕</button></div>
+  <div class="db" id="mvBody"></div>
+  <div class="df"><button type="button" class="danger" id="mvDel" style="margin-right:auto">🗑 Delete movie</button><button type="button" id="mvCancel">Cancel</button><button type="button" class="primary" id="mvSave">Save movie</button></div>
+</dialog>
+
+<dialog id="gameDlg">
+  <form method="dialog" id="gameForm" onsubmit="return false">
+    <div class="dh"><h2 id="gameDlgTitle">Add game</h2><button type="button" class="sm" id="gClose">✕</button></div>
+    <div class="db" id="gameBody"></div>
+    <div class="df"><button type="button" class="danger" id="gDel" style="margin-right:auto">🗑 Delete game</button><button type="button" id="gCancel">Cancel</button><button type="button" class="primary" id="gSave">Save game</button></div>
+  </form>
+</dialog>
+
+<dialog id="manageDlg">
+  <div class="dh"><h2>Edit dropdowns</h2><button type="button" class="sm" id="mClose">✕</button></div>
+  <div class="db"><div class="tabs" id="mTabs"></div><div id="mBody"></div></div>
+</dialog>
+
+<script>
+'use strict';
+const STORE='gamesBacklog_v1';
+const LABELS={status:'Status',platform:'Platform',genre:'Genre',subgenre:'Subgenre',type:'Game type',interest:'Interest',format:'Format',view:'Game view',store:'Where bought',mstatus:'Movie status',mgenre:'Movie genre'};
+const mk=(arr)=>arr.map(([n,c])=>({id:n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:n,color:c}));
+const DEFAULTS=()=>({
+  status:mk([['Backlog','#6c8cff'],['Playing','#35c27a'],['Completed','#ffc83d'],['On hold','#ff9f43'],['Dropped','#ff6b6b'],['Wishlist','#b57cff']]),
+  platform:mk([['PC','#4aa3ff'],['PS5','#3b6cff'],['PS4','#2e55c9'],['Xbox Series X|S','#35c27a'],['Switch','#ff5a5f'],['Quest','#8a5cff'],['PSVR2','#5b8cff'],['Steam Deck','#6b7a99']]),
+  genre:mk([['Action','#ff6b6b'],['Adventure','#ff9f43'],['RPG','#b57cff'],['Strategy','#35c2b5'],['Simulation','#6cc24a'],['Puzzle','#4aa3ff'],['Platformer','#ffc83d'],['Shooter','#e0525e'],['Horror','#8b5a8c'],['Racing/Sports','#5fb0b7']]),
+  subgenre:mk([['Roguelike','#ff6b6b'],['Metroidvania','#b57cff'],['Soulslike','#8b91a8'],['JRPG','#ff9fd1'],['Open world','#35c27a'],['Survival','#ff9f43'],['Stealth','#6c8cff'],['Hack and slash','#e0525e'],['Visual novel','#ffc83d'],['Turn-based','#35c2b5'],['Deck builder','#4aa3ff'],['Rhythm','#d46cff']]),
+  type:mk([['Base','#6c8cff'],['DLC','#ff9f43'],['Complete','#35c27a'],['Mod','#ffe135']]),
+  interest:mk([['Low','#8b91a8'],['Medium','#ffc83d'],['High','#ff6b6b']]),
+  format:mk([['Digital','#4aa3ff'],['Physical','#35c27a']]),
+  src:mk([['Recomp','#1f9e8e'],['Emulated','#2bb3a3'],['Pirated','#168a7c']]),   // filter only; ids match the game checkboxes
+  view:mk([['First person','#4aa3ff'],['Third person','#35c27a'],['Top-down','#ff9f43'],['Isometric','#b57cff'],['Side-scrolling','#ffc83d'],['Fixed camera','#ff6b6b'],['Mixed','#8b91a8']]),
+  mstatus:mk([['To watch','#6c8cff'],['Watching','#35c27a'],['Watched','#ffc83d'],['On hold','#ff9f43'],['Dropped','#ff6b6b']]),
+  mgenre:mk([['Action','#ff6b6b'],['Adventure','#ff9f43'],['Animation','#ffc83d'],['Comedy','#6cc24a'],['Crime','#8b91a8'],['Documentary','#35c2b5'],['Drama','#4aa3ff'],['Fantasy','#b57cff'],['Horror','#8b5a8c'],['Mystery','#5b8cff'],['Romance','#ff9fd1'],['Sci-Fi','#35c27a'],['Thriller','#e0525e'],['War','#6b7a99'],['Western','#c98a4b']]),
+  store:mk([['Steam','#4aa3ff'],['Epic Games Store','#8b91a8'],['GOG','#b57cff'],['PlayStation Store','#3b6cff'],['Xbox Store','#35c27a'],['Nintendo eShop','#ff5a5f'],['Meta Quest Store','#8a5cff'],['Humble Bundle','#ff9f43'],['itch.io','#ff6b6b'],['Amazon','#ffc83d'],['GameStop','#e0525e'],['Best Buy','#35c2b5'],['Gift / Other','#6b7a99']])
+});
+let S;
+function load(){
+  try{S=JSON.parse(localStorage.getItem(STORE))}catch(e){S=null}
+  if(!S||!S.lists)S={games:[],lists:DEFAULTS()};
+  const d=DEFAULTS();for(const k in d)if(!S.lists[k])S.lists[k]=d[k];
+  S.games=S.games||[];
+  S.savedFilters=S.savedFilters||[];
+  ensureMod();
+  S.hiddenTags=S.hiddenTags||{};normMovies();   // which tag categories are hidden under the game image
+  S.games.forEach(g=>normGame(g));
+}
+function normGame(g,isDlc){
+  g.stores=g.stores||[];g.platforms=g.platforms||[];g.genres=g.genres||[];g.subgenres=g.subgenres||[];
+  if(isDlc){delete g.dlcs;return}
+  // DLC are full game entries stored inside their parent game (older simple DLC entries are upgraded)
+  g.dlcs=(Array.isArray(g.dlcs)?g.dlcs:[]).map(d=>{
+    const o=Object.assign({id:uid(),title:d.name||'Untitled DLC',img:'',release:'',hltb:null,start:'',end:'',status:'',type:'',interest:'',format:'',vr:false,rating:0,hidden:false,added:Date.now()},d);
+    if(d.done&&!d.status){const s=S.lists.status.find(x=>/^(completed|complete|finished)$/i.test(x.name.trim()));if(s)o.status=s.id}
+    delete o.name;delete o.done;
+    normGame(o,true);return o;
+  });
+}
+function ensureMod(){
+  if(!S.typeRenamed){
+    S.lists.type.forEach(t=>{if(t.name==='Base game')t.name='Base';if(t.name==='Complete game')t.name='Complete'});
+    S.typeRenamed=true;save();
+  }
+  if(S.modAdded)return;
+  if(!S.lists.type.some(t=>t.name.trim().toLowerCase()==='mod'))S.lists.type.push({id:'mod',name:'Mod',color:'#ffe135'});
+  S.modAdded=true;save();
+}
+function save(){
+  try{localStorage.setItem(STORE,JSON.stringify(S))}
+  catch(e){alert('Could not save — browser storage is full. Try using image URLs instead of uploaded images, or export a backup.')}
+}
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const hexA=(h,a)=>{const n=parseInt(String(h).slice(1),16)||0;return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`};
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const item=(k,id)=>S.lists[k].find(i=>i.id===id);
+const nameOf=(k,id)=>item(k,id)?.name||'';
+const chip=(k,id,pre)=>{const i=item(k,id);return i?`<span class="chip" style="--c:${i.color}">${pre?`<span class="pre">${esc(pre)}</span>`:''}${esc(i.name)}</span>`:''};
+const fmtDate=d=>{if(!d)return'';const [y,m,da]=d.split('-').map(Number);return new Date(y,m-1,da).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})};
+
+/* ---------- Multi-select widget ---------- */
+function msel(key,sel,onChange,ph,full){
+  const wrap=el('div','ms'+(full?' full':''));
+  const btn=el('button','ms-btn');btn.type='button';
+  const panel=el('div','ms-panel');
+  wrap.append(btn,panel);
+  function draw(){
+    btn.innerHTML=(sel.length?sel.map(id=>chip(key,id)).join(''):`<span class="ph">${esc(ph)}</span>`)+'<span class="car">▾</span>';
+    panel.innerHTML='';
+    S.lists[key].forEach(it=>{
+      const l=el('label','opt');const cb=document.createElement('input');cb.type='checkbox';cb.checked=sel.includes(it.id);
+      cb.onchange=()=>{if(cb.checked){if(!sel.includes(it.id))sel.push(it.id)}else{const i=sel.indexOf(it.id);if(i>-1)sel.splice(i,1)}onChange&&onChange(sel);draw()};
+      l.append(cb,el('span','dot'),document.createTextNode(it.name));
+      l.querySelector('.dot').style.setProperty('--c',it.color);
+      panel.append(l);
+    });
+    if(!S.lists[key].length)panel.append(el('div','hint','No options yet — add some in “Edit dropdowns”.'));
+  }
+  btn.onclick=e=>{e.stopPropagation();const o=wrap.classList.contains('open');document.querySelectorAll('.ms.open').forEach(x=>x.classList.remove('open'));if(!o)wrap.classList.add('open')};
+  panel.onclick=e=>e.stopPropagation();
+  draw();return wrap;
+}
+document.addEventListener('click',()=>document.querySelectorAll('.ms.open').forEach(x=>x.classList.remove('open')));
+
+/* ---------- Filters / sort ---------- */
+let splitDlc=false;               // true = DLC are listed as their own games
+const parentOf=new WeakMap();     // DLC entry -> its main game (only filled while splitDlc is on)
+const F={status:[],platform:[],genre:[],subgenre:[],type:[],interest:[],format:[],src:[]};
+const SORTS=[
+ ['added','Recently added'],['az','Alphabetical A → Z'],['za','Alphabetical Z → A'],
+ ['hltbAsc','HLTB: lowest → highest'],['hltbDesc','HLTB: highest → lowest'],
+ ['status','Status (dropdown order)'],['genre','Genre (A → Z)'],['subgenre','Subgenre (A → Z)'],
+ ['relNew','Release date: newest'],['relOld','Release date: oldest'],['rating','Rating: highest']
+];
+function buildControls(){
+  const s=$('#sort');const cur=s.value||'added';
+  s.innerHTML=SORTS.map(([v,n])=>`<option value="${v}">Sort: ${n}</option>`).join('');s.value=cur;
+  const f=$('#filters');f.innerHTML='';
+  const defs=[['status','Status'],['genre','Genre'],['subgenre','Subgenre'],['platform','Platform'],['type','Game type'],['interest','Interest'],['format','Format'],['src','Source']];
+  defs.forEach(([k,n])=>{
+    // drop stale ids
+    F[k]=F[k].filter(id=>item(k,id));
+    const w=el('div','fld');w.append(document.createTextNode(n),msel(k,F[k],renderGrid,'Any '+n.toLowerCase(),true));
+    f.append(w);
+  });
+}
+function clearFilters(){for(const k in F)F[k].length=0;$('#hmin').value='';$('#hmax').value='';$('#vrf').value='';$('#mpf').value='';$('#spf').value='';splitDlc=false;syncTog();buildControls();renderGrid()}
+function activeCount(){return Object.values(F).reduce((s,a)=>s+a.length,0)+($('#vrf').value?1:0)+($('#mpf').value?1:0)+($('#spf').value?1:0)+(splitDlc?1:0)+($('#hmin').value?1:0)+($('#hmax').value?1:0)}
+function updateFilterCount(){
+  const n=activeCount();
+  const c=$('#fCount');c.textContent=n;c.hidden=!n;
+  drawSaved();
+}
+/* ---------- Saved filters ---------- */
+function currentFilter(){return{F:JSON.parse(JSON.stringify(F)),vr:$('#vrf').value,mp:$('#mpf').value,sp:$('#spf').value,dlc:splitDlc,hmin:$('#hmin').value,hmax:$('#hmax').value}}
+function normFilter(f){return JSON.stringify({F:Object.keys(F).map(k=>[...((f.F||{})[k]||[])].sort()),vr:f.vr||'',mp:f.mp||'',sp:f.sp||'',dlc:!!f.dlc,hmin:f.hmin||'',hmax:f.hmax||''})}
+function applyFilter(sf){
+  for(const k in F)F[k]=((sf.F||{})[k]||[]).slice();
+  $('#vrf').value=sf.vr||'';$('#mpf').value=sf.mp||'';$('#spf').value=sf.sp||'';splitDlc=!!sf.dlc;syncTog();$('#hmin').value=sf.hmin||'';$('#hmax').value=sf.hmax||'';
+  buildControls();renderGrid();
+}
+function drawSaved(){
+  const box=$('#savedList');if(!box)return;box.innerHTML='';
+  if(!S.savedFilters.length){box.innerHTML='<span class="hint">None yet — set some filters below, name them, and save.</span>';return}
+  const cur=normFilter(currentFilter());
+  S.savedFilters.forEach(sf=>{
+    const w=el('span','sf'+(normFilter(sf)===cur?' act':''));
+    const a=el('button');a.type='button';a.textContent=sf.name;a.title='Apply this filter';a.onclick=()=>applyFilter(sf);
+    const r=el('button','x','✎');r.type='button';r.title='Rename';r.onclick=()=>{const n=prompt('Rename filter',sf.name);if(n&&n.trim()){sf.name=n.trim();save();drawSaved()}};
+    const d=el('button','x','✕');d.type='button';d.title='Delete';d.onclick=()=>{if(confirm(`Delete saved filter “${sf.name}”?`)){S.savedFilters=S.savedFilters.filter(x=>x.id!==sf.id);save();drawSaved()}};
+    w.append(a,r,d);box.append(w);
+  });
+}
+function saveCurrentFilter(){
+  const n=$('#sfName').value.trim();
+  if(!n){alert('Give this filter a name first.');return}
+  if(!activeCount()){alert('Set at least one filter before saving.');return}
+  const cur=currentFilter();
+  const ex=S.savedFilters.find(s=>s.name.toLowerCase()===n.toLowerCase());
+  if(ex){if(!confirm(`A saved filter named “${ex.name}” exists. Replace it?`))return;Object.assign(ex,cur)}
+  else S.savedFilters.push({id:uid(),name:n,...cur});
+  save();$('#sfName').value='';drawSaved();
+}
+const firstName=(k,ids)=>ids.map(i=>nameOf(k,i)).sort((a,b)=>a.localeCompare(b))[0]||'';
+function allGames(){
+  if(!splitDlc)return S.games;
+  const out=[];
+  S.games.forEach(g=>{out.push(g);(g.dlcs||[]).forEach(d=>{parentOf.set(d,g);out.push(d)})});
+  return out;
+}
+function syncTog(){
+  const b=$('#dlcTog');if(!b)return;
+  b.classList.toggle('on',splitDlc);
+  b.setAttribute('aria-checked',String(splitDlc));
+  b.querySelector('.tl').textContent=splitDlc?'DLC listed as their own games':'DLC attached to their main game';
+}
+function visibleGames(){
+  const q=$('#q').value.trim().toLowerCase();
+  const vis=$('#vis').value,vr=$('#vrf').value,mpf=$('#mpf').value,spf=$('#spf').value;
+  const hmin=parseFloat($('#hmin').value),hmax=parseFloat($('#hmax').value);
+  let list=allGames().filter(g=>{
+    if(vis==='hide'&&g.hidden)return false;
+    if(vis==='only'&&!g.hidden)return false;
+    if(vr==='vr'&&!g.vr)return false;
+    if(vr==='nonvr'&&g.vr)return false;
+    if(mpf==='mp'&&!g.mp)return false;
+    if(mpf==='notmp'&&g.mp)return false;
+    if(spf==='sp'&&!g.sp)return false;
+    if(spf==='notsp'&&g.sp)return false;
+    for(const k of ['status','type','interest','format'])if(F[k].length&&!F[k].includes(g[k]))return false;
+    if(F.platform.length&&!g.platforms.some(i=>F.platform.includes(i)))return false;
+    if(F.genre.length&&!g.genres.some(i=>F.genre.includes(i)))return false;
+    if(F.subgenre.length&&!g.subgenres.some(i=>F.subgenre.includes(i)))return false;
+    if(F.src.length&&!F.src.some(k=>g[k]))return false;   // Recomp / Emulated / Pirated: show games with any ticked option
+    if(!isNaN(hmin)&&!(g.hltb!=null&&g.hltb>=hmin))return false;
+    if(!isNaN(hmax)&&!(g.hltb!=null&&g.hltb<=hmax))return false;
+    if(q){
+      const hay=[g.title,g.developer||'',g.notes||'',...(g.dlcs||[]).map(d=>d.developer||''),nameOf('status',g.status),nameOf('type',g.type),nameOf('interest',g.interest),nameOf('format',g.format),g.vr?'vr':'',g.recomp?'recomp':'',g.pirated?'pirated':'',g.emulated?'emulated':'',g.mp?'multiplayer':'',g.sp?'singleplayer':'',
+        ...g.platforms.map(i=>nameOf('platform',i)),...g.genres.map(i=>nameOf('genre',i)),...g.subgenres.map(i=>nameOf('subgenre',i))].join(' ').toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  const by=$('#sort').value;
+  const t=(a,b)=>a.title.localeCompare(b.title);
+  const hl=(dir)=>(a,b)=>{const x=a.hltb,y=b.hltb;if(x==null&&y==null)return t(a,b);if(x==null)return 1;if(y==null)return -1;return dir*(x-y)||t(a,b)};
+  const dt=(dir)=>(a,b)=>{if(!a.release&&!b.release)return t(a,b);if(!a.release)return 1;if(!b.release)return -1;return dir*a.release.localeCompare(b.release)||t(a,b)};
+  const sorters={
+    added:(a,b)=>(b.added||0)-(a.added||0),az:t,za:(a,b)=>t(b,a),hltbAsc:hl(1),hltbDesc:hl(-1),
+    status:(a,b)=>{const ix=id=>{const i=S.lists.status.findIndex(s=>s.id===id);return i<0?999:i};return ix(a.status)-ix(b.status)||t(a,b)},
+    genre:(a,b)=>firstName('genre',a.genres).localeCompare(firstName('genre',b.genres))||t(a,b),
+    subgenre:(a,b)=>firstName('subgenre',a.subgenres).localeCompare(firstName('subgenre',b.subgenres))||t(a,b),
+    relNew:dt(-1),relOld:dt(1),rating:(a,b)=>(b.rating||0)-(a.rating||0)||t(a,b)
+  };
+  return list.sort(sorters[by]||t);
+}
+
+/* ---------- Image loading (with fallbacks) ---------- */
+function normalizeImgUrl(u){
+  u=(u||'').trim();
+  // protocol-less or http -> https
+  if(/^\/\//.test(u))u='https:'+u;
+  if(/^http:\/\//i.test(u))u=u.replace(/^http:/i,'https:');
+  return u;
+}
+function loadImg(im,url,onFail){
+  url=normalizeImgUrl(url);
+  if(url.startsWith('data:')){im.onerror=onFail;im.src=url;return}
+  const tries=[
+    ()=>{im.referrerPolicy='no-referrer';return url},
+    ()=>{im.removeAttribute('referrerpolicy');return url},
+    ()=>'https://images.weserv.nl/?url='+encodeURIComponent(url.replace(/^https?:\/\//,''))
+  ];
+  let i=0;
+  const next=()=>{if(i>=tries.length){onFail&&onFail();return}im.src=tries[i++]()};
+  im.onerror=next;next();
+}
+function looksLikePage(u){return /steamgriddb\.com\/(grid|game|search|collection)\//i.test(u)&&!/cdn\d*\.steamgriddb\.com/i.test(u)}
+
+/* ---------- Render grid ---------- */
+function starsHtml(r){return [1,2,3,4,5].map(n=>`<span class="star ${n<=r?'on':''}" data-n="${n}">★</span>`).join('')}
+// shared by game cards and DLC cards
+const isDone=g=>/^(complete|completed|finished|beaten|done|100%)$/i.test(nameOf('status',g.status).trim());
+const isMod=g=>(item('type',g.type)?.name||'').trim().toLowerCase()==='mod';
+const shown=k=>!S.hiddenTags[k];   // is this tag category shown under the game image?
+function tagRow1(g,mini){
+  const ks=mini?['status','interest']:['status','format','interest','view'];
+  const h=ks.map(k=>shown(k)?chip(k,g[k]):'').join('');
+  return h?`<div class="chips">${h}</div>`:'';
+}
+function metaOf(g){
+  const meta=[];
+  if(g.release)meta.push('Released '+fmtDate(g.release));
+  if(g.start)meta.push('Started '+fmtDate(g.start));
+  if(g.end)meta.push('Finished '+fmtDate(g.end));
+  if(g.hltb!=null)meta.push(`HLTB ${g.hltb}h`);
+  return meta;
+}
+// bottom-right corner label: how the game was obtained (Recomp / Pirated / Emulated, any combination, one per line),
+// otherwise Bundle, otherwise Free, otherwise the price paid
+function cornerLines(g){
+  const src=[];
+  if(g.recomp)src.push('Recomp');
+  if(g.pirated)src.push('Pirated');
+  if(g.emulated)src.push('Emulated');
+  if(src.length)return src;
+  if(g.bundle)return ['Bundle'];
+  if(g.free)return ['Free'];
+  if(g.price!=null)return ['$'+Number(g.price).toFixed(2)];
+  return [];
+}
+function priceHtml(g){
+  const l=cornerLines(g);
+  return l.length?`<div class="price">${l.map(esc).join('<br>')}</div>`:'';
+}
+const footMin=g=>{const n=cornerLines(g).length;return n>1?`min-height:${n*18}px`:''};
+function badgeEls(g,isDlc){
+  const badge=el('div','badge'),badge2=el('div','badge bl');
+  if(g.vr)badge.append(el('span','vr','VR'));
+  if(g.sp)badge2.append(el('span','sp','SINGLEPLAYER'));
+  if(g.mp)badge2.append(el('span','mp','MULTIPLAYER'));
+  const tp=item('type',g.type);
+  const nm=tp?tp.name.trim().toLowerCase():'';
+  if(isDlc&&nm!=='dlc')badge.append(el('span','dlc','DLC'));
+  if(tp){
+    const special=nm==='dlc'||nm==='mod';
+    const b=el('span',nm==='dlc'?'dlc':nm==='mod'?'mod':'');
+    b.textContent=tp.name.trim().toUpperCase();
+    if(!special)b.style.background=hexA(tp.color,.5);
+    badge.append(b);
+  }
+  if(g.hidden)badge.append(el('span','','HIDDEN'));
+  return [badge,badge2];
+}
+function renderGrid(){
+  updateFilterCount();
+  const list=visibleGames();
+  const grid=$('#grid');grid.innerHTML='';
+  $('#empty').hidden=list.length>0;
+  const left=g=>isDone(g)?0:(g.hltb||0);
+  // when DLC are listed as their own games they are already in `list`, so don't count them twice
+  const totalH=list.reduce((s,g)=>s+left(g)+(splitDlc?0:(g.dlcs||[]).reduce((t,d)=>t+left(d),0)),0);
+  const totalCount=S.games.length+(splitDlc?S.games.reduce((n,g)=>n+(g.dlcs||[]).length,0):0);
+  $('#stat').textContent=`${list.length} of ${totalCount} games · ${Math.round(totalH*10)/10}h unfinished HLTB shown (incl. DLC)`;
+  // money spent on the games shown (incl. attached DLC). Only counts a price that is actually shown on the card:
+  // Recomp / Pirated / Emulated, Bundle and Free games don't count their saved price.
+  const paid=g=>(g.price!=null&&!g.recomp&&!g.pirated&&!g.emulated&&!g.bundle&&!g.free)?Number(g.price)||0:0;
+  const totalSpent=list.reduce((s,g)=>s+paid(g)+(splitDlc?0:(g.dlcs||[]).reduce((t,d)=>t+paid(d),0)),0);
+  $('#spent').textContent='💵 '+totalSpent.toLocaleString('en-US',{style:'currency',currency:'USD'})+' spent (games shown, incl. DLC)';
+  list.forEach(g=>{
+    const outl=[];
+    if(isMod(g))outl.push('#7a6a00');
+    if(g.recomp||g.pirated||g.emulated)outl.push('#1f7a6d');
+    if((g.dlcs&&g.dlcs.length)||parentOf.has(g))outl.push('#4b2478');
+    const c=el('div','card'+(g.hidden?' hidden':'')+(outl.length?' outl':'')+(isDone(g)?' done':''));
+    if(outl.length){c.style.setProperty('--o1',outl[0]);c.style.setProperty('--o2',outl[1]||outl[0])}
+    const cover=el('div','cover');
+    const phHtml=`<div class="ph">${esc(g.title.slice(0,1).toUpperCase())}</div>`;
+    if(g.img){
+      const im=document.createElement('img');im.alt=g.title;
+      loadImg(im,g.img,()=>{im.remove();cover.insertAdjacentHTML('afterbegin',phHtml)});
+      cover.append(im);
+    }else cover.innerHTML=phHtml;
+    const par=parentOf.get(g);   // set only for a DLC shown as its own game
+    const open=()=>openGame(g.id,par?par.id:null);
+    cover.style.cursor='pointer';cover.title='Click to edit';
+    cover.onclick=e=>{if(!e.target.closest('.acts'))open()};
+    cover.append(...badgeEls(g,!!par));
+    const info=el('div','info');
+    const meta=metaOf(g);
+    info.innerHTML=`<div class="title" style="cursor:pointer" title="Click to edit">${esc(g.title)}</div>
+      ${par?`<div class="meta" style="margin-top:-4px">DLC of ${esc(par.title)}</div>`:''}
+      <div class="stars">${starsHtml(g.rating||0)}</div>
+      ${tagRow1(g)}
+      ${g.platforms.length&&shown('platform')?`<div class="chips lab"><span class="rl">Platforms</span><div class="cw">${g.platforms.map(i=>chip('platform',i)).join('')}</div></div>`:''}
+      ${g.genres.length&&shown('genre')?`<div class="chips lab"><span class="rl">Genres</span><div class="cw">${g.genres.map(i=>chip('genre',i)).join('')}</div></div>`:''}
+      ${g.subgenres.length&&shown('subgenre')?`<div class="chips lab"><span class="rl">Subgenres</span><div class="cw">${g.subgenres.map(i=>chip('subgenre',i)).join('')}</div></div>`:''}
+      <div class="foot${priceHtml(g)?' hasp':''}" style="${footMin(g)}"><div class="meta">${meta.map(esc).join('<br>')}</div>${priceHtml(g)}</div>`;
+    info.querySelector('.title').onclick=open;    info.querySelectorAll('.star').forEach(s=>s.onclick=()=>{const n=+s.dataset.n;g.rating=g.rating===n?0:n;save();renderGrid()});
+    if(!par){
+      const ad=el('button','adddlc','+DLC');ad.type='button';ad.title='Add a DLC to this game';
+      ad.onclick=e=>{e.stopPropagation();openGame(null,g.id)};
+      info.append(ad);
+    }
+    c.append(cover,info);
+    // hovering a game with DLC fans the DLC out to whichever side has more room
+    if(!splitDlc&&g.dlcs&&g.dlcs.length){
+      const fly=el('div','fly');c.append(fly);
+      let built=false;
+      c.addEventListener('mouseenter',()=>{
+        const r=c.getBoundingClientRect();
+        const roomL=r.left,roomR=window.innerWidth-r.right;
+        const side=roomR>=roomL?'right':'left';
+        fly.className='fly on '+side;
+        fly.style.maxWidth=Math.max(160,(side==='right'?roomR:roomL)-24)+'px';
+        fly.style.setProperty('--mw',Math.round(c.offsetWidth*0.75)+'px');
+        if(!built){buildFly(fly,g);built=true}
+      });
+    }
+    grid.append(c);
+  });
+}
+function buildFly(fly,g){
+  const inn=el('div','flyin');
+  g.dlcs.forEach(d=>{
+    const m=el('div','mini');
+    const cv=el('div','cover');
+    const ph=`<div class="ph">${esc((d.title||'?').slice(0,1).toUpperCase())}</div>`;
+    if(d.img){const im=document.createElement('img');im.alt=d.title;loadImg(im,d.img,()=>{im.remove();cv.insertAdjacentHTML('afterbegin',ph)});cv.append(im)}
+    else cv.innerHTML=ph;
+    cv.append(...badgeEls(d,true));
+    const info=el('div','info');
+    const pr=priceHtml(d);
+    info.innerHTML=`<div class="title">${esc(d.title)}</div>
+      <div class="stars">${starsHtml(d.rating||0)}</div>
+      ${tagRow1(d,true)}
+      <div class="foot${pr?' hasp':''}" style="${footMin(d)}"><div class="meta">${metaOf(d).map(esc).join('<br>')}</div>${pr}</div>`;
+    m.title='Click to edit this DLC';
+    m.append(cv,info);m.onclick=()=>openGame(d.id,g.id);
+    inn.append(m);
+  });
+  fly.append(inn);
+}
+
+/* ---------- Add / edit game ---------- */
+let draft=null,gameDlgPaste=null,ctx={parentId:null,ret:null};
+document.addEventListener('paste',e=>{if($('#gameDlg').open&&gameDlgPaste)gameDlgPaste(e)});
+function selectHtml(k,label,val){
+  return `<label class="f">${label}<select data-k="${k}"><option value="">—</option>${S.lists[k].map(i=>`<option value="${i.id}" ${i.id===val?'selected':''}>${esc(i.name)}</option>`).join('')}</select></label>`;
+}
+function openGame(id,parentId,ret){
+  ctx={parentId:parentId||null,ret:ret||null};
+  const parent=ctx.parentId?S.games.find(g=>g.id===ctx.parentId):null;
+  if(!parent)ctx.parentId=null;
+  const pool=parent?parent.dlcs:S.games;
+  const ex=id?pool.find(g=>g.id===id):null;
+  const dlcType=parent?(S.lists.type.find(t=>t.name.trim().toLowerCase()==='dlc')?.id||''):'';
+  draft=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),title:'',img:'',release:'',platforms:[],hltb:null,start:'',end:'',genres:[],subgenres:[],status:S.lists.status.find(s=>s.name==='Backlog')?.id||'',type:dlcType,interest:'',format:'',vr:false,rating:0,hidden:false,stores:[],dlcs:[],added:Date.now()};
+  draft=Object.assign({img:'',release:'',start:'',end:'',platforms:[],genres:[],subgenres:[]},draft);
+  draft.stores=draft.stores||[];draft.dlcs=draft.dlcs||[];
+  $('#gameDlgTitle').textContent=parent?(ex?`Edit DLC · ${parent.title}`:`Add DLC to “${parent.title}”`):(ex?'Edit game':'Add game');
+  $('#gSave').textContent=parent?'Save DLC':'Save game';
+  $('#gDel').textContent=parent?'🗑 Delete DLC':'🗑 Delete game';
+  $('#gDel').hidden=!ex;
+  // developers already used, offered as suggestions while typing
+  const devs=[...new Set(S.games.flatMap(g=>[g.developer,...(g.dlcs||[]).map(d=>d.developer)]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const b=$('#gameBody');
+  b.innerHTML=`<div class="fg">
+    <label class="f w">Title<input type="text" id="fTitle" value="${esc(draft.title)}" placeholder="e.g. Hades II"></label>
+    <div class="w imgrow">
+      <div class="prev" id="prev">No image</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <label class="f">Image URL (SteamGridDB)<input type="url" id="fImg" value="${esc(draft.img.startsWith('data:')?'':draft.img)}" placeholder="https://cdn2.steamgriddb.com/grid/…"></label>
+        <div class="row">
+          <button type="button" id="sgdb">🔎 Find on SteamGridDB</button>
+          <button type="button" id="upBtn">Upload image</button>
+          <button type="button" id="clrImg" class="sm">Remove image</button>
+          <input type="file" id="upFile" accept="image/*" hidden>
+        </div>
+        <div class="hint">Easiest: on SteamGridDB, right-click the image → “Copy image” (or save it), then click here and press Ctrl/Cmd+V, or drag the file onto the preview — this always works. A URL must be the direct image link (right-click → “Copy image address”, usually cdn2.steamgriddb.com/…), not the page link.</div>
+      </div>
+    </div>
+    <label class="f w">Developer<input type="text" id="fDev" list="devList" value="${esc(draft.developer||'')}" placeholder="e.g. FromSoftware"><datalist id="devList">${devs.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+    <label class="f">Release date<input type="date" id="fRel" value="${draft.release}"></label>
+    <label class="f">HLTB main story (hours)<div class="row" style="flex-wrap:nowrap"><input type="number" id="fHltb" min="0" step="0.5" value="${draft.hltb??''}" placeholder="e.g. 12.5" style="flex:1;min-width:0"><button type="button" id="hltbBtn" title="Search this game on HowLongToBeat">🔎 HLTB</button></div></label>
+    <label class="f">Start date<input type="date" id="fStart" value="${draft.start}"></label>
+    <label class="f">End date<input type="date" id="fEnd" value="${draft.end}"></label>
+    <div class="f w">Platforms<div id="mPlat"></div></div>
+    <div class="f w">Where bought<div id="mStore"></div></div>
+    <label class="f w">Price paid (USD)<input type="number" id="fPrice" min="0" step="0.01" value="${draft.price??''}" placeholder="$ e.g. 29.99" style="max-width:200px"></label>
+    <div class="f">Genre<div id="mGenre"></div></div>
+    <div class="f">Subgenre<div id="mSub"></div></div>
+    ${selectHtml('status','Status',draft.status)}
+    ${selectHtml('type','Game type (base / DLC / complete)',draft.type)}
+    ${selectHtml('interest','Interest level',draft.interest)}
+    ${selectHtml('format','Digital / Physical',draft.format)}
+    ${selectHtml('view','Game view (first person, third person…)',draft.view)}
+    <div class="w sidegrid"><div class="sidel">
+    <div class="f">Rating<div class="stars" id="fStars" style="margin-top:4px">${starsHtml(draft.rating)}</div></div>
+    <div class="f"><label class="check"><input type="checkbox" id="fVr" ${draft.vr?'checked':''}> This is a VR game</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="fSp" ${draft.sp?'checked':''}> Singleplayer only</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="fMp" ${draft.mp?'checked':''}> Multiplayer only</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="fFree" ${draft.free?'checked':''}> Game was free</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="fBundle" ${draft.bundle?'checked':''}> From a bundle</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="fRecomp" ${draft.recomp?'checked':''}> Recomp</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="fPirated" ${draft.pirated?'checked':''}> Pirated</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="fEmulated" ${draft.emulated?'checked':''}> Emulated</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="fHidden" ${draft.hidden?'checked':''}> Hidden</label></div>
+    <div class="f" id="dlcSec" ${ctx.parentId?'hidden':''}>DLC<div class="dlcrow" id="dlcRow"></div></div>
+    </div>
+    <label class="f sider">Notes / review<textarea id="fNotes" placeholder="Your thoughts, review, where you left off…">${esc(draft.notes||'')}</textarea></label>
+    </div>
+  </div>`;
+  $('#mPlat').replaceWith(Object.assign(msel('platform',draft.platforms,null,'Select platforms…',true),{id:'mPlat'}));
+  $('#mGenre').replaceWith(msel('genre',draft.genres,null,'Select genres…',true));
+  $('#mSub').replaceWith(msel('subgenre',draft.subgenres,null,'Select subgenres…',true));
+  $('#mStore').replaceWith(msel('store',draft.stores,null,'Where did you buy it?',true));
+  drawDlcSec();
+  const prev=()=>{
+    const u=draft.img,p=$('#prev');p.textContent='No image';
+    if(!u)return;
+    if(looksLikePage(u)){p.textContent='That is a web page link, not an image link';return}
+    p.textContent='Loading…';
+    const im=document.createElement('img');
+    loadImg(im,u,()=>{p.textContent='Image failed to load'});
+    im.onload=()=>{p.textContent='';p.append(im)};
+  };
+  prev();
+  let pt;$('#fImg').oninput=e=>{draft.img=e.target.value.trim();clearTimeout(pt);pt=setTimeout(prev,350)};
+  $('#fImg').onpaste=()=>setTimeout(()=>{draft.img=$('#fImg').value.trim();prev()},0);
+  $('#sgdb').onclick=()=>window.open('https://www.steamgriddb.com/search/grids?term='+encodeURIComponent($('#fTitle').value.trim()),'_blank','noopener');
+  $('#hltbBtn').onclick=e=>{e.preventDefault();window.open('https://howlongtobeat.com/?q='+encodeURIComponent($('#fTitle').value.trim()),'_blank','noopener')};
+  $('#upBtn').onclick=()=>$('#upFile').click();
+  $('#clrImg').onclick=()=>{draft.img='';$('#fImg').value='';prev()};
+  const handleFile=f=>{
+    if(!f||!f.type.startsWith('image/'))return;
+    const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+      const sc=Math.min(1,600/im.width);const c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);draft.img=c.toDataURL('image/jpeg',.85);$('#fImg').value='';prev()};im.src=r.result};r.readAsDataURL(f);
+  };
+  $('#upFile').onchange=e=>handleFile(e.target.files[0]);
+  // paste an image straight from the clipboard, or drag one onto the preview
+  gameDlgPaste=e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();handleFile(f)}};
+  $('#prev').ondragover=e=>e.preventDefault();
+  $('#prev').ondrop=e=>{e.preventDefault();handleFile(e.dataTransfer.files[0])};
+  const st=$('#fStars');
+  st.onclick=e=>{const n=+e.target.dataset?.n;if(!n)return;draft.rating=draft.rating===n?0:n;st.innerHTML=starsHtml(draft.rating)};
+  if(!$('#gameDlg').open)$('#gameDlg').showModal();
+  $('#fTitle').focus();
+}
+// DLC list at the bottom of a game's edit form: click a cover to edit it, or add a new one
+function drawDlcSec(){
+  const row=$('#dlcRow');row.innerHTML='';
+  if(ctx.parentId)return;
+  draft.dlcs.forEach(d=>{
+    const t=el('div','dthumb');
+    const dc=el('div','dc');
+    const ph=`${esc((d.title||'?').slice(0,1).toUpperCase())}`;
+    if(d.img){const im=document.createElement('img');im.alt=d.title;loadImg(im,d.img,()=>{im.remove();dc.textContent=ph});dc.append(im)}else dc.textContent=ph;
+    const nm=el('div');nm.textContent=d.title;
+    t.title='Click to edit this DLC';t.append(dc,nm);t.onclick=()=>goDlc(d.id);
+    row.append(t);
+  });
+  const add=el('button','dadd','+ Add DLC');add.type='button';add.onclick=()=>goDlc(null);
+  row.append(add);
+}
+// opening a DLC saves the game first, then returns to it when the DLC is saved or cancelled
+function goDlc(did){
+  if(!collect())return;
+  commit();
+  openGame(did,draft.id,draft.id);
+}
+function collect(){
+  const title=$('#fTitle').value.trim();
+  if(!title){alert('Please enter a title.');return false}
+  draft.title=title;
+  draft.developer=$('#fDev').value.trim();
+  draft.release=$('#fRel').value;draft.start=$('#fStart').value;draft.end=$('#fEnd').value;
+  const h=parseFloat($('#fHltb').value);draft.hltb=isNaN(h)?null:h;
+  const pr=parseFloat($('#fPrice').value);draft.price=isNaN(pr)?null:Math.round(pr*100)/100;
+  draft.notes=$('#fNotes').value;
+  draft.vr=$('#fVr').checked;draft.mp=$('#fMp').checked;draft.free=$('#fFree').checked;draft.bundle=$('#fBundle').checked;draft.recomp=$('#fRecomp').checked;draft.pirated=$('#fPirated').checked;draft.emulated=$('#fEmulated').checked;draft.sp=$('#fSp').checked;draft.hidden=$('#fHidden').checked;  document.querySelectorAll('#gameBody select[data-k]').forEach(s=>draft[s.dataset.k]=s.value);
+  return true;
+}
+function commit(){
+  const parent=ctx.parentId?S.games.find(g=>g.id===ctx.parentId):null;
+  const pool=parent?parent.dlcs:S.games;
+  const i=pool.findIndex(g=>g.id===draft.id);
+  if(i>-1)pool[i]=draft;else pool.push(draft);
+  save();
+}
+function closeDlg(){
+  $('#gameDlg').close();
+  const r=ctx.ret;ctx={parentId:null,ret:null};
+  renderGrid();
+  if(r&&S.games.some(g=>g.id===r))openGame(r);
+}
+function saveGame(){if(!collect())return;commit();closeDlg()}
+$('#addBtn').onclick=()=>openGame();
+$('#gSave').onclick=saveGame;
+$('#gDel').onclick=()=>{
+  const parent=ctx.parentId?S.games.find(g=>g.id===ctx.parentId):null;
+  const pool=parent?parent.dlcs:S.games;
+  const g=pool.find(x=>x.id===draft.id);
+  if(!g)return;
+  const extra=!parent&&g.dlcs&&g.dlcs.length?` Its ${g.dlcs.length} DLC will be deleted too.`:'';
+  if(!confirm(`Delete “${g.title}”?${extra} This can't be undone.`))return;
+  if(parent)parent.dlcs=parent.dlcs.filter(x=>x.id!==g.id);else S.games=S.games.filter(x=>x.id!==g.id);
+  save();closeDlg();
+};
+$('#gCancel').onclick=$('#gClose').onclick=closeDlg;
+
+/* ---------- Manage dropdowns ---------- */
+let mTab='status';
+function drawManage(){
+  const tabs=$('#mTabs');tabs.innerHTML='';
+  Object.keys(LABELS).forEach(k=>{const b=el('button',k===mTab?'act':'',LABELS[k]);b.onclick=()=>{mTab=k;drawManage()};tabs.append(b)});
+  const body=$('#mBody');body.innerHTML='';
+  const list=S.lists[mTab];
+  // switch: hide this whole tag category under the game image (the edit form is unaffected)
+  if(['status','platform','genre','subgenre','interest','format','view'].includes(mTab)){
+    const sw=el('button','tog');sw.type='button';sw.setAttribute('role','switch');
+    sw.innerHTML='<span class="sw"><span class="knob"></span></span><span class="tl"></span>';
+    const sync=()=>{
+      const on=!!S.hiddenTags[mTab];
+      sw.classList.toggle('on',on);sw.setAttribute('aria-checked',String(on));
+      sw.querySelector('.tl').textContent=on?`${LABELS[mTab]} tags are hidden under the game image`:`${LABELS[mTab]} tags are shown under the game image`;
+    };
+    sw.onclick=()=>{S.hiddenTags[mTab]=!S.hiddenTags[mTab];save();sync()};
+    sync();
+    const box=el('div');box.style.cssText='padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)';
+    box.append(sw);body.append(box);
+  }
+  list.forEach((it,i)=>{
+    const r=el('div','lr');
+    const col=document.createElement('input');col.type='color';col.value=it.color;col.oninput=()=>{it.color=col.value;save()};
+    const nm=document.createElement('input');nm.type='text';nm.value=it.name;nm.oninput=()=>{it.name=nm.value;save()};
+    const up=el('button','sm','▲');up.onclick=()=>{if(i>0){[list[i-1],list[i]]=[list[i],list[i-1]];save();drawManage()}};
+    const dn=el('button','sm','▼');dn.onclick=()=>{if(i<list.length-1){[list[i+1],list[i]]=[list[i],list[i+1]];save();drawManage()}};
+    const del=el('button','sm danger','Delete');del.onclick=()=>{
+      const f=singular(mTab),pool=(mTab==='mstatus'||mTab==='mgenre')?S.movies:S.games;
+      const used=pool.filter(g=>Array.isArray(g[f])?g[f].includes(it.id):g[f]===it.id).length;
+      if(used&&!confirm(`“${it.name}” is used by ${used} item(s). Delete anyway? It will be removed from them.`))return;
+      list.splice(i,1);
+      pool.forEach(g=>{if(Array.isArray(g[f]))g[f]=g[f].filter(x=>x!==it.id);else if(g[f]===it.id)g[f]=''});
+      save();drawManage();
+    };
+    r.append(col,nm,up,dn,del);body.append(r);
+  });
+  const add=el('div','lr');
+  const col=document.createElement('input');col.type='color';col.value='#6c8cff';
+  const nm=document.createElement('input');nm.type='text';nm.placeholder='New '+LABELS[mTab].toLowerCase()+' option…';
+  const ab=el('button','primary sm','Add');
+  const doAdd=()=>{const n=nm.value.trim();if(!n)return;list.push({id:uid(),name:n,color:col.value});save();drawManage()};
+  ab.onclick=doAdd;nm.onkeydown=e=>{if(e.key==='Enter')doAdd()};
+  add.append(col,nm,ab);body.append(add);
+  body.append(el('p','hint','Rename, recolor, reorder (order is used for “Sort by status”), add or delete options. Changes save automatically.'));
+}
+const singular=k=>({platform:'platforms',genre:'genres',subgenre:'subgenres',store:'stores',mstatus:'status',mgenre:'genres'}[k]||k);
+$('#manageBtn').onclick=()=>{drawManage();$('#manageDlg').showModal()};
+$('#mClose').onclick=()=>$('#manageDlg').close();
+$('#manageDlg').addEventListener('close',()=>{buildControls();renderGrid()});
+
+/* ---------- Export / import ---------- */
+$('#exportBtn').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+  a.download='games-backlog-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{
+    try{const d=JSON.parse(r.result);if(!d.games||!d.lists)throw 0;
+      if(!confirm('Replace your current backlog with this file?'))return;
+      S=d;load_fix();save();buildControls();renderGrid()}
+    catch(_){alert('That file is not a valid backlog export.')}
+  };r.readAsText(f);e.target.value='';
+};
+function load_fix(){const d=DEFAULTS();for(const k in d)if(!S.lists[k])S.lists[k]=d[k];S.savedFilters=S.savedFilters||[];S.hiddenTags=S.hiddenTags||{};normMovies();ensureMod();S.games.forEach(g=>normGame(g))}
+
+/* ---------- Init ---------- */
+['q','sort','vis','vrf','mpf','spf','hmin','hmax'].forEach(id=>$('#'+id).addEventListener('input',renderGrid));
+$('#dlcTog').onclick=()=>{splitDlc=!splitDlc;syncTog();renderGrid()};
+syncTog();
+$('#sfSave').onclick=saveCurrentFilter;
+$('#sfName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveCurrentFilter()}};
+$('#fBtn').onclick=e=>{e.stopPropagation();$('#fwrap').classList.toggle('open')};
+$('#fDone').onclick=()=>$('#fwrap').classList.remove('open');
+$('#clearF').onclick=clearFilters;
+// 🎲 open the edit screen of a random game, chosen only from what the current search/filters show
+let lastRand=null;
+$('#randBtn').onclick=()=>{
+  if(spinning)return;
+  const list=visibleGames();
+  if(!list.length){alert('No games match your current search and filters.');return}
+  let pool=list.length>1?list.filter(g=>g.id!==lastRand):list;   // avoid repeating the same pick back to back
+  const g=pool[Math.floor(Math.random()*pool.length)];
+  lastRand=g.id;
+  $('#fwrap').classList.remove('open');
+  spinTo(list,g);
+};
+// open the picked game's edit screen (a DLC listed as its own game opens as a DLC)
+function openPicked(g){
+  const par=parentOf.get(g);
+  openGame(g.id,par&&splitDlc?par.id:null);
+}
+// loot-box style spinner: a strip of covers scrolls past and slows down onto the winner
+let spinning=false;
+function spinTo(list,winner){
+  if(spinning)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){openPicked(winner);return}
+  spinning=true;
+  const N=52,K=44,W=142,strict=list.length>=3;
+  const seq=[];let prev=null;
+  for(let i=0;i<N;i++){
+    let g;
+    if(i===K)g=winner;
+    else if(!strict)g=list[Math.floor(Math.random()*list.length)];
+    else do{g=list[Math.floor(Math.random()*list.length)]}while(g===prev||(i===K-1&&g===winner));
+    seq.push(g);prev=g;
+  }
+  const track=$('#spinTrack');track.innerHTML='';
+  track.style.transition='none';track.style.transform='translateX(0)';
+  let winEl=null;
+  seq.forEach((g,i)=>{
+    const d=el('div','spi');
+    const ph=`<div class="ph">${esc(g.title.slice(0,1).toUpperCase())}</div>`;
+    if(g.img){const im=document.createElement('img');im.alt=g.title;loadImg(im,g.img,()=>{im.remove();d.insertAdjacentHTML('afterbegin',ph)});d.append(im)}
+    else d.innerHTML=ph;
+    const sn=el('div','sn');sn.textContent=g.title;d.append(sn);
+    if(i===K)winEl=d;
+    track.append(d);
+  });
+  $('#spinName').innerHTML='&nbsp;';
+  $('#spinOv').hidden=false;
+  const win=$('#spinWin');
+  const jitter=(Math.random()*0.6-0.3)*W;                       // land somewhere inside the winning card
+  const target=-(K*W+W/2-win.clientWidth/2+jitter);
+  void track.offsetWidth;                                         // let the start position apply first
+  const dur=5200;
+  track.style.transition=`transform ${dur}ms cubic-bezier(.08,.62,.12,1)`;
+  track.style.transform=`translateX(${target}px)`;
+  let done=false,t1,t2;
+  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();finish(true)}};
+  const finish=skipped=>{
+    if(done)return;done=true;clearTimeout(t1);
+    document.removeEventListener('keydown',onKey);
+    if(skipped){track.style.transition='none';track.style.transform=`translateX(${target}px)`}
+    winEl.classList.add('win');$('#spinName').textContent=winner.title;
+    t2=setTimeout(()=>{$('#spinOv').hidden=true;spinning=false;openPicked(winner)},skipped?400:1000);
+  };
+  t1=setTimeout(()=>finish(false),dur+150);
+  setTimeout(()=>document.addEventListener('keydown',onKey),0);   // not in the same tick, so Enter on the 🎲 button can't skip it
+  $('#spinSkip').onclick=()=>finish(true);
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#fwrap'))$('#fwrap').classList.remove('open')});
+/* ---------- Home / backlog navigation ---------- */
+function route(){
+  const bl=location.hash==='#backlog',mv=location.hash==='#movies';
+  $('#home').hidden=bl||mv;$('#backlogView').hidden=!bl;$('#moviesView').hidden=!mv;
+  document.title=bl?'Games Backlog':mv?'Movies Backlog':'Home';
+  document.querySelectorAll('.ms.open').forEach(x=>x.classList.remove('open'));
+  if(bl||mv)window.scrollTo(0,0);
+  if(mv)renderMovies();
+  if(!bl&&!mv){
+    const dl=S.games.reduce((n,g)=>n+(g.dlcs||[]).length,0);
+    $('#tileCount').textContent=`${S.games.length} game${S.games.length===1?'':'s'}`+(dl?` · ${dl} DLC`:'');
+    $('#tileMovieCount').textContent=`${S.movies.length} movie${S.movies.length===1?'':'s'}`;
+  }
+}
+$('#tileBacklog').onclick=()=>{location.hash='#backlog'};
+$('#tileMovies').onclick=()=>{location.hash='#movies'};
+$('#homeBtn').onclick=()=>{location.hash='#home'};
+$('#mvHomeBtn').onclick=()=>{location.hash='#home'};
+
+/* ---------- Movies backlog ---------- */
+const MF={mstatus:[],mgenre:[]};
+let mvDraft=null,mvPaste=null;
+function normMovies(){S.movies=S.movies||[];S.movies.forEach(m=>{m.genres=m.genres||[]})}
+const mvDone=m=>/^(watched|finished|complete|completed|seen|done)$/i.test(nameOf('mstatus',m.status).trim());
+function fmtRun(min){
+  if(min==null||isNaN(min))return'';
+  const h=Math.floor(min/60),m=Math.round(min%60);
+  return h?(m?`${h}h ${m}m`:`${h}h`):`${m}m`;
+}
+function mvControls(){
+  const f=$('#mvFilters');f.innerHTML='';
+  [['mstatus','Status'],['mgenre','Genre']].forEach(([k,n])=>{
+    MF[k]=MF[k].filter(id=>item(k,id));
+    f.append(msel(k,MF[k],renderMovies,'Filter: '+n));
+  });
+}
+function visibleMovies(){
+  const q=$('#mvQ').value.trim().toLowerCase(),vis=$('#mvVis').value;
+  let list=S.movies.filter(m=>{
+    if(vis==='hide'&&m.hidden)return false;
+    if(vis==='only'&&!m.hidden)return false;
+    if(MF.mstatus.length&&!MF.mstatus.includes(m.status))return false;
+    if(MF.mgenre.length&&!m.genres.some(i=>MF.mgenre.includes(i)))return false;
+    if(q){
+      const hay=[m.title,m.notes||'',nameOf('mstatus',m.status),nameOf('interest',m.interest),...m.genres.map(i=>nameOf('mgenre',i))].join(' ').toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  const t=(a,b)=>a.title.localeCompare(b.title);
+  const nul=(f,dir)=>(a,b)=>{const x=a[f],y=b[f],ex=x==null||x==='',ey=y==null||y==='';if(ex&&ey)return t(a,b);if(ex)return 1;if(ey)return -1;return dir*(x<y?-1:x>y?1:0)||t(a,b)};
+  const sorters={
+    added:(a,b)=>(b.added||0)-(a.added||0),az:t,za:(a,b)=>t(b,a),
+    runAsc:nul('runtime',1),runDesc:nul('runtime',-1),relNew:nul('release',-1),relOld:nul('release',1),
+    rating:(a,b)=>(b.rating||0)-(a.rating||0)||t(a,b),
+    status:(a,b)=>{const ix=id=>{const i=S.lists.mstatus.findIndex(s=>s.id===id);return i<0?999:i};return ix(a.status)-ix(b.status)||t(a,b)}
+  };
+  return list.sort(sorters[$('#mvSort').value]||t);
+}
+function renderMovies(){
+  const list=visibleMovies(),grid=$('#mvGrid');grid.innerHTML='';
+  $('#mvEmpty').hidden=list.length>0;
+  const left=list.filter(m=>!mvDone(m)).reduce((s,m)=>s+(m.runtime||0),0);
+  $('#mvStat').textContent=`${list.length} of ${S.movies.length} movies · ${Math.round(left/6)/10}h left to watch`;
+  list.forEach(m=>{
+    const c=el('div','card'+(m.hidden?' hidden':'')+(mvDone(m)?' done':''));
+    const cover=el('div','cover');
+    const ph=`<div class="ph">${esc(m.title.slice(0,1).toUpperCase())}</div>`;
+    if(m.img){
+      const im=document.createElement('img');im.alt=m.title;
+      loadImg(im,m.img,()=>{im.remove();cover.insertAdjacentHTML('afterbegin',ph)});
+      cover.append(im);
+    }else cover.innerHTML=ph;
+    cover.style.cursor='pointer';cover.title='Click to edit';
+    cover.onclick=()=>openMovie(m.id);
+    if(m.hidden){const b=el('div','badge');b.append(el('span','','HIDDEN'));cover.append(b)}
+    const info=el('div','info');
+    const row1=[chip('mstatus',m.status),chip('interest',m.interest)].join('');
+    const meta=[];
+    if(m.release)meta.push('Released '+fmtDate(m.release));
+    if(m.watched)meta.push('Watched '+fmtDate(m.watched));
+    if(m.runtime!=null)meta.push('Runtime '+fmtRun(m.runtime));
+    info.innerHTML=`<div class="title" style="cursor:pointer" title="Click to edit">${esc(m.title)}</div>
+      <div class="stars">${starsHtml(m.rating||0)}</div>
+      ${row1?`<div class="chips">${row1}</div>`:''}
+      ${m.genres.length?`<div class="chips lab"><span class="rl">Genres</span><div class="cw">${m.genres.map(i=>chip('mgenre',i)).join('')}</div></div>`:''}
+      <div class="foot"><div class="meta">${meta.map(esc).join('<br>')}</div></div>`;
+    info.querySelector('.title').onclick=()=>openMovie(m.id);
+    info.querySelectorAll('.star').forEach(s=>s.onclick=()=>{const n=+s.dataset.n;m.rating=m.rating===n?0:n;save();renderMovies()});
+    c.append(cover,info);grid.append(c);
+  });
+}
+function mvSelect(field,listKey,label,val){
+  return `<label class="f">${label}<select data-f="${field}"><option value="">—</option>${S.lists[listKey].map(i=>`<option value="${i.id}" ${i.id===val?'selected':''}>${esc(i.name)}</option>`).join('')}</select></label>`;
+}
+function openMovie(id){
+  const ex=id?S.movies.find(m=>m.id===id):null;
+  mvDraft=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),title:'',img:'',release:'',runtime:null,watched:'',status:S.lists.mstatus.find(s=>s.name==='To watch')?.id||'',interest:'',genres:[],rating:0,notes:'',hidden:false,added:Date.now()};
+  mvDraft=Object.assign({img:'',release:'',watched:'',notes:'',genres:[]},mvDraft);
+  $('#mvDlgTitle').textContent=ex?'Edit movie':'Add movie';
+  $('#mvDel').hidden=!ex;
+  const d=mvDraft;
+  $('#mvBody').innerHTML=`<div class="fg">
+    <label class="f w">Title<input type="text" id="mvTitle" value="${esc(d.title)}" placeholder="e.g. Blade Runner 2049"></label>
+    <div class="w imgrow">
+      <div class="prev" id="mvPrev">No image</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <label class="f">Poster image URL<input type="url" id="mvImg" value="${esc(d.img.startsWith('data:')?'':d.img)}" placeholder="https://…/poster.jpg"></label>
+        <div class="row"><button type="button" id="mvUp">Upload image</button><button type="button" id="mvClr" class="sm">Remove image</button><input type="file" id="mvFile" accept="image/*" hidden></div>
+        <div class="hint">Easiest: copy a poster image, click here and press Ctrl/Cmd+V, or drag an image file onto the preview. A pasted link must be the direct image address.</div>
+      </div>
+    </div>
+    <label class="f">Release date<input type="date" id="mvRel" value="${d.release}"></label>
+    <label class="f">Runtime (minutes)<div class="row" style="flex-wrap:nowrap"><input type="number" id="mvRun" min="0" step="1" value="${d.runtime??''}" placeholder="e.g. 148" style="flex:1;min-width:0"><button type="button" id="mvImdb" title="Search this movie on IMDb">🔎 IMDb</button></div></label>
+    ${mvSelect('status','mstatus','Status',d.status)}
+    ${mvSelect('interest','interest','Interest level',d.interest)}
+    <div class="f w">Genres<div id="mvGen"></div></div>
+    <label class="f">Date watched<input type="date" id="mvWatched" value="${d.watched}"></label>
+    <div class="f">Rating<div class="stars" id="mvStars" style="margin-top:4px">${starsHtml(d.rating||0)}</div></div>
+    <label class="f w">Notes<textarea id="mvNotes" rows="3" placeholder="Where to watch, who recommended it…">${esc(d.notes)}</textarea></label>
+    <div class="f w"><label class="check"><input type="checkbox" id="mvHidden" ${d.hidden?'checked':''}> Hidden</label></div>
+  </div>`;
+  $('#mvGen').replaceWith(msel('mgenre',d.genres,null,'Select genres…',true));
+  const prev=()=>{
+    const u=d.img,p=$('#mvPrev');p.textContent='No image';
+    if(!u)return;
+    p.textContent='Loading…';
+    const im=document.createElement('img');
+    loadImg(im,u,()=>{p.textContent='Image failed to load'});
+    im.onload=()=>{p.textContent='';p.append(im)};
+  };
+  prev();
+  let pt;$('#mvImg').oninput=e=>{d.img=e.target.value.trim();clearTimeout(pt);pt=setTimeout(prev,350)};
+  $('#mvImg').onpaste=()=>setTimeout(()=>{d.img=$('#mvImg').value.trim();prev()},0);
+  $('#mvUp').onclick=()=>$('#mvFile').click();
+  $('#mvClr').onclick=()=>{d.img='';$('#mvImg').value='';prev()};
+  const handleFile=f=>{
+    if(!f||!f.type.startsWith('image/'))return;
+    const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+      const sc=Math.min(1,600/im.width);const c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);d.img=c.toDataURL('image/jpeg',.85);$('#mvImg').value='';prev()};im.src=r.result};r.readAsDataURL(f);
+  };
+  $('#mvFile').onchange=e=>handleFile(e.target.files[0]);
+  mvPaste=e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();handleFile(f)}};
+  $('#mvPrev').ondragover=e=>e.preventDefault();
+  $('#mvPrev').ondrop=e=>{e.preventDefault();handleFile(e.dataTransfer.files[0])};
+  $('#mvImdb').onclick=()=>window.open('https://www.imdb.com/find/?q='+encodeURIComponent($('#mvTitle').value.trim()),'_blank','noopener');
+  const st=$('#mvStars');
+  st.onclick=e=>{const n=+e.target.dataset?.n;if(!n)return;d.rating=d.rating===n?0:n;st.innerHTML=starsHtml(d.rating)};
+  $('#movieDlg').showModal();
+  $('#mvTitle').focus();
+}
+function saveMovie(){
+  const t=$('#mvTitle').value.trim();
+  if(!t){alert('Please enter a title.');return}
+  const d=mvDraft;
+  d.title=t;d.release=$('#mvRel').value;d.watched=$('#mvWatched').value;
+  const r=parseFloat($('#mvRun').value);d.runtime=isNaN(r)?null:r;
+  document.querySelectorAll('#mvBody select[data-f]').forEach(s=>d[s.dataset.f]=s.value);
+  d.notes=$('#mvNotes').value;d.hidden=$('#mvHidden').checked;
+  const i=S.movies.findIndex(m=>m.id===d.id);
+  if(i>-1)S.movies[i]=d;else S.movies.push(d);
+  save();$('#movieDlg').close();renderMovies();
+}
+document.addEventListener('paste',e=>{if($('#movieDlg').open&&mvPaste)mvPaste(e)});
+$('#mvAdd').onclick=()=>openMovie();
+$('#mvSave').onclick=saveMovie;
+$('#mvCancel').onclick=$('#mvClose').onclick=()=>$('#movieDlg').close();
+$('#mvDel').onclick=()=>{
+  const m=S.movies.find(x=>x.id===mvDraft.id);
+  if(m&&confirm(`Delete “${m.title}”? This can't be undone.`)){S.movies=S.movies.filter(x=>x.id!==m.id);save();$('#movieDlg').close();renderMovies()}
+};
+['mvQ','mvSort','mvVis'].forEach(id=>$('#'+id).addEventListener('input',renderMovies));
+$('#mvManage').onclick=()=>{mTab='mstatus';drawManage();$('#manageDlg').showModal()};
+$('#manageDlg').addEventListener('close',()=>{mvControls();renderMovies()});
+window.addEventListener('hashchange',route);
+load();buildControls();renderGrid();mvControls();route();
+</script>
+</body>
+</html>
