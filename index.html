@@ -191,6 +191,15 @@ label.f>input,label.f>select{color:var(--text);font-size:14px}
 .hint{color:var(--mute);font-size:12px}
 .check{display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px;flex-direction:row}
 @media(max-width:560px){.fg{grid-template-columns:1fr}}
+/* cloud sync */
+#acct{position:fixed;right:14px;bottom:14px;z-index:60;border-radius:999px;padding:8px 14px;background:var(--panel2);box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:13px}
+#acct[data-s=ok]{border-color:#2fbf71}
+#acct[data-s=error]{border-color:var(--danger);color:var(--danger)}
+#authDlg{width:min(420px,94vw)}
+.authmsg{min-height:18px;font-size:13px;color:var(--danger);margin-top:8px}
+.authmsg.good{color:#5fd68a}
+.authcol{display:flex;flex-direction:column;gap:10px}
+.author{text-align:center;color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
@@ -330,6 +339,12 @@ label.f>input,label.f>select{color:var(--text);font-size:14px}
   <div class="db"><div class="tabs" id="mTabs"></div><div id="mBody"></div></div>
 </dialog>
 
+<button type="button" id="acct" data-s="out">☁ Sign in to sync</button>
+<dialog id="authDlg">
+  <div class="dh"><h2>Cloud sync</h2><button type="button" class="sm" id="authClose">✕</button></div>
+  <div class="db" id="authBody"></div>
+</dialog>
+
 <script>
 'use strict';
 const STORE='gamesBacklog_v1';
@@ -383,6 +398,7 @@ function ensureMod(){
 function save(){
   try{localStorage.setItem(STORE,JSON.stringify(S))}
   catch(e){alert('Could not save — browser storage is full. Try using image URLs instead of uploaded images, or export a backup.')}
+  if(!window.__applying&&window.__cloudHook)window.__cloudHook();   // tell the cloud-sync code something changed
 }
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1025,11 +1041,12 @@ function route(){
   document.querySelectorAll('.ms.open').forEach(x=>x.classList.remove('open'));
   if(bl||mv)window.scrollTo(0,0);
   if(mv)renderMovies();
-  if(!bl&&!mv){
-    const dl=S.games.reduce((n,g)=>n+(g.dlcs||[]).length,0);
-    $('#tileCount').textContent=`${S.games.length} game${S.games.length===1?'':'s'}`+(dl?` · ${dl} DLC`:'');
-    $('#tileMovieCount').textContent=`${S.movies.length} movie${S.movies.length===1?'':'s'}`;
-  }
+  if(!bl&&!mv)updateHomeCounts();
+}
+function updateHomeCounts(){
+  const dl=S.games.reduce((n,g)=>n+(g.dlcs||[]).length,0);
+  $('#tileCount').textContent=`${S.games.length} game${S.games.length===1?'':'s'}`+(dl?` · ${dl} DLC`:'');
+  $('#tileMovieCount').textContent=`${S.movies.length} movie${S.movies.length===1?'':'s'}`;
 }
 $('#tileBacklog').onclick=()=>{location.hash='#backlog'};
 $('#tileMovies').onclick=()=>{location.hash='#movies'};
@@ -1194,6 +1211,212 @@ $('#mvManage').onclick=()=>{mTab='mstatus';drawManage();$('#manageDlg').showModa
 $('#manageDlg').addEventListener('close',()=>{mvControls();renderMovies()});
 window.addEventListener('hashchange',route);
 load();buildControls();renderGrid();mvControls();route();
+/* hooks used by the cloud-sync script below */
+window.__getS=()=>S;
+window.__setS=d=>{
+  window.__applying=true;
+  try{
+    S=d;load_fix();
+    try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}
+    buildControls();renderGrid();mvControls();renderMovies();updateHomeCounts();
+  }finally{window.__applying=false}
+};
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,writeBatch,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyAweRxQoq9C9CTO5Saxg39lC08GwDW__gc",
+  authDomain:"myapp-1794a.firebaseapp.com",
+  projectId:"myapp-1794a",
+  storageBucket:"myapp-1794a.firebasestorage.app",
+  messagingSenderId:"465061301095",
+  appId:"1:465061301095:web:34c86fa5ddc944c74f7dc2"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+let db;
+try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
+catch(e){db=initializeFirestore(app,{})}
+
+/* Your whole backlog is saved as one piece of JSON, split into chunks so it always fits Firestore's per-document size limit.
+   Path in the cloud: users/<your id>/backlog/{meta, c0, c1, …} */
+const SYNC_KEY='gamesBacklog_sync',DEV_KEY='gamesBacklog_device',CHUNK=300000;
+const $=s=>document.querySelector(s);
+const getSync=()=>{try{return JSON.parse(localStorage.getItem(SYNC_KEY))||null}catch(e){return null}};
+const setSync=o=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(o))}catch(e){}};
+let deviceId=null;
+try{deviceId=localStorage.getItem(DEV_KEY);if(!deviceId){deviceId=Math.random().toString(36).slice(2,12);localStorage.setItem(DEV_KEY,deviceId)}}catch(e){deviceId=Math.random().toString(36).slice(2,12)}
+
+let user=null,unsub=null,reconciled=false,lastRev=null,cloudN=0,timer=null,chg=0,pushing=false,pendingPush=false,status='out',errMsg='';
+
+/* ----- status pill ----- */
+function setStatus(s,msg){status=s;errMsg=msg||'';paint();if($('#authDlg').open)drawAuth()}
+function paint(){
+  const p=$('#acct');
+  const t={out:'☁ Sign in to sync',sync:'☁ Syncing…',saving:'☁ Saving…',ok:'☁ Synced ✓',error:'☁ Sync problem'};
+  p.textContent=t[status]||t.sync;p.dataset.s=status;
+}
+function friendly(e){
+  const c=(e&&e.code)||'';
+  if(c==='permission-denied')return 'The cloud database refused access. Check that the Firestore security rules were published.';
+  if(c==='auth/operation-not-allowed')return 'That sign-in method is not turned on in Firebase (Authentication → Sign-in method).';
+  if(c==='auth/unauthorized-domain')return 'This website is not in Firebase’s Authorized domains list (Authentication → Settings).';
+  if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials')return 'Wrong email or password.';
+  if(c==='auth/email-already-in-use')return 'An account with that email already exists. Use “Sign in” instead.';
+  if(c==='auth/weak-password')return 'Password must be at least 6 characters.';
+  if(c==='auth/invalid-email')return 'That email address does not look right.';
+  if(c==='auth/too-many-requests')return 'Too many attempts. Wait a bit and try again.';
+  if(c==='auth/popup-blocked')return 'Your browser blocked the sign-in pop-up. Allow pop-ups for this site and try again.';
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';
+  if(c==='auth/network-request-failed'||c==='unavailable')return 'No internet connection.';
+  return (e&&(e.message||e.code))||'Something went wrong.';
+}
+
+/* ----- writing to the cloud ----- */
+window.__cloudHook=()=>{
+  chg++;
+  const s=getSync()||{};
+  setSync({uid:s.uid||null,rev:s.rev||null,dirty:true});   // remember there are changes not yet in the cloud
+  if(user&&reconciled)schedule();
+};
+function schedule(){
+  clearTimeout(timer);
+  timer=setTimeout(()=>{timer=null;push()},1000);
+  if(status!=='error')setStatus('saving');
+}
+async function push(){
+  if(!user||!reconciled)return;
+  if(pushing){pendingPush=true;return}
+  pushing=true;setStatus('saving');
+  const myChg=chg,uidNow=user.uid;
+  let failed=false;
+  try{
+    const json=JSON.stringify(window.__getS());
+    const chunks=[];let i=0;
+    while(i<json.length){
+      let end=Math.min(i+CHUNK,json.length);
+      if(end<json.length){const c=json.charCodeAt(end-1);if(c>=0xD800&&c<=0xDBFF)end--}   // never split an emoji in half
+      chunks.push(json.slice(i,end));i=end;
+    }
+    const rev=Date.now()+'-'+deviceId;
+    const b=writeBatch(db);
+    chunks.forEach((t,k)=>b.set(doc(db,'users',uidNow,'backlog','c'+k),{i:k,t}));
+    for(let k=chunks.length;k<cloudN;k++)b.delete(doc(db,'users',uidNow,'backlog','c'+k));
+    b.set(doc(db,'users',uidNow,'backlog','meta'),{n:chunks.length,rev,by:deviceId,updated:Date.now()});
+    lastRev=rev;                      // set first so our own change is not mistaken for someone else's
+    await b.commit();
+    cloudN=chunks.length;
+    if(user&&user.uid===uidNow){setSync({uid:uidNow,rev,dirty:chg!==myChg});setStatus(chg!==myChg?'saving':'ok')}
+  }catch(e){
+    failed=true;console.error(e);setStatus('error',friendly(e));
+  }
+  pushing=false;
+  if(failed){clearTimeout(timer);timer=setTimeout(()=>{timer=null;push()},15000)}
+  else if(pendingPush||chg!==myChg){pendingPush=false;schedule()}
+}
+
+/* ----- reading from the cloud ----- */
+function applyRemote(d){
+  // wait until no dialog or spinner is open, so nothing is swapped out from under you
+  if(document.querySelector('dialog[open]')||!$('#spinOv').hidden){setTimeout(()=>applyRemote(d),1500);return}
+  window.__setS(d);
+}
+function listen(){
+  const col=collection(db,'users',user.uid,'backlog');
+  unsub=onSnapshot(col,snap=>{
+    if(snap.metadata.hasPendingWrites)return;
+    if(!reconciled&&snap.metadata.fromCache)return;      // wait for the real answer from the server
+    const docs={};snap.forEach(d=>docs[d.id]=d.data());
+    const meta=docs.meta;let cloud=null;
+    if(meta){
+      const parts=[];
+      for(let k=0;k<meta.n;k++){const c=docs['c'+k];if(!c)return;parts.push(c.t)}
+      cloudN=meta.n;
+      try{cloud={meta,data:JSON.parse(parts.join(''))}}catch(e){console.error(e);return}
+    }
+    if(!reconciled){reconciled=true;reconcile(cloud);return}
+    if(cloud&&cloud.meta.rev!==lastRev&&!timer&&!pushing){
+      lastRev=cloud.meta.rev;
+      applyRemote(cloud.data);
+      setSync({uid:user.uid,rev:lastRev,dirty:false});
+      setStatus('ok');
+    }
+  },err=>{console.error(err);setStatus('error',friendly(err))});
+}
+function adopt(cloud){
+  lastRev=cloud.meta.rev;
+  applyRemote(cloud.data);
+  setSync({uid:user.uid,rev:lastRev,dirty:false});
+  setStatus('ok');
+}
+// first contact after signing in: decide whether this device or the cloud is the newer copy
+function reconcile(cloud){
+  const s=getSync(),mine=s&&s.uid===user.uid?s:null;
+  const L=window.__getS(),localHas=!!((L.games&&L.games.length)||(L.movies&&L.movies.length));
+  if(!cloud){if(localHas)push();else setStatus('ok');return}
+  const rev=cloud.meta.rev;
+  if(mine&&(mine.rev===rev||cloud.meta.by===deviceId)){
+    lastRev=rev;
+    if(mine.dirty)push();else{setSync({uid:user.uid,rev,dirty:false});setStatus('ok')}
+    return;
+  }
+  if(!localHas||(mine&&!mine.dirty)){adopt(cloud);return}
+  const lg=(L.games||[]).length,lm=(L.movies||[]).length,cg=(cloud.data.games||[]).length,cm=(cloud.data.movies||[]).length;
+  const useCloud=confirm(`Both this device and your cloud account have data.\n\nThis device: ${lg} games, ${lm} movies\nCloud: ${cg} games, ${cm} movies\n\nOK = load the CLOUD version (replaces what is on this device).\nCancel = keep THIS DEVICE’s version and upload it (replaces the cloud copy).\n\nTip: use Export first if you want a backup of either one.`);
+  if(useCloud)adopt(cloud);
+  else{lastRev=rev;push()}
+}
+
+/* ----- sign-in / sign-out ----- */
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}
+  clearTimeout(timer);timer=null;reconciled=false;lastRev=null;cloudN=0;pendingPush=false;
+  user=u;
+  if(u){setStatus('sync');listen();if($('#authDlg').open)$('#authDlg').close()}
+  else setStatus('out');
+});
+function msg(t,good){const m=$('#authMsg');if(m){m.textContent=t||'';m.classList.toggle('good',!!good)}}
+function drawAuth(){
+  const b=$('#authBody');
+  if(user){
+    const stText={sync:'Syncing…',saving:'Saving changes…',ok:'Everything is saved to the cloud.',error:errMsg||'There was a problem syncing.'}[status]||'';
+    b.innerHTML=`<div class="authcol"><div>Signed in as <b></b></div><div class="hint" id="stLine"></div>
+      <div class="row"><button type="button" id="syncNow">Sync now</button><button type="button" class="danger" id="outBtn">Sign out</button></div>
+      <div class="hint">Your lists stay saved on this device too. Signing out does not delete anything.</div></div>`;
+    b.querySelector('b').textContent=user.email||user.displayName||'your account';
+    const sl=b.querySelector('#stLine');sl.textContent=stText;if(status==='error')sl.style.color='var(--danger)';
+    b.querySelector('#syncNow').onclick=()=>{if(reconciled){chg++;push()}};
+    b.querySelector('#outBtn').onclick=()=>signOut(auth);
+  }else{
+    b.innerHTML=`<div class="authcol">
+      <div class="hint">Sign in to keep your games and movies in sync across your devices.</div>
+      <button type="button" class="primary" id="gBtn">Continue with Google</button>
+      <div class="author">— or use email —</div>
+      <input type="text" id="aEmail" placeholder="Email" autocomplete="email" inputmode="email">
+      <input type="password" id="aPass" placeholder="Password (6+ characters)" autocomplete="current-password" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px">
+      <div class="row"><button type="button" id="inBtn" class="primary">Sign in</button><button type="button" id="newBtn">Create account</button><button type="button" id="rstBtn" class="sm">Forgot password?</button></div>
+      <div class="authmsg" id="authMsg"></div></div>`;
+    $('#gBtn').onclick=async()=>{msg('');try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg(friendly(e))}};
+    const go=async create=>{
+      const em=$('#aEmail').value.trim(),pw=$('#aPass').value;
+      if(!em||!pw){msg('Enter your email and password.');return}
+      msg('');
+      try{create?await createUserWithEmailAndPassword(auth,em,pw):await signInWithEmailAndPassword(auth,em,pw)}catch(e){msg(friendly(e))}
+    };
+    $('#inBtn').onclick=()=>go(false);$('#newBtn').onclick=()=>go(true);
+    $('#aPass').onkeydown=e=>{if(e.key==='Enter')go(false)};
+    $('#rstBtn').onclick=async()=>{
+      const em=$('#aEmail').value.trim();if(!em){msg('Type your email above first.');return}
+      try{await sendPasswordResetEmail(auth,em);msg('Password reset email sent. Check your inbox.',true)}catch(e){msg(friendly(e))}
+    };
+  }
+}
+$('#acct').onclick=()=>{drawAuth();$('#authDlg').showModal()};
+$('#authClose').onclick=()=>$('#authDlg').close();
+paint();
 </script>
 </body>
 </html>
