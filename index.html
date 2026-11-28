@@ -56,6 +56,10 @@ main{padding:18px}
 .fly.left .flyin{justify-content:flex-end}
 .mini{width:var(--mw,150px);background:var(--panel);border:1px solid #4b2478;box-shadow:0 0 0 1px #4b2478;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .12s ease,border-color .12s ease}
 .mini:hover{transform:scale(1.04)}
+/* "Titles only" view: hide everything under the picture except the game name, so each card shrinks */
+#grid.compact .info>*:not(.title){display:none}
+#grid.compact .info{padding:8px 10px 9px;gap:0}
+#grid.compact .info .title{padding-right:0}
 .tog{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;padding:2px 0;color:var(--text);font-size:14px}
 .tog:hover{border:0}
 .sw{width:44px;height:24px;border-radius:999px;background:#4a5068;position:relative;flex:none;transition:background .18s}
@@ -232,6 +236,7 @@ label.f>input,label.f>select{color:var(--text);font-size:14px}
     <div class="fwrap" id="fwrap">
       <button type="button" id="fBtn">⚗ Filters <span id="fCount" class="cnt" hidden></span></button>
       <button type="button" id="randBtn" title="Open a random game from the current list" aria-label="Random game" style="font-size:16px;padding:5px 10px">🎲</button>
+      <button type="button" id="compactTog" class="tog" role="switch" aria-checked="false" title="Hide everything under the picture except the game name"><span class="sw"><span class="knob"></span></span><span class="tl">Titles only</span></button>
       <div class="fpanel" id="fpanel">
         <div class="saved">
           <div class="fld">Saved filters</div>
@@ -603,7 +608,13 @@ function badgeEls(g,isDlc){
   if(g.hidden)badge.append(el('span','','HIDDEN'));
   return [badge,badge2];
 }
+function syncCompact(){
+  const on=!!S.compact;
+  $('#grid').classList.toggle('compact',on);
+  const b=$('#compactTog');b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));
+}
 function renderGrid(){
+  syncCompact();
   updateFilterCount();
   const list=visibleGames();
   const grid=$('#grid');grid.innerHTML='';
@@ -938,6 +949,7 @@ $('#sfName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveCurrentFil
 $('#fBtn').onclick=e=>{e.stopPropagation();$('#fwrap').classList.toggle('open')};
 $('#fDone').onclick=()=>$('#fwrap').classList.remove('open');
 $('#clearF').onclick=clearFilters;
+$('#compactTog').onclick=()=>{S.compact=!S.compact;save();syncCompact()};
 // 🎲 open the edit screen of a random game, chosen only from what the current search/filters show
 let lastRand=null;
 $('#randBtn').onclick=()=>{
