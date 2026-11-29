@@ -1307,8 +1307,8 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 let db;
-try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
-catch(e){db=initializeFirestore(app,{})}
+try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),experimentalAutoDetectLongPolling:true})}
+catch(e){db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}
 
 /* Your whole backlog is saved as one piece of JSON, split into chunks so it always fits Firestore's per-document size limit.
    Path in the cloud: users/<your id>/backlog/{meta, c0, c1, …} */
@@ -1319,7 +1319,7 @@ const setSync=o=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(o))}catch(e){
 let deviceId=null;
 try{deviceId=localStorage.getItem(DEV_KEY);if(!deviceId){deviceId=Math.random().toString(36).slice(2,12);localStorage.setItem(DEV_KEY,deviceId)}}catch(e){deviceId=Math.random().toString(36).slice(2,12)}
 
-let user=null,unsub=null,reconciled=false,lastRev=null,cloudN=0,timer=null,chg=0,pushing=false,pendingPush=false,status='out',errMsg='';
+let user=null,unsub=null,reconciled=false,lastRev=null,cloudN=0,timer=null,connTimer=null,chg=0,pushing=false,pendingPush=false,status='out',errMsg='';
 
 /* ----- status pill ----- */
 function setStatus(s,msg){status=s;errMsg=msg||'';paint();if($('#authDlg').open)drawAuth()}
@@ -1395,7 +1395,7 @@ function applyRemote(d){
 }
 function listen(){
   const col=collection(db,'users',user.uid,'backlog');
-  unsub=onSnapshot(col,snap=>{
+  unsub=onSnapshot(col,{includeMetadataChanges:true},snap=>{
     if(snap.metadata.hasPendingWrites)return;
     if(!reconciled&&snap.metadata.fromCache)return;      // wait for the real answer from the server
     const docs={};snap.forEach(d=>docs[d.id]=d.data());
@@ -1442,9 +1442,13 @@ function reconcile(cloud){
 /* ----- sign-in / sign-out ----- */
 onAuthStateChanged(auth,u=>{
   if(unsub){unsub();unsub=null}
-  clearTimeout(timer);timer=null;reconciled=false;lastRev=null;cloudN=0;pendingPush=false;
+  clearTimeout(timer);timer=null;clearTimeout(connTimer);connTimer=null;reconciled=false;lastRev=null;cloudN=0;pendingPush=false;
   user=u;
-  if(u){setStatus('sync');listen();if($('#authDlg').open)$('#authDlg').close()}
+  if(u){
+    setStatus('sync');listen();if($('#authDlg').open)$('#authDlg').close();
+    // if the database never answers, say so instead of sitting on "Syncing…" forever
+    connTimer=setTimeout(()=>{if(user&&!reconciled)setStatus('error','Can’t reach the cloud database. Check that the Firestore database was created in the Firebase console, that an ad blocker isn’t blocking this site, and that you are online.')},12000);
+  }
   else setStatus('out');
 });
 function msg(t,good){const m=$('#authMsg');if(m){m.textContent=t||'';m.classList.toggle('good',!!good)}}
