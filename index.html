@@ -1197,6 +1197,7 @@ s.lg,u.lg{display:inline-block;width:3px;height:12px;border-radius:2px;vertical-
 .sychb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font:inherit;color:var(--ink);text-align:left;cursor:pointer}.sychb svg{grid-row:span 2;width:22px;height:22px;color:var(--acc)}.sychb span{font-size:13px;color:var(--mute)}.sychb:hover{border-color:var(--acc)}
 #syncM .dh h2{display:flex;align-items:center;gap:8px}#syncM .dh h2 svg{width:22px;height:22px;color:var(--acc)}
 @media(max-width:760px){.hubacct{padding:0 6px}.hubacct .hacl{display:none}}
+.sylink{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line))}.sylink b{display:flex;align-items:center;gap:6px}.sylink b svg{width:16px;height:16px;color:var(--acc)}.sylink span{font-size:13px;color:var(--mute)}.sylink .syrow{grid-template-columns:auto auto;justify-content:start}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -2148,7 +2149,7 @@ function go(h){h=String(h||'').replace(/^#/,'');if(location.hash.replace(/^#/,''
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey)return;e.preventDefault();go(a.getAttribute('href'))});
 function route(){const hsh=location.hash,b=document.body.classList;const pay=/^#pay(-|$)/.test(hsh),game=hsh==='#backlog'||hsh==='#games'||hsh==='#games-stats',tasks=/^#tasks(-|$)/.test(hsh),books=/^#books(-|$)/.test(hsh),watch=/^#watch(-|$)/.test(hsh),budget=/^#budget(-|$)/.test(hsh),garage=/^#garage(-|$)/.test(hsh),grocery=/^#grocery(-|$)/.test(hsh);
  b.toggle('at-hub',!pay&&!game&&!tasks&&!books&&!watch&&!budget&&!garage&&!grocery);b.toggle('at-grocery',grocery);b.toggle('at-garage',garage);b.toggle('at-budget',budget);b.toggle('at-books',books);b.toggle('at-watch',watch);b.toggle('at-home',hsh==='#games'||hsh==='#games-stats');b.toggle('at-gstats',hsh==='#games-stats');b.toggle('in-game',game);b.toggle('at-pay',pay);b.toggle('at-tasks',tasks);b.toggle('in-app',pay||game||tasks||books||watch||budget||garage||grocery);
- if(ov.classList.contains('open')&&!game)closeOv(true);closeLayer();
+ if(ov.classList.contains('open')&&!game&&!document.getElementById('syncM'))closeOv(true);closeLayer();
  drawTabs();if(b.contains('at-hub'))renderHub();else if(tasks)renderTasks();else if(books)renderBooks();else if(watch)renderWatch();else if(budget)renderBudget();else if(garage)renderGarage();else if(grocery)renderGrocery();else if(pay)renderPay();else if(b.contains('at-home'))renderHome();else render();window.scrollTo(0,0);slideIn()}
 const atHub=()=>document.body.classList.contains('at-hub');
 function tabsHTML(){const cur=location.hash==='#backlog'?'lib':location.hash==='#games'?'home':location.hash==='#games-stats'?'stats':'hub';
@@ -3920,7 +3921,7 @@ async function syncStart(){const uid=SY.user.uid;syncSetState('syncing');try{con
    if(m.uid===uid){if(r&&r.t>(m.t||0)&&r.dev!==DEV&&r.t>(m.lt||0))toApply.push([k,r]);else if((m.lt||0)>(m.t||0))toPush.push(k);continue}
    if(r&&!r.del){if(lv==null||lv===r.v||k==='hub.slide')toApply.push([k,r]);else conflicts.push(k)}else if(lv!=null)toPush.push(k)}
   const finish=(useLocalFor)=>{for(const[k,r]of toApply)applyRemote(k,r);for(const k of conflicts){if(useLocalFor)toPush.push(k);else applyRemote(k,R[k])}
-   toPush.forEach(k=>SY.dirty.add(k));SY.ready=true;if(toApply.length||(conflicts.length&&!useLocalFor))syncReload();syncListen();if(SY.dirty.size)syncPush();else{SY.last=Date.now();rawSet('sync.last',String(SY.last));syncSetState('synced')}};
+   toPush.forEach(k=>SY.dirty.add(k));SY.ready=true;setTimeout(()=>{if($('#syncM'))syncDraw()},50);if(toApply.length||(conflicts.length&&!useLocalFor))syncReload();syncListen();if(SY.dirty.size)syncPush();else{SY.last=Date.now();rawSet('sync.last',String(SY.last));syncSetState('synced')}};
   if(conflicts.length)syncConflict(conflicts,R,finish);else finish(false)}
  catch(e){syncSetState(navigator.onLine?'error':'offline',e.code==='permission-denied'?'Firestore blocked access — check your security rules.':'Could not reach the cloud.');setTimeout(()=>{if(SY.user&&!SY.ready)syncStart()},20000)}}
 function syncListen(){if(SY.unsub)SY.unsub();SY.unsub=SY.fb.onSnapshot(dataCol(),snap=>{if(snap.metadata.hasPendingWrites)return;const R=assemble(snap.docs);let any=false;
@@ -3938,6 +3939,7 @@ function syncConflict(keys,R,finish){closeLayer();const d=document.createElement
  <button class="lnk2" data-syc="backup">${ico('down')}Download a backup of this device first</button></div>`;
  d.addEventListener('click',e=>{const b=e.target.closest('[data-syc]');if(!b)return;const c=b.dataset.syc;if(c==='backup'){const o={};SYNC_KEYS.forEach(k=>{const v=rawGet(k);if(v!=null)o[k]=v});const blob=new Blob([JSON.stringify(o)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`device-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return}
   closeLayer();finish(c==='local');toast(c==='local'?'Uploading this device\'s data':'Loaded your account\'s data')});document.body.appendChild(d)}
+function syncLinkBox(){if(!syncCfg()||location.protocol==='file:')return'';return`<div class="sylink"><b>${ico('ext')}Set up your other device</b><span>Send this link to your phone or PC and open it there — it connects Firebase automatically, so you only have to sign in.</span><div class="syrow"><button class="btn ghost sm" data-sylinkcopy>${ico('copy')}Copy link</button>${navigator.share?`<button class="btn ghost sm" data-sylinkshare>${ico('ext')}Share</button>`:''}</div></div>`}
 function syncOpen(){openOv(`<div class="modal sm" id="syncM"></div>`);syncDraw();if(syncCfg()&&!SY.fb)syncInit().then(syncDraw)}
 function syncDraw(){const m=$('#syncM');if(!m)return;const cfg=syncCfg(),u=SY.user;
  const head=`<div class="dh"><h2>${ico('cloud')}Sync & account</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div>`;
@@ -3963,16 +3965,18 @@ service cloud.firestore {
   <div class="syrow"><button class="btn" data-syin>${ico('check')}Sign in</button><button class="btn ghost" data-syup>Create account</button></div>
   <button class="lnk2" data-syreset>Forgot password?</button>
   <div class="syor"><span>or</span></div><button class="btn ghost sygoo" data-sygoogle><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button>
-  <p class="mut busm">Use the same account on your phone and PC. Your data is stored in your own Firebase project.</p></div>
+  <p class="mut busm">Use the same account on your phone and PC. Your data is stored in your own Firebase project.</p>${syncLinkBox()}</div>
   <div class="df"><button class="lnk2" data-sysetup>Firebase settings</button></div>`;return}
  const used=SYNC_KEYS.filter(k=>rawGet(k)!=null).map(k=>SYNC_LABEL[k]).filter(x=>x!=='Home screen');
  m.innerHTML=head+`<div class="db fs"><div class="syme"><span class="syav">${esc((u.displayName||u.email||'?')[0].toUpperCase())}</span><div><b>${esc(u.displayName||u.email||'Signed in')}</b>${u.displayName&&u.email?`<span class="mut">${esc(u.email)}</span>`:''}</div></div>
   <p class="systat" id="syncSt">${syncStatusHTML()}</p>
   <div class="sywhat"><span>Syncing</span><div>${used.map(x=>`<i>${esc(x)}</i>`).join('')}</div></div>
-  <p class="mut busm">Changes upload a second or two after you make them and show up on your other devices right away. Each device keeps working offline.</p></div>
+  <p class="mut busm">Changes upload a second or two after you make them and show up on your other devices right away. Each device keeps working offline.</p>${syncLinkBox()}</div>
   <div class="df"><button class="btn ghost" data-syout>Sign out</button><span style="flex:1"></span><button class="btn" data-synow>${ico('refresh')}Sync now</button></div>`}
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-syncopen],[data-sycfg],[data-sysetup],[data-sysetupx],[data-syin],[data-syup],[data-syreset],[data-sygoogle],[data-syout],[data-synow],[data-sycopyrules]');if(!t)return;const d=t.dataset;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-syncopen],[data-sycfg],[data-sysetup],[data-sysetupx],[data-syin],[data-syup],[data-syreset],[data-sygoogle],[data-syout],[data-synow],[data-sycopyrules],[data-sylinkcopy],[data-sylinkshare]');if(!t)return;const d=t.dataset;
  if(d.syncopen!==undefined){syncOpen();return}
+ if(d.sylinkcopy!==undefined){try{await navigator.clipboard.writeText(syncSetupLink());toast('Link copied — send it to your other device')}catch(_){prompt('Copy this link:',syncSetupLink())}return}
+ if(d.sylinkshare!==undefined){try{await navigator.share({title:'Set up sync',url:syncSetupLink()})}catch(_){}return}
  if(d.sycopyrules!==undefined){try{await navigator.clipboard.writeText($('.sypre').textContent);toast('Rules copied')}catch(_){toast('Select the rules and copy them')}return}
  if(d.sysetup!==undefined){$('#syncM').dataset.setup='1';syncDraw();return}
  if(d.sysetupx!==undefined){$('#syncM').dataset.setup='';syncDraw();return}
@@ -3989,7 +3993,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-sync
  }catch(x){toast(authMsg(x))}finally{if(t.isConnected)t.disabled=false}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='syE'||e.target.id==='syP')){e.preventDefault();$('[data-syin]')?.click()}});
 setInterval(()=>{if(SY.state==='synced'){const st=$('#syncSt');if(st)st.innerHTML=syncStatusHTML()}},30000);
-if(syncCfg())setTimeout(()=>syncInit(),300);
+/* setup link: #setup=<config> lets a second device connect without pasting */
+let syncOpenAfter=false;
+(()=>{const m=location.hash.match(/^#setup=(.+)$/);if(!m)return;try{const c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(c&&c.apiKey&&c.projectId){rawSet('sync.cfg',JSON.stringify(c));syncOpenAfter=true}}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#apps')})();
+function syncSetupLink(){const c=syncCfg();if(!c)return'';const b=btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return`${location.origin}${location.pathname}#setup=${b}`}
+if(syncCfg())setTimeout(()=>{syncInit();if(syncOpenAfter){syncOpen();setTimeout(()=>toast('Firebase connected — now sign in'),400)}},300);
 
 function syncBtnHTML(){const u=SY.user;return`<button class="hubacct" data-syncopen data-st="${u?SY.state:'off'}" aria-label="${u?'Sync and account':'Sign in to sync'}">${u?`<span class="syav">${esc((u.displayName||u.email||'?')[0].toUpperCase())}</span><span class="sydot"></span><span class="hacl">Synced</span>`:`<span class="syav ghost">${ico('cloud')}</span><span class="hacl">Sign in</span>`}</button>`}
 
