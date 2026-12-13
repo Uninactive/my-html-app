@@ -3955,7 +3955,7 @@ service cloud.firestore {
   }
 }</pre><button class="btn ghost sm" data-sycopyrules>${ico('copy')}Copy rules</button></li></ol>
   <label class="f"><span>Paste your firebaseConfig</span><textarea id="syCfg" class="tenotes" rows="6" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder='const firebaseConfig = {&#10;  apiKey: "…",&#10;  authDomain: "…",&#10;  projectId: "…",&#10;  …&#10;};'>${cfg&&!FB_CONFIG?esc(JSON.stringify(cfg,null,1)):''}</textarea></label>
-  ${FB_CONFIG?'<p class="mut busm">Your config is built into the file (FB_CONFIG).</p>':''}</div>
+  ${FB_CONFIG?'<p class="mut busm">Your config is built into the file (FB_CONFIG).</p>':''}<p class="mut busm syver">Sync version 2</p></div>
   <div class="df">${cfg&&m.dataset.setup==='1'?`<button class="btn ghost" data-sysetupx>Cancel</button>`:''}<span style="flex:1"></span><button class="btn" data-sycfg>${ico('check')}Connect</button></div>`;return}
  if(!u){m.innerHTML=head+`<div class="db fs"><p class="sysub" id="syncSt">${syncStatusHTML()}</p>
   <label class="f"><span>Email</span><input id="syE" type="email" autocomplete="username" inputmode="email" placeholder="you@email.com"></label>
@@ -3976,7 +3976,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-sync
  if(d.sycopyrules!==undefined){try{await navigator.clipboard.writeText($('.sypre').textContent);toast('Rules copied')}catch(_){toast('Select the rules and copy them')}return}
  if(d.sysetup!==undefined){$('#syncM').dataset.setup='1';syncDraw();return}
  if(d.sysetupx!==undefined){$('#syncM').dataset.setup='';syncDraw();return}
- if(d.sycfg!==undefined){const c=FB_CONFIG||parseCfg($('#syCfg').value);if(!c){toast('That doesn\'t look like a firebaseConfig — copy the whole { … } block');return}if(!FB_CONFIG)rawSet('sync.cfg',JSON.stringify(c));const changed=SY.app&&SY.app.options.projectId!==c.projectId;$('#syncM').dataset.setup='';if(changed){toast('Reloading to switch projects…');setTimeout(()=>location.reload(),800);return}t.disabled=true;await syncInit();syncDraw();return}
+ if(d.sycfg!==undefined){const raw=$('#syCfg').value;const c=FB_CONFIG||parseCfg(raw);if(!c){toast(/apiKey\s*:\s*["'“”‘’`]\s*["'“”‘’`]/.test(raw)?'The apiKey in what you pasted is empty — copy it again from Firebase':!/apiKey/.test(raw)?'Couldn\'t find an apiKey — copy the whole firebaseConfig block':'Couldn\'t read that config — make sure apiKey and projectId are included');return}if(!FB_CONFIG)rawSet('sync.cfg',JSON.stringify(c));const changed=SY.app&&SY.app.options.projectId!==c.projectId;$('#syncM').dataset.setup='';if(changed){toast('Reloading to switch projects…');setTimeout(()=>location.reload(),800);return}t.disabled=true;await syncInit();syncDraw();return}
  const A=SY.fb;if(!A&&(d.syin!==undefined||d.syup!==undefined||d.sygoogle!==undefined||d.syreset!==undefined)){toast('Still connecting to Firebase…');syncInit().then(syncDraw);return}
  const em=($('#syE')?.value||'').trim(),pw=$('#syP')?.value||'';
  try{
