@@ -1281,6 +1281,7 @@ header{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .rail2{padding-top:0;margin-top:-4px;gap:6px}.rail2[hidden]{display:none}
 .chip.sm{height:30px;padding:0 11px;font-size:13px;gap:6px}.chip.sm svg{width:14px;height:14px;opacity:.75}.chip.sm .dot{width:7px;height:7px}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
+.meta .soonb{color:var(--accent,#ff4f5e);font-weight:650}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1450,7 +1451,7 @@ let keys={sgdb:'',rawg:'',proxy:''};
 const MULTI=['status','kind','prio','platform','system','format','device','ownership','store','launcher','bundle','release','genre','sub','pov','tag','franchise','developer'];
 const ALLABLE=['device','genre','sub','pov','tag','platform'];
 let F=blankF(),activeSaved=null;
-function blankF(){const f={q:'',emu:'',free:'',dlc:'',mods:'',minR:'',maxH:'',hidden:'hide',all:[]};for(const k of MULTI)f[k]=[];return f}
+function blankF(){const f={rel:'',q:'',emu:'',free:'',dlc:'',mods:'',minR:'',maxH:'',hidden:'hide',all:[]};for(const k of MULTI)f[k]=[];return f}
 function normF(o){const f={...blankF(),...(o||{})};for(const k of MULTI){let v=f[k];if(typeof v==='string'){if(k==='prio'&&v.endsWith('+')){const m=+v.slice(0,-1);v=PRIO.map((_,i)=>String(i)).filter(i=>+i>=m)}else v=v?[v]:[]}f[k]=Array.isArray(v)?v.map(String):[]}if(!Array.isArray(f.all))f.all=[];return f}
 const hasVal=v=>Array.isArray(v)?v.length>0:v!==''&&v!=null;
 const uidg=()=>'g-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1554,6 +1555,7 @@ function keepChips(k,arr){const gone=((settings.removed||{})[k]||[]).map(lc);con
 /* ---------- filtering ---------- */
 const FIELDS=[['status','Status'],['kind','Type'],['prio','Priority'],['platform','Platform'],['device','Played on'],['ownership','Ownership'],['store','Bought from'],['format','Format'],['system','Original system'],['launcher','Launcher'],['bundle','Bundle'],['genre','Genre'],['sub','Sub-genre'],['pov','POV'],['release','Version'],['franchise','Franchise'],['developer','Developer'],['tag','Tag']];
 const FK={platform:'platform',device:'devices',ownership:'ownership',store:'store',format:'format',system:'system',launcher:'launcher',bundle:'bundle',pov:'pov',release:'release',genre:'genres',sub:'subgenres',franchise:'franchise',developer:'developer',tag:'tags'};
+const isSoon=g=>!g.released||g.released>today();
 function match(g){
  if(F.hidden==='hide'&&g.hidden)return false;if(F.hidden==='only'&&!g.hidden)return false;
  if(F.q){const hay=[g.title,...g.runs.map(r=>r.diff||''),g.developer,g.publisher,g.franchise,g.verdict,g.released,...COPYK.flatMap(k=>vals(g,k)),...g.devices,...g.pov,...g.genres,...g.subgenres,...g.tags].join(' ').toLowerCase();
@@ -1563,6 +1565,7 @@ function match(g){
   if(F.all.includes(k)?!sel.every(v=>have.includes(v)):!sel.some(v=>have.includes(v)))return false}
  if(F.emu&&(F.emu==='y')!==g.copies.some(c=>c.emulated))return false;if(F.free&&(F.free==='y')!==g.copies.some(c=>c.free))return false;
  if(F.dlc&&(F.dlc==='y')!==kidsOf(g.id).some(k=>k.kind==='dlc'))return false;if(F.mods&&(F.mods==='y')!==kidsOf(g.id).some(k=>k.kind==='mod'))return false;
+ if(F.rel&&(F.rel==='soon')!==isSoon(g))return false;
  if(F.minR&&(g.rating||0)<+F.minR)return false;
  if(F.maxH){const h=mainH(g);if(!(h&&h<=+F.maxH))return false}
  return true}
@@ -1582,7 +1585,8 @@ function render(){
  renderHome();renderHub();
  syncLabel();
  buildKids();
- {const pn=F.prio.length===1&&F.prio[0]==='4';if((pn||F.kind.length)&&!games.some(match)){const F0=F;F={...F,kind:[],prio:pn?[]:F.prio};if(games.some(match))F0.kind=[],pn&&(F0.prio=[]);F=F0}}
+ if(F.rel&&!F.status.includes('wish'))F.rel='';
+ {const pn=F.prio.length===1&&F.prio[0]==='4';if((pn||F.kind.length||F.rel)&&!games.some(match)){const F0=F;F={...F,kind:[],rel:'',prio:pn?[]:F.prio};if(games.some(match))F0.kind=[],F0.rel='',pn&&(F0.prio=[]);F=F0}}
  const nest=settings.kidCards!==true&&!Object.keys(F).some(k=>k!=='hidden'&&k!=='all'&&hasVal(F[k]));nestNow=nest;
  const vis=sorted(games.filter(g=>(!nest||!g.parent)&&match(g)));
  const counts={};games.forEach(g=>{if(!g.hidden)counts[g.status]=(counts[g.status]||0)+1});
@@ -1590,8 +1594,8 @@ function render(){
  const sv0=(settings.saved||[]).find(x=>x.id===activeSaved);
  {const F0=F,cw=o=>{F={...F0,...o};try{return games.filter(match)}finally{F=F0}};const pn=F.prio.length===1&&F.prio[0]==='4';
   const byK=cw({kind:[],...(pn?{prio:[]}:{})}).filter(g=>!pn||+g.priority===4);const kinds=['dlc','mod','inc'].map(k=>[k,byK.filter(g=>g.kind===k).length]).filter(x=>x[1]||F.kind.includes(x[0]));
-  const nPn=cw({prio:['4']}).length;const r2=$('#rail2');const KC={game:'#ff4f5e',dlc:'#7c6cf0',mod:'#0fa595',inc:'#ffb72b'},KT={game:'Games',dlc:'DLC',mod:'Mods',inc:'Included games'};
-  r2.hidden=!kinds.length&&!F.kind.length&&!nPn&&!pn;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn?'on':''}" data-kt="">All types</button>`+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''))}
+  const nPn=cw({prio:['4']}).length;const wl=F.status.includes('wish'),nSoon=wl?cw({rel:'soon'}).length:0,nOut=wl?cw({rel:'out'}).length:0;const r2=$('#rail2');const KC={game:'#ff4f5e',dlc:'#7c6cf0',mod:'#0fa595',inc:'#ffb72b'},KT={game:'Games',dlc:'DLC',mod:'Mods',inc:'Included games'};
+  r2.hidden=!kinds.length&&!F.kind.length&&!nPn&&!pn&&!nSoon&&!nOut;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn&&!F.rel?'on':''}" data-kt="">All types</button>`+(nSoon||F.rel==='soon'?`<button class="chip sm ${F.rel==='soon'?'on':''}" data-kt="soon">${ico('cal')}Coming soon <b>${nSoon}</b></button>`:'')+(nOut||F.rel==='out'?`<button class="chip sm ${F.rel==='out'?'on':''}" data-kt="out">${ico('check')}Released <b>${nOut}</b></button>`:'')+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''))}
  $('#rail').innerHTML=`<button class="chip ${!F.status.length&&!activeSaved?'on':''}" data-st="">All <b>${nh}</b></button>`+
   `<button class="chip vdd ${sv0?'on':''}" data-act="views" aria-haspopup="menu" aria-label="Saved filters${sv0?': '+esc(sv0.name):''}">${ico('bookmark')}<span class="vdn">${sv0?esc(sv0.name):'Saved'}</span>${!sv0&&settings.saved.length?`<b>${settings.saved.length}</b>`:''}${ico('chev','dd')}</button>`+
   STATUS.map(s=>`<button class="chip ${F.status.includes(s[0])&&!activeSaved?'on':''}" data-st="${s[0]}"><span class="dot" style="background:${s[2]}"></span>${s[1]} <b>${counts[s[0]]||0}</b></button>`).join('');
@@ -1622,7 +1626,7 @@ function flagsHTML(g){const f=[],cs=g.copies;if(cs.some(c=>c.ownership==='Pirate
 function timeTxt(g){return g.hltb.main?hrs(g.hltb.main):''}
 function cardHTML(g){const s=SMAP[g.status]||SMAP.backlog,t=timeTxt(g),y=yearOf(g);
  return`<article class="card ${g.hidden?'hiddenc':''} ${g.parent&&nestNow?'kidc':''}"><div class="cvw"><button class="cv" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)}">${coverHTML(g)}<span class="st" style="background:${s[2]}">${s[1]}</span><span class="flags">${flagsHTML(g)}</span>${g.hidden?`<span class="hid">${ico('eyeoff')}</span>`:''}</button>${kidBtn(g)}</div>
- <div class="meta">${g.parent?`<p class="kid">${ico(KICO[g.kind]||'box')}<span class="kt2" title="${esc(kidLab(g))}"><span class="mq">${esc(kidLab(g))}</span></span></p>`:''}<h3>${esc(g.title)}</h3><p>${platTxt(g)?`<span>${platHTML(g)}</span>`:''}${y?`<span>· ${esc(y)}</span>`:''}${t?`<span title="HowLongToBeat main story">· ${ico('clock')} ${esc(t)}</span>`:''}</p>${g.rating?`<p><span class="stars">${starsHTML(g.rating)}</span>${g.verdict?`<span>${esc(g.verdict)}</span>`:''}</p>`:''}</div></article>`}
+ <div class="meta">${g.parent?`<p class="kid">${ico(KICO[g.kind]||'box')}<span class="kt2" title="${esc(kidLab(g))}"><span class="mq">${esc(kidLab(g))}</span></span></p>`:''}<h3>${esc(g.title)}</h3><p>${platTxt(g)?`<span>${platHTML(g)}</span>`:''}${g.released&&g.released>today()?`<span class="soonb">· Out ${esc(/^\d{4}-\d{2}-\d{2}$/.test(g.released)?fmtD(g.released):g.released)}</span>`:!g.released&&g.tba?`<span class="soonb">· Coming soon</span>`:y?`<span>· ${esc(y)}</span>`:''}${t?`<span title="HowLongToBeat main story">· ${ico('clock')} ${esc(t)}</span>`:''}</p>${g.rating?`<p><span class="stars">${starsHTML(g.rating)}</span>${g.verdict?`<span>${esc(g.verdict)}</span>`:''}</p>`:''}</div></article>`}
 function fmtD(d,yr=true){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return d||'';return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,yr?{month:'short',day:'numeric',year:'numeric'}:{month:'short',day:'numeric'})}
 function dayDiff(a,b){const p=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};const A=p(a),B=p(b);return A&&B?Math.round((B-A)/864e5):null}
 function rowHTML(g){const s=SMAP[g.status]||SMAP.backlog,it=(i,t,title)=>`<span class="fi"${title?` title="${esc(title)}"`:''}>${i?ico(i):''}<span>${t}</span></span>`;
@@ -1767,7 +1771,7 @@ function drawEditor(){
  <div class="sec"><h3>${ico('clock')}Time<span class="sp"></span><button class="btn ghost sm" data-act="hltbpaste" aria-expanded="${!!g._hltb}">${ico('copy')}Paste from HLTB</button></h3>${g._hltb?`<div class="hltbbox"><ol><li><a href="https://howlongtobeat.com/?q=${q}" target="_blank" rel="noopener">Open HowLongToBeat ${ico('ext','inl')}</a> and find the game. The search results page works too.</li><li>Copy the page text. Select all on PC; on iPhone, press and hold the text, then drag the handles over the times.</li><li>Come back and paste below. The times fill in by themselves.</li></ol><label class="f"><textarea id="hltbIn" placeholder="Paste here" aria-label="Paste HowLongToBeat text"></textarea></label><p class="hint" id="hltbOut" style="margin:6px 0 0"></p></div>`:''}<div class="g3">${fld('HLTB main story','hltb.main','number','hrs')}${fld('HLTB main + extras','hltb.extra','number','hrs')}${fld('HLTB completionist','hltb.complete','number','hrs')}${fld('My playtime','playtime','number','hrs')}${fld('Started','started','date')}${fld('Finished','finished','date')}</div>
  <p class="hint">HowLongToBeat blocks other apps from reading its times, so ✨ can't fill these. Use Paste from HLTB, or type them in.</p></div>
  ${runsHTML(g)}
- <div class="sec"><h3>${ico('pad')}Game</h3><div class="g2">${fld('Release date','released','date')}${fld('Developer','developer','text','','list="dl-dev"')}${fld('Publisher','publisher','text','','list="dl-pub"')}${fld('Franchise / series','franchise','text','','list="dl-fr"')}</div>
+ <div class="sec"><h3>${ico('pad')}Game</h3><div class="g2">${fld('Release date','released','date')}${tog('Coming soon — no date yet','tba')}${fld('Developer','developer','text','','list="dl-dev"')}${fld('Publisher','publisher','text','','list="dl-pub"')}${fld('Franchise / series','franchise','text','','list="dl-fr"')}</div>
  <div class="fs" style="margin-top:12px">${msHTML('Point of view — pick any','pov',POV,false,true)}${msHTML('Genres','genres',SUGG.genres)}${msHTML('Sub-genres','subgenres',SUGG.subgenres)}${msHTML('Tags','tags',SUGG.tags,true,true,'Your own labels for anything the other fields don’t cover — mood, who you play with, difficulty, length. Tap to use, or add your own. Search and filters pick them up.')}</div>
  ${dl('dev','developer')}${dl('pub','publisher')}${dl('fr','franchise')}</div>
  <div class="sec"><h3>${ico('star')}Review</h3><div class="g2">${sel('Verdict','verdict',VERDICT)}<label class="f"><span>Priority</span><select data-k="priority" data-t="num">${PRIO.map((p,i)=>`<option value="${i}" ${i===(+g.priority||0)?'selected':''}>${p}</option>`).join('')}</select></label></div><div style="margin-top:12px"><label class="f"><span>Thoughts</span><textarea data-k="review" data-t="s" placeholder="What did you think?">${esc(g.review)}</textarea></label></div></div>
@@ -1845,7 +1849,7 @@ function collect(){
   a[i][f]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?null:parseFloat(el.value)):el.value.trim()});
  m.querySelectorAll('[data-msin]').forEach(el=>{const v=el.value.trim().replace(/,$/,'');if(v){const k=el.dataset.msin;const ex=[...distinct(k),...(SUGG[k]||[])].find(x=>lc(x)===lc(v))||v;if(!edit[k].some(x=>lc(x)===lc(ex)))edit[k].push(ex);el.value=''}});
  const cu=$('#edCover');if(cu){const v=cu.value.trim();if(v&&isImgUrl(v)){if(!edit.cover||edit.cover.url!==v)edit.cover={url:v}}else if(!v&&edit.cover&&edit.cover.url)edit.cover=null}
- edit.year=edit.released?+edit.released.slice(0,4):null}
+ if(edit.released)edit.tba=false;edit.year=edit.released?+edit.released.slice(0,4):null}
 let pressBtn=null,redrawQ=0;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,[data-act],[role=button]');pressBtn=b&&b.closest('#edm,#ov2')?b:null},true);
 document.addEventListener('click',()=>{pressBtn=null},true);
@@ -4180,7 +4184,7 @@ if(syncCfg())setTimeout(()=>{syncInit();if(syncOpenAfter){syncOpen();setTimeout(
 function syncBtnHTML(){const u=SY.user;return`<button class="hubacct" data-syncopen data-st="${u?SY.state:'off'}" aria-label="${u?'Sync and account':'Sign in to sync'}">${u?`<span class="syav">${esc((u.displayName||u.email||'?')[0].toUpperCase())}</span><span class="sydot"></span><span class="hacl">Synced</span>`:`<span class="syav ghost">${ico('cloud')}</span><span class="hacl">Sign in</span>`}</button>`}
 
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const k=b.dataset.kt;if(k==='next'){const on=F.prio.length===1&&F.prio[0]==='4';F.prio=on?[]:['4']}else if(!k){F.kind=[];if(F.prio.length===1&&F.prio[0]==='4')F.prio=[]}else F.kind=F.kind.length===1&&F.kind[0]===k?[]:[k];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const k=b.dataset.kt;if(k==='soon'||k==='out'){F.rel=F.rel===k?'':k}else if(k==='next'){const on=F.prio.length===1&&F.prio[0]==='4';F.prio=on?[]:['4']}else if(!k){F.kind=[];F.rel='';if(F.prio.length===1&&F.prio[0]==='4')F.prio=[]}else F.kind=F.kind.length===1&&F.kind[0]===k?[]:[k];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
 /* hide header on scroll down, show on scroll up (library) */
 let hdrY=window.scrollY,hdrAcc=0;
 addEventListener('scroll',()=>{const b=document.body.classList;const y=window.scrollY,dy=y-hdrY;hdrY=y;if(!b.contains('in-game')||b.contains('at-home')){b.remove('hdr-hide');return}
