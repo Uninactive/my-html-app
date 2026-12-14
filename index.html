@@ -2256,7 +2256,7 @@ function renderHub(){if(!atHub())return;buildKids();const el=$('#hub');
  <div class="hubtop">${syncBtnHTML()}<p class="hubdate">${esc(today)}</p><h1 class="hubh">${greet}.</h1><p class="hubsub">Where to?</p></div>
  <div class="apps">
   <div class="appswipe" role="group" aria-roledescription="carousel" aria-label="Backlogs"><div class="swtrack" tabindex="-1">
-  <a class="appcard" href="#games" aria-label="Open Game Backlog">
+  <a class="appcard" href="#backlog" aria-label="Open Game Backlog">
    <span class="appart">${fan.length?fan.map((g,i)=>`<span class="ac a${fan.length===1?0:i}">${coverHTML(g)}</span>`).reverse().join(''):`<i></i><i></i><i></i>`}</span>
    <span class="appinfo"><span class="appicon"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="4" fill="#ff4f5e"/><rect x="9" y="7" width="14" height="11" rx="2" fill="#15101c"/><path d="M9 23h3M20 23h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
    <span class="appname">Game Backlog</span><span class="appline">${line}</span>
