@@ -1582,6 +1582,7 @@ function render(){
  renderHome();renderHub();
  syncLabel();
  buildKids();
+ {const pn=F.prio.length===1&&F.prio[0]==='4';if((pn||F.kind.length)&&!games.some(match)){const F0=F;F={...F,kind:[],prio:pn?[]:F.prio};if(games.some(match))F0.kind=[],pn&&(F0.prio=[]);F=F0}}
  const nest=settings.kidCards!==true&&!Object.keys(F).some(k=>k!=='hidden'&&k!=='all'&&hasVal(F[k]));nestNow=nest;
  const vis=sorted(games.filter(g=>(!nest||!g.parent)&&match(g)));
  const counts={};games.forEach(g=>{if(!g.hidden)counts[g.status]=(counts[g.status]||0)+1});
