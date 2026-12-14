@@ -1587,8 +1587,10 @@ function render(){
  const counts={};games.forEach(g=>{if(!g.hidden)counts[g.status]=(counts[g.status]||0)+1});
  const nh=games.filter(g=>!g.hidden&&(settings.kidCards===true||!g.parent)).length;
  const sv0=(settings.saved||[]).find(x=>x.id===activeSaved);
- {const live=games.filter(g=>!g.hidden);const kinds=['game','dlc','mod','inc'].map(k=>[k,live.filter(g=>g.kind===k).length]).filter(x=>x[1]);const r2=$('#rail2');const KC={game:'#ff4f5e',dlc:'#7c6cf0',mod:'#0fa595',inc:'#ffb72b'},KT={game:'Games',dlc:'DLC',mod:'Mods',inc:'Included games'};
-  r2.hidden=kinds.length<2&&!F.kind.length;r2.innerHTML=`<button class="chip sm ${!F.kind.length?'on':''}" data-kt="">All types</button>`+kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join('')}
+ {const F0=F,cw=o=>{F={...F0,...o};try{return games.filter(match)}finally{F=F0}};const pn=F.prio.length===1&&F.prio[0]==='4';
+  const byK=cw({kind:[],...(pn?{prio:[]}:{})}).filter(g=>!pn||+g.priority===4);const kinds=['game','dlc','mod','inc'].map(k=>[k,byK.filter(g=>g.kind===k).length]).filter(x=>x[1]||F.kind.includes(x[0]));
+  const nPn=cw({prio:['4']}).length;const r2=$('#rail2');const KC={game:'#ff4f5e',dlc:'#7c6cf0',mod:'#0fa595',inc:'#ffb72b'},KT={game:'Games',dlc:'DLC',mod:'Mods',inc:'Included games'};
+  r2.hidden=kinds.length<2&&!F.kind.length&&!nPn&&!pn;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn?'on':''}" data-kt="">All types</button>`+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.length>1||F.kind.length?kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''):'')}
  $('#rail').innerHTML=`<button class="chip ${!F.status.length&&!activeSaved?'on':''}" data-st="">All <b>${nh}</b></button>`+
   `<button class="chip vdd ${sv0?'on':''}" data-act="views" aria-haspopup="menu" aria-label="Saved filters${sv0?': '+esc(sv0.name):''}">${ico('bookmark')}<span class="vdn">${sv0?esc(sv0.name):'Saved'}</span>${!sv0&&settings.saved.length?`<b>${settings.saved.length}</b>`:''}${ico('chev','dd')}</button>`+
   STATUS.map(s=>`<button class="chip ${F.status.includes(s[0])&&!activeSaved?'on':''}" data-st="${s[0]}"><span class="dot" style="background:${s[2]}"></span>${s[1]} <b>${counts[s[0]]||0}</b></button>`).join('');
@@ -4177,7 +4179,7 @@ if(syncCfg())setTimeout(()=>{syncInit();if(syncOpenAfter){syncOpen();setTimeout(
 function syncBtnHTML(){const u=SY.user;return`<button class="hubacct" data-syncopen data-st="${u?SY.state:'off'}" aria-label="${u?'Sync and account':'Sign in to sync'}">${u?`<span class="syav">${esc((u.displayName||u.email||'?')[0].toUpperCase())}</span><span class="sydot"></span><span class="hacl">Synced</span>`:`<span class="syav ghost">${ico('cloud')}</span><span class="hacl">Sign in</span>`}</button>`}
 
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const k=b.dataset.kt;F.kind=k&&!(F.kind.length===1&&F.kind[0]===k)?[k]:[];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const k=b.dataset.kt;if(k==='next'){const on=F.prio.length===1&&F.prio[0]==='4';F.prio=on?[]:['4']}else if(!k){F.kind=[];if(F.prio.length===1&&F.prio[0]==='4')F.prio=[]}else F.kind=F.kind.length===1&&F.kind[0]===k?[]:[k];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
 /* hide header on scroll down, show on scroll up (library) */
 let hdrY=window.scrollY,hdrAcc=0;
 addEventListener('scroll',()=>{const b=document.body.classList;const y=window.scrollY,dy=y-hdrY;hdrY=y;if(!b.contains('in-game')||b.contains('at-home')){b.remove('hdr-hide');return}
