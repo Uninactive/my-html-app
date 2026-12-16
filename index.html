@@ -1294,6 +1294,13 @@ header{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .sline .sl1{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sline .sacts{display:flex;align-items:center;gap:6px;flex:none}.sline.skip .sl1{opacity:.55}
 .hbl i.hskip,.hskip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 5px;border-radius:99px;background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute);font-style:normal;font-weight:700;font-size:11px;vertical-align:middle}.hskip svg{width:12px;height:12px}
 .hbt i.skipb{background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.35) 5px 8px);opacity:.75}
+.relw .rlh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.relw .csn{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:650;color:var(--mute);cursor:pointer;text-transform:none;letter-spacing:0;white-space:nowrap}
+.relw .csn input{position:absolute;opacity:0;width:0;height:0}.relw .csn svg{width:13px;height:13px}
+.relw.istba .csn{background:var(--acc);border-color:var(--acc);color:#fff}
+.relw.hasd .csn{display:none}.relw.istba>input[type=date]{display:none}
+.relw .rlsoon{display:none;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;border:1px dashed var(--line);color:var(--mute);font-size:14px}.relw.istba .rlsoon{display:flex}
+.relw .csn:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1567,7 +1574,7 @@ function keepChips(k,arr){const gone=((settings.removed||{})[k]||[]).map(lc);con
 /* ---------- filtering ---------- */
 const FIELDS=[['status','Status'],['kind','Type'],['prio','Priority'],['platform','Platform'],['device','Played on'],['ownership','Ownership'],['store','Bought from'],['format','Format'],['system','Original system'],['launcher','Launcher'],['bundle','Bundle'],['genre','Genre'],['sub','Sub-genre'],['pov','POV'],['release','Version'],['franchise','Franchise'],['developer','Developer'],['tag','Tag']];
 const FK={platform:'platform',device:'devices',ownership:'ownership',store:'store',format:'format',system:'system',launcher:'launcher',bundle:'bundle',pov:'pov',release:'release',genre:'genres',sub:'subgenres',franchise:'franchise',developer:'developer',tag:'tags'};
-const isSoon=g=>!g.released||g.released>today();
+const relOf=g=>g.released?(g.released>today()?'soon':'out'):(g.tba?'soon':'');
 function match(g){
  if(F.hidden==='hide'&&g.hidden)return false;if(F.hidden==='only'&&!g.hidden)return false;
  if(F.q){const hay=[g.title,...g.runs.map(r=>r.diff||''),g.developer,g.publisher,g.franchise,g.verdict,g.released,...COPYK.flatMap(k=>vals(g,k)),...g.devices,...g.pov,...g.genres,...g.subgenres,...g.tags].join(' ').toLowerCase();
@@ -1577,7 +1584,7 @@ function match(g){
   if(F.all.includes(k)?!sel.every(v=>have.includes(v)):!sel.some(v=>have.includes(v)))return false}
  if(F.emu&&(F.emu==='y')!==g.copies.some(c=>c.emulated))return false;if(F.free&&(F.free==='y')!==g.copies.some(c=>c.free))return false;
  if(F.dlc&&(F.dlc==='y')!==kidsOf(g.id).some(k=>k.kind==='dlc'))return false;if(F.mods&&(F.mods==='y')!==kidsOf(g.id).some(k=>k.kind==='mod'))return false;
- if(F.rel&&(F.rel==='soon')!==isSoon(g))return false;
+ if(F.rel&&relOf(g)!==F.rel)return false;
  if(F.minR&&(g.rating||0)<+F.minR)return false;
  if(F.maxH){const h=mainH(g);if(!(h&&h<=+F.maxH))return false}
  return true}
@@ -1783,7 +1790,7 @@ function drawEditor(){
  <div class="sec"><h3>${ico('clock')}Time<span class="sp"></span><button class="btn ghost sm" data-act="hltbpaste" aria-expanded="${!!g._hltb}">${ico('copy')}Paste from HLTB</button></h3>${g._hltb?`<div class="hltbbox"><ol><li><a href="https://howlongtobeat.com/?q=${q}" target="_blank" rel="noopener">Open HowLongToBeat ${ico('ext','inl')}</a> and find the game. The search results page works too.</li><li>Copy the page text. Select all on PC; on iPhone, press and hold the text, then drag the handles over the times.</li><li>Come back and paste below. The times fill in by themselves.</li></ol><label class="f"><textarea id="hltbIn" placeholder="Paste here" aria-label="Paste HowLongToBeat text"></textarea></label><p class="hint" id="hltbOut" style="margin:6px 0 0"></p></div>`:''}<div class="g3">${fld('HLTB main story','hltb.main','number','hrs')}${fld('HLTB main + extras','hltb.extra','number','hrs')}${fld('HLTB completionist','hltb.complete','number','hrs')}${fld('My playtime','playtime','number','hrs')}${fld('Started','started','date')}${fld('Finished','finished','date')}</div>
  <p class="hint">HowLongToBeat blocks other apps from reading its times, so ✨ can't fill these. Use Paste from HLTB, or type them in.</p></div>
  ${runsHTML(g)}
- <div class="sec"><h3>${ico('pad')}Game</h3><div class="g2">${fld('Release date','released','date')}${tog('Coming soon — no date yet','tba')}${fld('Developer','developer','text','','list="dl-dev"')}${fld('Publisher','publisher','text','','list="dl-pub"')}${fld('Franchise / series','franchise','text','','list="dl-fr"')}</div>
+ <div class="sec"><h3>${ico('pad')}Game</h3><div class="g2"><div class="f relw ${edit.tba&&!edit.released?'istba':''} ${edit.released?'hasd':''}"><span class="rlh">Release date<label class="csn"><input type="checkbox" data-k="tba" data-t="b" ${edit.tba&&!edit.released?'checked':''}>${ico('cal')}Coming soon</label></span><input data-k="released" data-t="s" type="date" value="${esc(edit.released||'')}"><span class="rlsoon">No release date yet</span></div>${fld('Developer','developer','text','','list="dl-dev"')}${fld('Publisher','publisher','text','','list="dl-pub"')}${fld('Franchise / series','franchise','text','','list="dl-fr"')}</div>
  <div class="fs" style="margin-top:12px">${msHTML('Point of view — pick any','pov',POV,false,true)}${msHTML('Genres','genres',SUGG.genres)}${msHTML('Sub-genres','subgenres',SUGG.subgenres)}${msHTML('Tags','tags',SUGG.tags,true,true,'Your own labels for anything the other fields don’t cover — mood, who you play with, difficulty, length. Tap to use, or add your own. Search and filters pick them up.')}</div>
  ${dl('dev','developer')}${dl('pub','publisher')}${dl('fr','franchise')}</div>
  <div class="sec"><h3>${ico('star')}Review</h3><div class="g2">${sel('Verdict','verdict',VERDICT)}<label class="f"><span>Priority</span><select data-k="priority" data-t="num">${PRIO.map((p,i)=>`<option value="${i}" ${i===(+g.priority||0)?'selected':''}>${p}</option>`).join('')}</select></label></div><div style="margin-top:12px"><label class="f"><span>Thoughts</span><textarea data-k="review" data-t="s" placeholder="What did you think?">${esc(g.review)}</textarea></label></div></div>
@@ -4215,6 +4222,9 @@ let hdrY=window.scrollY,hdrAcc=0;
 addEventListener('scroll',()=>{const b=document.body.classList;const y=window.scrollY,dy=y-hdrY;hdrY=y;if(!b.contains('in-game')||b.contains('at-home')){b.remove('hdr-hide');return}
  const a=document.activeElement;if(y<90||(a&&a.closest&&a.closest('header'))){b.remove('hdr-hide');hdrAcc=0;return}
  hdrAcc=(Math.sign(dy)===Math.sign(hdrAcc)?hdrAcc:0)+dy;if(hdrAcc>14)b.add('hdr-hide');else if(hdrAcc<-10)b.remove('hdr-hide')},{passive:true});
+
+document.addEventListener('input',e=>{const w=e.target.closest&&e.target.closest('.relw');if(!w)return;const d=w.querySelector('[data-k=released]'),c=w.querySelector('[data-k=tba]');if(e.target===c&&c.checked)d.value='';w.classList.toggle('hasd',!!d.value);w.classList.toggle('istba',c.checked&&!d.value);if(d.value)c.checked=false});
+document.addEventListener('change',e=>{const w=e.target.closest&&e.target.closest('.relw');if(!w)return;const d=w.querySelector('[data-k=released]'),c=w.querySelector('[data-k=tba]');if(e.target===c&&c.checked)d.value='';w.classList.toggle('hasd',!!d.value);w.classList.toggle('istba',c.checked&&!d.value);if(d.value)c.checked=false});
 load();payLoad();tLoad();bkLoad();grLoad();gaLoad();buLoad();wkLoad();applySettingsUI();render();route();
 }
 
