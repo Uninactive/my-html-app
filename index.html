@@ -2331,7 +2331,7 @@ function homeCard(g,line){return`<button class="hc" data-open="${esc(g.id)}" ari
 let CMP=null;
 const cmpPool0=()=>games.filter(g=>!g.hidden&&g.kind==='game'&&['backlog','hold'].includes(g.status));
 const cmpPool=()=>{const out=settings.cmpOut||[];return cmpPool0().filter(g=>!out.includes(g.id))};
-function cmpR(id){const e=(settings.elo||{})[id];return Array.isArray(e)?e:[1000,0]}
+function cmpR(id){const e=(settings.elo||{})[id];return Array.isArray(e)?[e[0],e[1],e[2]??(e[0]>1000?1:0)]:[1000,0,0]}
 function cmpPair(){const pool=cmpPool();if(pool.length<2)return null;const last=CMP&&CMP.last||[];
  const sorted=pool.map(g=>({g,r:cmpR(g.id),k:Math.random()})).sort((a,b)=>a.r[1]-b.r[1]||a.k-b.k);
  let a=sorted.find(x=>!last.includes(x.g.id))||sorted[0];
@@ -2343,10 +2343,10 @@ function cmpOpen(){if(cmpPool().length<2){toast('You need at least 2 games in yo
  CMP={n:0,last:[],pair:null,hist:[]};CMP.pair=cmpPair();
  openOv(`<div class="modal sm cmpM" id="cmpM" role="dialog" aria-label="This or that"></div>`,()=>{CMP=null});cmpDraw()}
 function cmpDraw(){const m=$('#cmpM');if(!m||!CMP)return;
- if(CMP.done){const ranked=cmpPool().filter(g=>cmpR(g.id)[1]>0).sort((a,b)=>cmpR(b.id)[0]-cmpR(a.id)[0]);const top=ranked[0];
+ if(CMP.done){const ranked=cmpPool().filter(g=>cmpR(g.id)[2]>0).sort((a,b)=>cmpR(b.id)[0]-cmpR(a.id)[0]);const top=ranked[0];
   m.innerHTML=`<div class="dh"><h2>${ico('flag')}Your ranking</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div><div class="db cmpres">
   ${top?`<div class="cmpwin"><span class="cmpv">${coverHTML(top)}</span><div><p class="hgreet">Play this next</p><h3>${esc(top.title)}</h3><div class="pmb2"><button class="btn sm" data-cmpx="play" data-id="${esc(top.id)}">${ico('play')}Start playing</button><button class="btn ghost sm" data-cmpx="next" data-id="${esc(top.id)}">${ico('flag')}Mark Play next</button></div></div></div>`:''}
-  <ol class="cmprank">${ranked.slice(0,10).map((g,i)=>`<li><span class="cri">${i+1}</span><button class="lnk3" data-open="${esc(g.id)}">${esc(g.title)}</button><span class="crw">${cmpR(g.id)[1]} pick${cmpR(g.id)[1]===1?'':'s'}</span></li>`).join('')}</ol>
+  <ol class="cmprank">${ranked.slice(0,10).map((g,i)=>`<li><span class="cri">${i+1}</span><button class="lnk3" data-open="${esc(g.id)}">${esc(g.title)}</button><span class="crw">${cmpR(g.id)[2]} pick${cmpR(g.id)[2]===1?'':'s'}</span></li>`).join('')}</ol>
   <p class="hint" style="margin:8px 0 0">Your ranking builds up over time. The more you pick, the more accurate it gets. It also orders your Up next shelf.</p></div>
   <div class="df"><button class="btn ghost" data-cmpx="reset">${ico('refresh')}Reset</button><button class="btn" data-cmpx="more">${ico('dice')}Keep picking</button></div>`;return}
  if(CMP.view==='out'){const out=(settings.cmpOut||[]).map(id=>games.find(g=>g.id===id)).filter(Boolean);
@@ -2360,8 +2360,8 @@ function cmpDraw(){const m=$('#cmpM');if(!m||!CMP)return;
  <div class="df"><button class="btn ghost" data-cmpx="undo" ${CMP.hist.length?'':'disabled'} aria-label="Undo last pick">${ico('chev','flip')}Back</button><button class="btn ghost" data-cmpx="skip">${ico('refresh')}Skip</button><span class="cmpn">${CMP.n||''}</span><button class="btn" data-cmpx="done">${ico("flag")}Ranking</button></div>`}
 function cmpPick(side){if(!CMP||!CMP.pair||CMP.busy)return;const w=CMP.pair[side],l=CMP.pair[1-side];settings.elo=settings.elo||{};
  CMP.hist.push({t:'pick',pair:CMP.pair,last:CMP.last,ew:settings.elo[w.id],el:settings.elo[l.id],w:w.id,l:l.id});
- const [rw,nw]=cmpR(w.id),[rl,nl]=cmpR(l.id),ex=1/(1+10**((rl-rw)/400)),K=Math.max(16,40-2*Math.min(nw,nl));
- settings.elo[w.id]=[Math.round(rw+K*(1-ex)),nw+1];settings.elo[l.id]=[Math.round(rl-K*(1-ex)),nl+1];saveSettings();
+ const [rw,nw,ww]=cmpR(w.id),[rl,nl,wl]=cmpR(l.id),ex=1/(1+10**((rl-rw)/400)),K=Math.max(16,40-2*Math.min(nw,nl));
+ settings.elo[w.id]=[Math.round(rw+K*(1-ex)),nw+1,ww+1];settings.elo[l.id]=[Math.round(rl-K*(1-ex)),nl+1,wl];saveSettings();
  CMP.n++;CMP.last=[w.id,l.id];CMP.busy=true;const m=$('#cmpM');m.querySelectorAll('.cmpc').forEach((c,i)=>c.classList.add(i===side?'win':'lose'));
  setTimeout(()=>{if(!CMP)return;CMP.busy=false;CMP.pair=cmpPair();cmpDraw()},matchMedia('(prefers-reduced-motion: reduce)').matches?60:340)}
 function cmpUndo(){const hh=CMP.hist.pop();if(!hh)return;settings.elo=settings.elo||{};
