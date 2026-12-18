@@ -1321,6 +1321,14 @@ header{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .pth{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pth b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptn{font-size:20px;font-weight:800}
 .ptbar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--line);gap:1px}.ptbar i{display:block;min-width:3px}
 .ptl{font-size:12px;color:var(--mute);line-height:1.35}
+.cmpv img,.cmpth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmpcw{position:relative;min-width:0}.cmpcw .cmpc{width:100%}
+.cmprm{position:absolute;top:14px;right:14px;z-index:4;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:rgb(15 8 22/.62);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}.cmprm svg{width:15px;height:15px}.cmprm:hover{background:var(--acc)}
+.cmpol{display:inline-flex;margin-left:6px;font-size:13px}
+.cmpout{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.cmpout li{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;background:var(--panel)}
+.cmpout b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmpth{position:relative;flex:none;width:40px;aspect-ratio:3/4;border-radius:7px;overflow:hidden}
+.cmpM .df .sp{flex:1}.cmpM .df .btn[disabled]{opacity:.4}
+.cmpM .df{gap:8px}.cmpM .df .btn{white-space:nowrap;padding-left:12px;padding-right:12px;flex:none;width:auto;min-width:0}.cmpn{min-width:0}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -2321,7 +2329,8 @@ function goBacklog(fn){if(fn){fn();activeSaved=activeSaved||null;$('#q').value=F
 function homeCard(g,line){return`<button class="hc" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)}"><span class="hcv">${coverHTML(g)}${g.parent?`<span class="hk">${ico(KICO[g.kind]||'box')}</span>`:''}</span><b>${esc(g.title)}</b>${line?`<span class="hl">${line}</span>`:''}</button>`}
 /* ===== This or that (comparison picker) ===== */
 let CMP=null;
-const cmpPool=()=>games.filter(g=>!g.hidden&&g.kind==='game'&&['backlog','hold'].includes(g.status));
+const cmpPool0=()=>games.filter(g=>!g.hidden&&g.kind==='game'&&['backlog','hold'].includes(g.status));
+const cmpPool=()=>{const out=settings.cmpOut||[];return cmpPool0().filter(g=>!out.includes(g.id))};
 function cmpR(id){const e=(settings.elo||{})[id];return Array.isArray(e)?e:[1000,0]}
 function cmpPair(){const pool=cmpPool();if(pool.length<2)return null;const last=CMP&&CMP.last||[];
  const sorted=pool.map(g=>({g,r:cmpR(g.id),k:Math.random()})).sort((a,b)=>a.r[1]-b.r[1]||a.k-b.k);
@@ -2329,9 +2338,9 @@ function cmpPair(){const pool=cmpPool();if(pool.length<2)return null;const last=
  const rest=sorted.filter(x=>x!==a).map(x=>({...x,d:Math.abs(x.r[0]-a.r[0])+Math.random()*120+(last.includes(x.g.id)?400:0)})).sort((p,q)=>p.d-q.d);
  const b=rest[Math.floor(Math.random()*Math.min(3,rest.length))];return Math.random()<.5?[a.g,b.g]:[b.g,a.g]}
 function cmpCard(g,side){const gs=[...(g.genres||[])].slice(0,2).join(' · '),pl=vals(g,'platform').slice(0,2).join(', ');
- return`<button class="cmpc" data-cmp="${side}" aria-label="Pick ${esc(g.title)}"><span class="cmpv">${coverHTML(g)}</span><b>${esc(g.title)}</b><span class="cmpm">${[mainH(g)?hrs(mainH(g))+' main':'',pl].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</span>${gs?`<span class="cmpm">${esc(gs)}</span>`:''}</button>`}
+ return`<div class="cmpcw"><button class="cmprm" data-cmprm="${esc(g.id)}" aria-label="Remove ${esc(g.title)} from the picker" title="Remove from picker">${ico('x')}</button><button class="cmpc" data-cmp="${side}" aria-label="Pick ${esc(g.title)}"><span class="cmpv">${coverHTML(g)}</span><b>${esc(g.title)}</b><span class="cmpm">${[mainH(g)?hrs(mainH(g))+' main':'',pl].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</span>${gs?`<span class="cmpm">${esc(gs)}</span>`:''}</button></div>`}
 function cmpOpen(){if(cmpPool().length<2){toast('You need at least 2 games in your backlog to compare');return}
- CMP={n:0,last:[],pair:null};CMP.pair=cmpPair();
+ CMP={n:0,last:[],pair:null,hist:[]};CMP.pair=cmpPair();
  openOv(`<div class="modal sm cmpM" id="cmpM" role="dialog" aria-label="This or that"></div>`,()=>{CMP=null});cmpDraw()}
 function cmpDraw(){const m=$('#cmpM');if(!m||!CMP)return;
  if(CMP.done){const ranked=cmpPool().filter(g=>cmpR(g.id)[1]>0).sort((a,b)=>cmpR(b.id)[0]-cmpR(a.id)[0]);const top=ranked[0];
@@ -2340,21 +2349,33 @@ function cmpDraw(){const m=$('#cmpM');if(!m||!CMP)return;
   <ol class="cmprank">${ranked.slice(0,10).map((g,i)=>`<li><span class="cri">${i+1}</span><button class="lnk3" data-open="${esc(g.id)}">${esc(g.title)}</button><span class="crw">${cmpR(g.id)[1]} pick${cmpR(g.id)[1]===1?'':'s'}</span></li>`).join('')}</ol>
   <p class="hint" style="margin:8px 0 0">Your ranking builds up over time. The more you pick, the more accurate it gets. It also orders your Up next shelf.</p></div>
   <div class="df"><button class="btn ghost" data-cmpx="reset">${ico('refresh')}Reset</button><button class="btn" data-cmpx="more">${ico('dice')}Keep picking</button></div>`;return}
- const [a,b]=CMP.pair;
- m.innerHTML=`<div class="dh"><h2>This or that?</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div><div class="db"><p class="hint cmph">Which would you rather play next?</p>
+ if(CMP.view==='out'){const out=(settings.cmpOut||[]).map(id=>games.find(g=>g.id===id)).filter(Boolean);
+  m.innerHTML=`<div class="dh"><button class="ib" data-cmpx="back2" aria-label="Back to picking">${ico('chev','flip')}</button><h2>Removed from picker</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div><div class="db">
+  ${out.length?`<ul class="cmpout">${out.map(g=>`<li><span class="cmpth">${coverHTML(g)}</span><b>${esc(g.title)}</b><button class="btn ghost sm" data-cmpadd="${esc(g.id)}">${ico('plus')}Add back</button></li>`).join('')}</ul>`:'<p class="hint">No games removed. Tap the × on a game while picking to take it out of This or that.</p>'}</div>
+  <div class="df">${out.length>1?`<button class="btn ghost" data-cmpx="addall">${ico('refresh')}Add all back</button>`:''}<span class="sp"></span><button class="btn" data-cmpx="back2">${ico('check')}Done</button></div>`;return}
+ if(!CMP.pair){m.innerHTML=`<div class="dh"><h2>This or that?</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div><div class="db"><p class="hint">You need at least 2 games left in the picker.</p></div><div class="df"><button class="btn ghost" data-cmpx="out">${ico('eyeoff')}Removed (${(settings.cmpOut||[]).length})</button><span class="sp"></span><button class="btn" data-cmpx="done">${ico('flag')}Ranking</button></div>`;return}
+ const [a,b]=CMP.pair,nOut=(settings.cmpOut||[]).length;
+ m.innerHTML=`<div class="dh"><h2>This or that?</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div><div class="db"><p class="hint cmph">Which would you rather play next?${nOut?` <button class="lnk2 cmpol" data-cmpx="out">${nOut} removed${ico('chev')}</button>`:''}</p>
  <div class="cmpw">${cmpCard(a,0)}<span class="cmpvs">vs</span>${cmpCard(b,1)}</div></div>
- <div class="df"><button class="btn ghost" data-cmpx="skip">${ico('refresh')}Skip</button><span class="cmpn">${CMP.n} pick${CMP.n===1?'':'s'}</span><button class="btn" data-cmpx="done">${ico("flag")}Ranking</button></div>`}
+ <div class="df"><button class="btn ghost" data-cmpx="undo" ${CMP.hist.length?'':'disabled'} aria-label="Undo last pick">${ico('chev','flip')}Back</button><button class="btn ghost" data-cmpx="skip">${ico('refresh')}Skip</button><span class="cmpn">${CMP.n||''}</span><button class="btn" data-cmpx="done">${ico("flag")}Ranking</button></div>`}
 function cmpPick(side){if(!CMP||!CMP.pair||CMP.busy)return;const w=CMP.pair[side],l=CMP.pair[1-side];settings.elo=settings.elo||{};
+ CMP.hist.push({t:'pick',pair:CMP.pair,last:CMP.last,ew:settings.elo[w.id],el:settings.elo[l.id],w:w.id,l:l.id});
  const [rw,nw]=cmpR(w.id),[rl,nl]=cmpR(l.id),ex=1/(1+10**((rl-rw)/400)),K=Math.max(16,40-2*Math.min(nw,nl));
  settings.elo[w.id]=[Math.round(rw+K*(1-ex)),nw+1];settings.elo[l.id]=[Math.round(rl-K*(1-ex)),nl+1];saveSettings();
  CMP.n++;CMP.last=[w.id,l.id];CMP.busy=true;const m=$('#cmpM');m.querySelectorAll('.cmpc').forEach((c,i)=>c.classList.add(i===side?'win':'lose'));
  setTimeout(()=>{if(!CMP)return;CMP.busy=false;CMP.pair=cmpPair();cmpDraw()},matchMedia('(prefers-reduced-motion: reduce)').matches?60:340)}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-cmp],[data-cmpx]');if(!t||!CMP)return;
+function cmpUndo(){const hh=CMP.hist.pop();if(!hh)return;settings.elo=settings.elo||{};
+ if(hh.t==='pick'){if(hh.ew)settings.elo[hh.w]=hh.ew;else delete settings.elo[hh.w];if(hh.el)settings.elo[hh.l]=hh.el;else delete settings.elo[hh.l];CMP.n=Math.max(0,CMP.n-1);CMP.last=hh.last}
+ else settings.cmpOut=(settings.cmpOut||[]).filter(x=>x!==hh.id);
+ saveSettings();CMP.pair=hh.pair;cmpDraw()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cmp],[data-cmpx],[data-cmprm],[data-cmpadd]');if(!t||!CMP)return;
+ if(t.dataset.cmprm){const id=t.dataset.cmprm,g=games.find(x=>x.id===id);settings.cmpOut=uniq([...(settings.cmpOut||[]),id]);saveSettings();CMP.hist.push({t:'rm',id,pair:CMP.pair});CMP.pair=cmpPair();cmpDraw();toast(`${g?g.title:'Game'} removed from the picker`,()=>{if(CMP)cmpUndo();else{settings.cmpOut=(settings.cmpOut||[]).filter(x=>x!==id);saveSettings()}});return}
+ if(t.dataset.cmpadd){settings.cmpOut=(settings.cmpOut||[]).filter(x=>x!==t.dataset.cmpadd);saveSettings();if(!CMP.pair)CMP.pair=cmpPair();cmpDraw();return}
  if(t.dataset.cmp!==undefined){cmpPick(+t.dataset.cmp);return}const x=t.dataset.cmpx;
- if(x==='skip'){CMP.pair=cmpPair();cmpDraw()}else if(x==='done'){CMP.done=true;cmpDraw()}else if(x==='more'){CMP.done=false;CMP.pair=cmpPair();cmpDraw()}
+ if(x==='skip'){CMP.pair=cmpPair();cmpDraw()}else if(x==='undo'){cmpUndo()}else if(x==='out'){CMP.view='out';cmpDraw()}else if(x==='back2'){CMP.view='';if(!CMP.pair||!CMP.pair.every(g=>cmpPool().includes(g)))CMP.pair=cmpPair();cmpDraw()}else if(x==='addall'){settings.cmpOut=[];saveSettings();cmpDraw()}else if(x==='done'){CMP.done=true;CMP.view='';cmpDraw()}else if(x==='more'){CMP.done=false;CMP.view='';CMP.pair=cmpPair();cmpDraw()}
  else if(x==='reset'){confirmBox('Reset your ranking?','All your This or that picks will be forgotten.','Reset',()=>{settings.elo={};saveSettings();CMP.done=false;CMP.n=0;CMP.pair=cmpPair();cmpDraw()})}
  else if(x==='play'||x==='next'){const g=games.find(y=>y.id===t.dataset.id);if(!g)return;if(x==='play')g.status='playing';else g.priority=4;saveGame(g);closeOv(true);toast(x==='play'?`Now playing ${g.title}`:`${g.title} marked Play next`)}});
-document.addEventListener('keydown',e=>{if(!CMP||CMP.done||!$('#cmpM'))return;if(e.key==='ArrowLeft'){e.preventDefault();cmpPick(0)}else if(e.key==='ArrowRight'){e.preventDefault();cmpPick(1)}});
+document.addEventListener('keydown',e=>{if(!CMP||CMP.done||CMP.view||!$('#cmpM'))return;if((e.key==='Backspace'||(e.key==='z'&&(e.metaKey||e.ctrlKey)))&&CMP.hist.length){e.preventDefault();cmpUndo();return}if(e.key==='ArrowLeft'){e.preventDefault();cmpPick(0)}else if(e.key==='ArrowRight'){e.preventDefault();cmpPick(1)}});
 /* ===== Platforms on Home ===== */
 function platSection(live){const m={};for(const g of live){if(g.kind!=='game')continue;for(const p of uniq(vals(g,'platform'))){(m[p]=m[p]||[]).push(g)}}
  const ps=Object.entries(m).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));if(!ps.length)return'';
