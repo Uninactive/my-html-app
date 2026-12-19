@@ -3914,7 +3914,7 @@ function grParse(raw){let s=' '+raw.trim()+' ';const o={qty:'',unit:'',price:'',
  s=s.replace(/\s[x×](\d+)\s/i,(m,a)=>{o.qty=+a;return' '});
  s=s.replace(new RegExp(`^\\s(\\d+(?:[./]\\d+)?|a|an|one|two|three|four|five|six|half a|half)\\s*(${GUNITS})?\\.?(?:\\s+of)?\\s`,'i'),(m,q,u)=>{const W={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,'half a':.5,half:.5};let n=W[q.toLowerCase()]??(q.includes('/')?(q.split('/')[0]/q.split('/')[1]):+q);if(!u&&W[q.toLowerCase()]&&q.length<3)return m;o.qty=Math.round(n*100)/100;o.unit=u?u.toLowerCase().replace(/^(pound|pounds)$/,'lb').replace(/^(ounce|ounces)$/,'oz').replace(/^gallons?$/,'gal').replace(/^doz$/,'dozen'):'';return' '});
  o.name=cap1(s.replace(/\s+/g,' ').trim());return o}
-const grImg=it=>it&&(it.img||GR.imgs[String(it.name||'').toLowerCase()])||'';
+const grImg=it=>'';
 const grPic=(u,cls='')=>u?`<span class="grpic ${cls}"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('bad')"></span>`:'';
 function grQty(it){if(!it.qty&&!it.unit)return'';const q=+it.qty===1&&!it.unit?'':it.qty?(String(it.qty)):'';return[q,it.unit].filter(Boolean).join(' ')}
 function grLine(it){return(+it.price||0)*((!it.unit||['pack','packs','pk','can','cans','bag','bags','box','boxes','bottle','bottles','jar','jars','bunch','bunches','head','heads','loaf','loaves','carton','cartons','block','blocks','ct','count','dozen'].includes(it.unit))?(+it.qty||1):1)}
@@ -3982,14 +3982,11 @@ function grEdit(id){const it=GR.items.find(x=>x.id===id);if(!it)return;grE={...i
  <datalist id="grdl-u">${GUNITS.split('|').filter(u=>u.length<=6&&!/s$/.test(u)||u==='lbs').map(u=>`<option value="${u}">`).join('')}</datalist>
  <div class="tefld col"><span class="tel">Aisle</span><div class="tepills">${GCATS.map(([k,l,e,c])=>`<button class="tpill ${it.cat===k?'on':''}" data-gecat="${k}" style="--qc:${c}">${e} ${esc(l)}</button>`).join('')}</div></div>
  <div class="g2"><label class="f"><span>Store</span><input id="geS" value="${esc(it.store||'')}" placeholder="Any store" list="grdl-s"></label><label class="f"><span>Note</span><input id="geT" value="${esc(it.note||'')}" placeholder="Brand, size, ripe ones…"></label></div><datalist id="grdl-s">${GR.stores.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
- <div class="grimgf"><span class="grprev" id="gePv">${grImg(it)?`<img src="${esc(grImg(it))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:GCM[it.cat]?GCM[it.cat][2]:'🛒'}</span><label class="f"><span>Picture link</span><input id="geI" type="url" inputmode="url" value="${esc(grImg(it))}" placeholder="https://… (paste an image address)" autocomplete="off"></label></div>
- <p class="mut busm grtip">Tip: in your browser, press and hold a picture and choose <b>Copy Image Address</b>, then paste it here. Only the link is saved.</p>
  <label class="buroll"><input type="checkbox" id="geSt" ${stap?'checked':''}><span><b>Staple</b><em>Something you always keep at home. It shows up as a reminder whenever it's not on your list.</em></span></label></div>
  <div class="df"><span style="flex:1"></span><button class="btn grbtn" data-grsave>${ico('check')}Save</button></div></div>`)}
 function grDoSave(){const it=GR.items.find(x=>x.id===grE.id);if(!it)return;const n=$('#geN').value.trim();if(!n){toast('Name the item');return}const old=it.name.toLowerCase();
- const im=($('#geI').value||'').trim();if(im&&!isImgUrl(im)){toast('The picture link needs to start with https://');$('#geI').focus();return}
- Object.assign(it,{img:im,name:n,qty:$('#geQ').value===''?'':+$('#geQ').value,unit:$('#geU').value.trim(),price:$('#geP').value===''?'':+$('#geP').value,cat:$('[data-gecat].on')?.dataset.gecat||it.cat,store:$('#geS').value.trim(),note:$('#geT').value.trim()});
- if(im)GR.imgs[n.toLowerCase()]=im;else delete GR.imgs[n.toLowerCase()];if(it.store&&!GR.stores.includes(it.store))GR.stores.push(it.store);
+ Object.assign(it,{img:'',name:n,qty:$('#geQ').value===''?'':+$('#geQ').value,unit:$('#geU').value.trim(),price:$('#geP').value===''?'':+$('#geP').value,cat:$('[data-gecat].on')?.dataset.gecat||it.cat,store:$('#geS').value.trim(),note:$('#geT').value.trim()});
+ if(it.store&&!GR.stores.includes(it.store))GR.stores.push(it.store);
  GR.staples=GR.staples.filter(x=>x.toLowerCase()!==old&&x.toLowerCase()!==n.toLowerCase());if($('#geSt').checked)GR.staples.push(n);
  const f=GR.freq[n.toLowerCase()];if(f){f.cat=it.cat;if(it.price)f.price=it.price}grSave();closeOv(true);renderGrocery()}
 /* ---- finish trip ---- */
