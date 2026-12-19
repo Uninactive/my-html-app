@@ -4176,7 +4176,7 @@ function groceryHubCard(){if(!GR)grLoad();const todo=GR.items.filter(x=>!x.done)
 /* Optional: paste your firebaseConfig object here so you don't have to enter it on every device, e.g.
    const FB_CONFIG={apiKey:"…",authDomain:"…",projectId:"…",appId:"…"}; */
 const FB_CONFIG={apiKey:"AIzaSyAweRxQoq9C9CTO5Saxg39lC08GwDW__gc",authDomain:"myapp-1794a.firebaseapp.com",databaseURL:"https://myapp-1794a-default-rtdb.firebaseio.com",projectId:"myapp-1794a",storageBucket:"myapp-1794a.firebasestorage.app",messagingSenderId:"465061301095",appId:"1:465061301095:web:34c86fa5ddc944c74f7dc2"};
-const SYNC_KEYS=['gbl.v1','pay.v1','tasks.v1','books.v1','watch.v1','budget.v1','garage.v1','grocery.v1','gbl.keys','watch.tmdb','hub.slide'];
+const SYNC_KEYS=['gbl.v1','pay.v1','tasks.v1','books.v1','watch.v1','budget.v1','garage.v1','grocery.v1','gbl.keys','watch.tmdb'];
 const SYNC_LABEL={'gbl.v1':'Game Backlog','pay.v1':'Pay','tasks.v1':'Tasks','books.v1':'Books','watch.v1':'Watch','budget.v1':'Budget','garage.v1':'Garage','grocery.v1':'Groceries','gbl.keys':'API keys','watch.tmdb':'TMDB key','hub.slide':'Home screen'};
 const FBV='10.12.2',CHUNK=300000;
 const _lsSet=Storage.prototype.setItem,_lsDel=Storage.prototype.removeItem;
@@ -4186,7 +4186,7 @@ let SM={};try{SM=JSON.parse(rawGet('sync.meta')||'{}')||{}}catch(e){SM={}}
 const smSave=()=>rawSet('sync.meta',JSON.stringify(SM));
 const DEV=rawGet('sync.dev')||(()=>{const d='d'+Math.random().toString(36).slice(2,10);rawSet('sync.dev',d);return d})();
 const SY={fb:null,app:null,auth:null,db:null,user:null,unsub:null,state:'off',dirty:new Set(),timer:null,last:+(rawGet('sync.last')||0),err:'',pending:[],ready:false};
-Storage.prototype.setItem=function(k,v){_lsSet.call(this,k,v);if(this===localStorage&&SYNC_KEYS.includes(k))syncDirty(k)};
+Storage.prototype.setItem=function(k,v){const watch=this===localStorage&&SYNC_KEYS.includes(k);const old=watch?rawGet(k):null;_lsSet.call(this,k,v);if(watch&&old!==String(v))syncDirty(k)};
 Storage.prototype.removeItem=function(k){_lsDel.call(this,k);if(this===localStorage&&SYNC_KEYS.includes(k))syncDirty(k)};
 function syncDirty(k){SM[k]=SM[k]||{};SM[k].lt=Date.now();smSave();if(!SY.user||!SY.ready)return;SY.dirty.add(k);clearTimeout(SY.timer);SY.timer=setTimeout(syncPush,1500);syncSetState('pending')}
 function syncCfg(){if(FB_CONFIG&&FB_CONFIG.apiKey)return FB_CONFIG;try{const c=JSON.parse(rawGet('sync.cfg')||'null');return c&&c.apiKey?c:null}catch(e){return null}}
@@ -4215,7 +4215,7 @@ async function syncPush(){if(!SY.user||!SY.dirty.size)return;const keys=[...SY.d
   await flush();smSave();SY.last=Date.now();rawSet('sync.last',String(SY.last));syncSetState(SY.dirty.size?'pending':'synced')}
  catch(e){keys.forEach(k=>SY.dirty.add(k));const off=!navigator.onLine||/unavailable|offline|network/i.test(String(e&&e.code||e));syncSetState(off?'offline':'error',off?'':(e.code==='permission-denied'?'Firestore blocked the save — check your security rules.':'Could not save to the cloud.'));clearTimeout(SY.timer);SY.timer=setTimeout(syncPush,off?15000:30000)}}
 function applyRemote(k,r){if(r.del)_lsDel.call(localStorage,k);else rawSet(k,r.v);SM[k]={...(SM[k]||{}),t:r.t,n:r.n,lt:r.t,uid:SY.user.uid};smSave()}
-function syncReload(){[load,payLoad,tLoad,bkLoad,wkLoad,buLoad,gaLoad,grLoad,applySettingsUI,render,route].forEach(f=>{try{f()}catch(e){console.warn('sync reload',f.name,e)}})}
+function syncReload(){const sy=window.scrollY,sx=document.scrollingElement&&document.scrollingElement.scrollLeft;const rails=[...document.querySelectorAll('.rail,.rail2,.bkchips,.hubtrack,[data-keepx]')].map(e=>[e,e.scrollLeft]);[load,payLoad,tLoad,bkLoad,wkLoad,buLoad,gaLoad,grLoad,applySettingsUI,render,route].forEach(f=>{try{f()}catch(e){console.warn('sync reload',f.name,e)}});requestAnimationFrame(()=>{window.scrollTo(0,sy);rails.forEach(([e,x])=>{if(e.isConnected)e.scrollLeft=x})})}
 function applyWhenIdle(){if(ov.classList.contains('open')||document.getElementById('ov2')){clearTimeout(SY.idleT);SY.idleT=setTimeout(applyWhenIdle,1500);return}const p=SY.pending;SY.pending=[];if(!p.length)return;p.forEach(([k,r])=>applyRemote(k,r));syncReload();toast(`Synced from your other device · ${[...new Set(p.map(x=>SYNC_LABEL[x[0]]))].slice(0,3).join(', ')}`)}
 async function syncStart(){const uid=SY.user.uid;syncSetState('syncing');try{const snap=await SY.fb.getDocs(dataCol());const R=assemble(snap.docs);
   const conflicts=[],toApply=[],toPush=[];
