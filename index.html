@@ -1605,6 +1605,8 @@ function keepChips(k,arr){const gone=((settings.removed||{})[k]||[]).map(lc);con
 const FIELDS=[['status','Status'],['kind','Type'],['prio','Priority'],['platform','Platform'],['device','Played on'],['ownership','Ownership'],['store','Bought from'],['format','Format'],['system','Original system'],['launcher','Launcher'],['bundle','Bundle'],['genre','Genre'],['sub','Sub-genre'],['pov','POV'],['release','Version'],['franchise','Franchise'],['developer','Developer'],['tag','Tag']];
 const FK={platform:'platform',device:'devices',ownership:'ownership',store:'store',format:'format',system:'system',launcher:'launcher',bundle:'bundle',pov:'pov',release:'release',genre:'genres',sub:'subgenres',franchise:'franchise',developer:'developer',tag:'tags'};
 const relOf=g=>g.released?(g.released>today()?'soon':'out'):(g.tba?'soon':'');
+const sortT=t=>String(t||'').trim().replace(/^["'“‘(\[¡¿.…\-–—\s]+/,'').replace(/^(the|an|a)\s+(?=\S)/i,'');
+const titleCmp=(x,y)=>sortT(x).localeCompare(sortT(y),undefined,{numeric:true,sensitivity:'base'})||String(x||'').localeCompare(String(y||''));
 function match(g){
  if(F.hidden==='hide'&&g.hidden)return false;if(F.hidden==='only'&&!g.hidden)return false;
  if(F.q){const hay=[g.title,...g.runs.map(r=>r.diff||''),g.developer,g.publisher,g.franchise,g.verdict,g.released,...COPYK.flatMap(k=>vals(g,k)),...g.devices,...g.pov,...g.genres,...g.subgenres,...g.tags].join(' ').toLowerCase();
@@ -1621,7 +1623,7 @@ function match(g){
 function activeCount(){let n=0;for(const k in F){if(k==='q'||k==='status'||k==='all')continue;if(k==='hidden'?F.hidden!=='hide':hasVal(F[k]))n++}return n}
 function sorted(list){const s=settings.sort,a=list.slice(),n=v=>v==null||v===''?null:+v;
  const by=(f,dir=1)=>a.sort((x,y)=>{const p=f(x),q=f(y);if(p==null&&q==null)return 0;if(p==null)return 1;if(q==null)return -1;return(p>q?1:p<q?-1:0)*dir});
- if(s==='title')return a.sort((x,y)=>x.title.localeCompare(y.title));
+ if(s==='title')return a.sort((x,y)=>titleCmp(x.title,y.title));
  if(s==='franchise')return a.sort((x,y)=>(x.franchise||'~').localeCompare(y.franchise||'~')||String(x.released).localeCompare(String(y.released)));
  if(s==='updated')return by(g=>g.updated,-1);if(s==='priority')return by(g=>g.priority||null,-1);
  if(s==='short')return by(g=>n(mainH(g)));if(s==='long')return by(g=>n(mainH(g)),-1);
@@ -2955,8 +2957,8 @@ function bkHomeHTML(){const L=BK.books,yr=new Date().getFullYear();const reading
 /* ---- library ---- */
 function bkMatch(b){const u=BK.ui;if(u.status&&b.status!==u.status)return false;if(u.type&&b.type!==u.type)return false;if(u.series&&(b.series||'').toLowerCase()!==u.series.toLowerCase())return false;
  if(u.q){const q=u.q.toLowerCase();if(![b.title,b.author,b.series,b.where,(b.genres||[]).join(' '),b.notes].join(' ').toLowerCase().includes(q))return false}return true}
-function bkSorted(l){const s=BK.ui.sort;const by={added:(a,b)=>b.added-a.added,title:(a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}),author:(a,b)=>(a.author||'~').localeCompare(b.author||'~')||a.title.localeCompare(b.title),
- series:(a,b)=>(a.series||a.title).localeCompare(b.series||b.title,undefined,{numeric:true})||(+a.vol||0)-(+b.vol||0),rating:(a,b)=>(+b.rating||0)-(+a.rating||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||'')),priority:(a,b)=>(+b.priority||0)-(+a.priority||0)||b.added-a.added,progress:(a,b)=>bkPct(b)-bkPct(a)};return l.slice().sort(by[s]||by.added)}
+function bkSorted(l){const s=BK.ui.sort;const by={added:(a,b)=>b.added-a.added,title:(a,b)=>titleCmp(a.title,b.title),author:(a,b)=>(a.author||'~').localeCompare(b.author||'~')||titleCmp(a.title,b.title),
+ series:(a,b)=>titleCmp(a.series||a.title,b.series||b.title)||(+a.vol||0)-(+b.vol||0),rating:(a,b)=>(+b.rating||0)-(+a.rating||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||'')),priority:(a,b)=>(+b.priority||0)-(+a.priority||0)||b.added-a.added,progress:(a,b)=>bkPct(b)-bkPct(a)};return l.slice().sort(by[s]||by.added)}
 function bkLibHTML(){const u=BK.ui,L=BK.books;const list=bkSorted(L.filter(bkMatch));
  const cnt=k=>L.filter(b=>(!u.type||b.type===u.type)&&(!k||b.status===k)).length;const types=BTYPE.map(t=>t[0]).filter(t=>L.some(b=>b.type===t));
  const chips=`<div class="bkchips">${[['','All',''],...BKST].map(([k,l,c])=>`<button class="bkchip ${u.status===k?'on':''}" data-bstatus="${k}" style="--sc:${c||'var(--ink)'}">${c?`<i></i>`:''}${esc(l)}<em>${cnt(k)}</em></button>`).join('')}</div>
@@ -3252,7 +3254,7 @@ function wkHomeHTML(){const L=WK.items,yr=new Date().getFullYear(),td=today();
   (!L.length?`<div class="tempty bkemp">${ico('play')}<b>Your watchlist is empty</b><span>Add a movie or show to get started.</span></div>`:'')}
 /* ---- library ---- */
 function wMatch(w){const u=WK.ui;if(u.status&&w.status!==u.status)return false;if(u.type&&w.type!==u.type)return false;if(u.q){const q=u.q.toLowerCase();if(![w.title,w.by,w.where,(w.genres||[]).join(' '),w.notes,w.year].join(' ').toLowerCase().includes(q))return false}return true}
-function wSorted(l){const by={added:(a,b)=>b.added-a.added,title:(a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}),year:(a,b)=>String(b.year||'').localeCompare(String(a.year||'')),priority:(a,b)=>(+b.priority||0)-(+a.priority||0)||b.added-a.added,rating:(a,b)=>(+b.rating||0)-(+a.rating||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||'')),progress:(a,b)=>wPct(b)-wPct(a),runtime:(a,b)=>(+a.runtime||999)-(+b.runtime||999)};return l.slice().sort(by[WK.ui.sort]||by.added)}
+function wSorted(l){const by={added:(a,b)=>b.added-a.added,title:(a,b)=>titleCmp(a.title,b.title),year:(a,b)=>String(b.year||'').localeCompare(String(a.year||'')),priority:(a,b)=>(+b.priority||0)-(+a.priority||0)||b.added-a.added,rating:(a,b)=>(+b.rating||0)-(+a.rating||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||'')),progress:(a,b)=>wPct(b)-wPct(a),runtime:(a,b)=>(+a.runtime||999)-(+b.runtime||999)};return l.slice().sort(by[WK.ui.sort]||by.added)}
 function wkLibHTML(){const u=WK.ui,L=WK.items;const list=wSorted(L.filter(wMatch));const cnt=k=>L.filter(w=>(!u.type||w.type===u.type)&&(!k||w.status===k)).length;const types=WTYPE.map(t=>t[0]).filter(t=>L.some(w=>w.type===t));
  return`<div class="bklibbar"><label class="search bksearch">${ico('search')}<input id="wkQ" type="search" placeholder="Search titles, genres, services…" value="${esc(u.q)}" aria-label="Search movies and shows"></label>
  <select id="wkSort" aria-label="Sort">${[['added','Recently added'],['title','Title A–Z'],['year','Release year'],['priority','Priority'],['progress','Progress'],['runtime','Shortest first'],['rating','Rating'],['finished','Recently watched']].map(([k,l])=>`<option value="${k}" ${u.sort===k?'selected':''}>${l}</option>`).join('')}</select>
