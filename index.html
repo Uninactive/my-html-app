@@ -1332,6 +1332,8 @@ header{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .cmpbar{display:flex;flex-direction:column;gap:5px;padding:0 18px 10px}.cmpbt{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.cmpbt i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .35s ease}
 .cmpbl{font-size:12px;color:var(--mute);font-weight:650;text-align:center}
 .hs{overflow-y:hidden!important;padding-top:8px!important;padding-bottom:16px!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.hs{scrollbar-width:none!important}.hs::-webkit-scrollbar{display:none}
+@media(pointer:fine){.hs{cursor:grab}.hs.drag{cursor:grabbing;scroll-snap-type:none!important;user-select:none}.hs.drag *{pointer-events:none}}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4316,6 +4318,15 @@ addEventListener('scroll',()=>{const b=document.body.classList;const y=window.sc
 
 document.addEventListener('input',e=>{const w=e.target.closest&&e.target.closest('.relw');if(!w)return;const d=w.querySelector('[data-k=released]'),c=w.querySelector('[data-k=tba]');if(e.target===c&&c.checked)d.value='';w.classList.toggle('hasd',!!d.value);w.classList.toggle('istba',c.checked&&!d.value);if(d.value)c.checked=false});
 document.addEventListener('change',e=>{const w=e.target.closest&&e.target.closest('.relw');if(!w)return;const d=w.querySelector('[data-k=released]'),c=w.querySelector('[data-k=tba]');if(e.target===c&&c.checked)d.value='';w.classList.toggle('hasd',!!d.value);w.classList.toggle('istba',c.checked&&!d.value);if(d.value)c.checked=false});
+
+/* drag to scroll home shelves with the mouse */
+{let D=null,noClick=0;
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const s=e.target.closest&&e.target.closest('.hs');if(!s)return;D={s,x:e.clientX,l:s.scrollLeft,moved:false}});
+addEventListener('pointermove',e=>{if(!D)return;const dx=e.clientX-D.x;if(!D.moved&&Math.abs(dx)<6)return;if(!D.moved){D.moved=true;D.s.classList.add('drag')}D.s.scrollLeft=D.l-dx;e.preventDefault()});
+const end=()=>{if(!D)return;if(D.moved){noClick=Date.now();const s=D.s;s.classList.remove('drag');const w=s.querySelector('.hc');if(w){const st=w.getBoundingClientRect().width+16;s.scrollTo({left:Math.round(s.scrollLeft/st)*st,behavior:'smooth'})}}D=null};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+document.addEventListener('click',e=>{if(Date.now()-noClick<250&&e.target.closest&&e.target.closest('.hs')){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.hs'))e.preventDefault()});}
 load();payLoad();tLoad();bkLoad();grLoad();gaLoad();buLoad();wkLoad();applySettingsUI();render();route();
 }
 
