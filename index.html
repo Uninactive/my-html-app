@@ -1471,7 +1471,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico=(n,c='')=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
 const STATUS=[['wish','Wishlist','#e05aa8'],['backlog','Backlog','#7c6cf0'],['playing','Playing','#0fa595'],['hold','On hold','#d49210'],['beaten','Beaten','#33a85c'],['done','100%','#ff4f5e'],['dropped','Dropped','#7a7083'],['pass','Pass','#4f7ea8'],['forever','Evergreen','#1f9bd1']];
-const SMAP=Object.fromEntries(STATUS.map(s=>[s[0],s]));
+const SMAP=Object.fromEntries(STATUS.map(s=>[s[0],s]));SMAP['']=['','No status','#8a8299'];
 const POV=['First-person','Third-person','Over-the-shoulder','Top-down','Side-scroller','Isometric','2.5D','Fixed camera','Point & click','Text / menu','Cockpit','VR'];
 const OWN=['Owned','Pirated','Subscription','Borrowed','Free-to-play','Not owned'];
 const REL=['Original','Port','Recomp','Decomp','Remaster','Remake','Fan translation','Total conversion'];
@@ -1500,9 +1500,9 @@ let keys={sgdb:'',rawg:'',proxy:''};
 const MULTI=['status','kind','prio','platform','system','format','device','ownership','store','launcher','bundle','release','genre','sub','pov','tag','franchise','developer'];
 const ALLABLE=['device','genre','sub','pov','tag','platform'];
 let F=blankF(),activeSaved=null;
-function blankF(){const f={rel:'',q:'',emu:'',free:'',dlc:'',mods:'',minR:'',maxH:'',hidden:'hide',all:[]};for(const k of MULTI)f[k]=[];return f}
+function blankF(){const f={vr:false,pwf:false,rel:'',q:'',emu:'',free:'',dlc:'',mods:'',minR:'',maxH:'',hidden:'hide',all:[]};for(const k of MULTI)f[k]=[];return f}
 function normF(o){const f={...blankF(),...(o||{})};for(const k of MULTI){let v=f[k];if(typeof v==='string'){if(k==='prio'&&v.endsWith('+')){const m=+v.slice(0,-1);v=PRIO.map((_,i)=>String(i)).filter(i=>+i>=m)}else v=v?[v]:[]}f[k]=Array.isArray(v)?v.map(String):[]}if(!Array.isArray(f.all))f.all=[];return f}
-const hasVal=v=>Array.isArray(v)?v.length>0:v!==''&&v!=null;
+const hasVal=v=>Array.isArray(v)?v.length>0:v!==''&&v!=null&&v!==false;
 const uidg=()=>'g-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const money=n=>n==null||n===''?'':'$'+(+n).toFixed(+n%1?2:0);
 const hrs=n=>n==null||n===''?'':(+n<1?Math.round(n*60)+'m':(Math.round(n*2)/2)+'h');
@@ -1605,6 +1605,9 @@ function keepChips(k,arr){const gone=((settings.removed||{})[k]||[]).map(lc);con
 const FIELDS=[['status','Status'],['kind','Type'],['prio','Priority'],['platform','Platform'],['device','Played on'],['ownership','Ownership'],['store','Bought from'],['format','Format'],['system','Original system'],['launcher','Launcher'],['bundle','Bundle'],['genre','Genre'],['sub','Sub-genre'],['pov','POV'],['release','Version'],['franchise','Franchise'],['developer','Developer'],['tag','Tag']];
 const FK={platform:'platform',device:'devices',ownership:'ownership',store:'store',format:'format',system:'system',launcher:'launcher',bundle:'bundle',pov:'pov',release:'release',genre:'genres',sub:'subgenres',franchise:'franchise',developer:'developer',tag:'tags'};
 const relOf=g=>g.released?(g.released>today()?'soon':'out'):(g.tba?'soon':'');
+const PWF=['co-op','local co-op','online multiplayer','play with friends','couch game','multiplayer','pvp','online co-op','split screen','split-screen'];
+const isVR=g=>[...g.pov,...g.tags,...g.genres,...g.subgenres].some(x=>/^vr$|virtual reality/i.test(x));
+const isPWF=g=>[...g.tags,...g.genres,...g.subgenres].some(x=>PWF.includes(String(x).toLowerCase()));
 const sortT=t=>String(t||'').trim().replace(/^["'“‘(\[¡¿.…\-–—\s]+/,'').replace(/^(the|an|a)\s+(?=\S)/i,'');
 const titleCmp=(x,y)=>sortT(x).localeCompare(sortT(y),undefined,{numeric:true,sensitivity:'base'})||String(x||'').localeCompare(String(y||''));
 function match(g){
@@ -1616,7 +1619,7 @@ function match(g){
   if(F.all.includes(k)?!sel.every(v=>have.includes(v)):!sel.some(v=>have.includes(v)))return false}
  if(F.emu&&(F.emu==='y')!==g.copies.some(c=>c.emulated))return false;if(F.free&&(F.free==='y')!==g.copies.some(c=>c.free))return false;
  if(F.dlc&&(F.dlc==='y')!==kidsOf(g.id).some(k=>k.kind==='dlc'))return false;if(F.mods&&(F.mods==='y')!==kidsOf(g.id).some(k=>k.kind==='mod'))return false;
- if(F.rel&&relOf(g)!==F.rel)return false;
+ if(F.rel&&relOf(g)!==F.rel)return false;if(F.vr&&!isVR(g))return false;if(F.pwf&&!isPWF(g))return false;
  if(F.minR&&(g.rating||0)<+F.minR)return false;
  if(F.maxH){const h=mainH(g);if(!(h&&h<=+F.maxH))return false}
  return true}
@@ -1637,7 +1640,7 @@ function render(){
  syncLabel();
  buildKids();
  if(F.rel&&!F.status.includes('wish'))F.rel='';
- {const pn=F.prio.length===1&&F.prio[0]==='4';if((pn||F.kind.length||F.rel)&&!games.some(match)){const F0=F;F={...F,kind:[],rel:'',prio:pn?[]:F.prio};if(games.some(match))F0.kind=[],F0.rel='',pn&&(F0.prio=[]);F=F0}}
+ {const pn=F.prio.length===1&&F.prio[0]==='4';if((pn||F.kind.length||F.rel||F.vr||F.pwf)&&!games.some(match)){const F0=F;F={...F,kind:[],rel:'',vr:false,pwf:false,prio:pn?[]:F.prio};if(games.some(match))F0.kind=[],F0.rel='',F0.vr=false,F0.pwf=false,pn&&(F0.prio=[]);F=F0}}
  const nest=settings.kidCards!==true&&!Object.keys(F).some(k=>k!=='hidden'&&k!=='all'&&hasVal(F[k]));nestNow=nest;
  const vis=sorted(games.filter(g=>(!nest||!g.parent)&&match(g)));
  const counts={};games.forEach(g=>{if(!g.hidden)counts[g.status]=(counts[g.status]||0)+1});
@@ -1645,8 +1648,8 @@ function render(){
  const sv0=(settings.saved||[]).find(x=>x.id===activeSaved);
  {const F0=F,cw=o=>{F={...F0,...o};try{return games.filter(match)}finally{F=F0}};const pn=F.prio.length===1&&F.prio[0]==='4';
   const byK=cw({kind:[],...(pn?{prio:[]}:{})}).filter(g=>!pn||+g.priority===4);const kinds=['dlc','mod','inc'].map(k=>[k,byK.filter(g=>g.kind===k).length]).filter(x=>x[1]||F.kind.includes(x[0]));
-  const nPn=cw({prio:['4']}).length;const wl=F.status.includes('wish'),nSoon=wl?cw({rel:'soon'}).length:0,nOut=wl?cw({rel:'out'}).length:0;const r2=$('#rail2');const KC={game:'#ff4f5e',dlc:'#7c6cf0',mod:'#0fa595',inc:'#ffb72b'},KT={game:'Games',dlc:'DLC',mod:'Mods',inc:'Included games'};
-  r2.hidden=!kinds.length&&!F.kind.length&&!nPn&&!pn&&!nSoon&&!nOut;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn&&!F.rel?'on':''}" data-kt="">All types</button>`+(nSoon||F.rel==='soon'?`<button class="chip sm ${F.rel==='soon'?'on':''}" data-kt="soon">${ico('cal')}Coming soon <b>${nSoon}</b></button>`:'')+(nOut||F.rel==='out'?`<button class="chip sm ${F.rel==='out'?'on':''}" data-kt="out">${ico('check')}Released <b>${nOut}</b></button>`:'')+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''))}
+  const nPn=cw({prio:['4']}).length;const nVr=cw({vr:true}).length,nPw=cw({pwf:true}).length;const wl=F.status.includes('wish'),nSoon=wl?cw({rel:'soon'}).length:0,nOut=wl?cw({rel:'out'}).length:0;const r2=$('#rail2');const KC={game:'#ff4f5e',dlc:'#7c6cf0',mod:'#0fa595',inc:'#ffb72b'},KT={game:'Games',dlc:'DLC',mod:'Mods',inc:'Included games'};
+  r2.hidden=!kinds.length&&!F.kind.length&&!nPn&&!pn&&!nSoon&&!nOut&&!nVr&&!nPw&&!F.vr&&!F.pwf;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn&&!F.rel&&!F.vr&&!F.pwf?'on':''}" data-kt="">All types</button>`+(nVr||F.vr?`<button class="chip sm ${F.vr?'on':''}" data-kt="vr">${ico('eye')}VR <b>${nVr}</b></button>`:'')+(nPw||F.pwf?`<button class="chip sm ${F.pwf?'on':''}" data-kt="pwf">${ico('users')}Play with friends <b>${nPw}</b></button>`:'')+(nSoon||F.rel==='soon'?`<button class="chip sm ${F.rel==='soon'?'on':''}" data-kt="soon">${ico('cal')}Coming soon <b>${nSoon}</b></button>`:'')+(nOut||F.rel==='out'?`<button class="chip sm ${F.rel==='out'?'on':''}" data-kt="out">${ico('check')}Released <b>${nOut}</b></button>`:'')+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''))}
  $('#rail').innerHTML=`<button class="chip ${!F.status.length&&!activeSaved?'on':''}" data-st="">All <b>${nh}</b></button>`+
   `<button class="chip vdd ${sv0?'on':''}" data-act="views" aria-haspopup="menu" aria-label="Saved filters${sv0?': '+esc(sv0.name):''}">${ico('bookmark')}<span class="vdn">${sv0?esc(sv0.name):'Saved'}</span>${!sv0&&settings.saved.length?`<b>${settings.saved.length}</b>`:''}${ico('chev','dd')}</button>`+
   STATUS.map(s=>`<button class="chip ${F.status.includes(s[0])&&!activeSaved?'on':''}" data-st="${s[0]}"><span class="dot" style="background:${s[2]}"></span>${s[1]} <b>${counts[s[0]]||0}</b></button>`).join('');
@@ -1675,12 +1678,12 @@ function render(){
 function flagsHTML(g){const f=[],cs=g.copies;if(cs.some(c=>c.ownership==='Pirated'))f.push(['flag','Pirated']);if(cs.some(c=>c.emulated))f.push(['chip','Emulated'+(vals(g,'emulator').length?' ('+uniq(vals(g,'emulator')).join(', ')+')':'')]);const rv=uniq(vals(g,'release').filter(r=>r!=='Original'));if(rv.length)f.push(['wrench',rv.join(', ')]);const bu=uniq(vals(g,'bundle'));if(bu.length)f.push(['gift','From '+bu.join(', ')]);const kd=kidsOf(g.id),ni=kd.filter(k=>k.kind==='inc').length,nd=kd.filter(k=>k.kind==='dlc').length,nm=kd.length-nd-ni;if(!nestNow){if(ni)f.push(['apps',ni+' games']);if(nd)f.push(['box',nd+' DLC']);if(nm)f.push(['puzzle',nm+' mod'+(nm>1?'s':'')])}
  return f.slice(0,4).map(x=>`<span title="${esc(x[1])}" aria-label="${esc(x[1])}">${ico(x[0])}</span>`).join('')}
 function timeTxt(g){return g.hltb.main?hrs(g.hltb.main):''}
-function cardHTML(g){const s=SMAP[g.status]||SMAP.backlog,t=timeTxt(g),y=yearOf(g);
- return`<article class="card ${g.hidden?'hiddenc':''} ${g.parent&&nestNow?'kidc':''}"><div class="cvw"><button class="cv" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)}">${coverHTML(g)}<span class="st" style="background:${s[2]}">${s[1]}</span><span class="flags">${flagsHTML(g)}</span>${g.hidden?`<span class="hid">${ico('eyeoff')}</span>`:''}</button>${kidBtn(g)}</div>
+function cardHTML(g){const s=SMAP[g.status]||SMAP[''],t=timeTxt(g),y=yearOf(g);
+ return`<article class="card ${g.hidden?'hiddenc':''} ${g.parent&&nestNow?'kidc':''}"><div class="cvw"><button class="cv" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)}">${coverHTML(g)}${g.status?`<span class="st" style="background:${s[2]}">${s[1]}</span>`:''}<span class="flags">${flagsHTML(g)}</span>${g.hidden?`<span class="hid">${ico('eyeoff')}</span>`:''}</button>${kidBtn(g)}</div>
  <div class="meta">${g.parent?`<p class="kid">${ico(KICO[g.kind]||'box')}<span class="kt2" title="${esc(kidLab(g))}"><span class="mq">${esc(kidLab(g))}</span></span></p>`:''}<h3>${esc(g.title)}</h3><p>${platTxt(g)?`<span>${platHTML(g)}</span>`:''}${g.released&&g.released>today()?`<span class="soonb">· Out ${esc(/^\d{4}-\d{2}-\d{2}$/.test(g.released)?fmtD(g.released):g.released)}</span>`:!g.released&&g.tba?`<span class="soonb">· Coming soon</span>`:y?`<span>· ${esc(y)}</span>`:''}${t?`<span title="HowLongToBeat main story">· ${ico('clock')} ${esc(t)}</span>`:''}</p>${g.rating?`<p><span class="stars">${starsHTML(g.rating)}</span>${g.verdict?`<span>${esc(g.verdict)}</span>`:''}</p>`:''}</div></article>`}
 function fmtD(d,yr=true){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return d||'';return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,yr?{month:'short',day:'numeric',year:'numeric'}:{month:'short',day:'numeric'})}
 function dayDiff(a,b){const p=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};const A=p(a),B=p(b);return A&&B?Math.round((B-A)/864e5):null}
-function rowHTML(g){const s=SMAP[g.status]||SMAP.backlog,it=(i,t,title)=>`<span class="fi"${title?` title="${esc(title)}"`:''}>${i?ico(i):''}<span>${t}</span></span>`;
+function rowHTML(g){const s=SMAP[g.status]||SMAP[''],it=(i,t,title)=>`<span class="fi"${title?` title="${esc(title)}"`:''}>${i?ico(i):''}<span>${t}</span></span>`;
  const sub=[platTxt(g)?platHTML(g):'',...[yearOf(g),g.developer,g.franchise].filter(Boolean).map(esc)].filter(Boolean).join(' · ');
  const sub2=[g.genres.slice(0,2).join(', '),g.subgenres.slice(0,2).join(', '),g.pov.join(' / ')].filter(Boolean).map(esc).join(' · ');
  const f=[];
@@ -1838,7 +1841,7 @@ function kidsHTML(g){const kd=g._new?[]:kidsOf(g.id);
  const ni=kd.filter(k=>k.kind==='inc');
  return`<div class="sec"><h3>${ico('box')}${ni.length?'Games, DLC &amp; mods':'DLC &amp; mods'}<span class="sp"></span><button class="btn ghost sm" data-act="addkid" data-kind="inc" title="Add a game included in this collection">${ico('plus')}Game</button><button class="btn ghost sm" data-act="addkid" data-kind="dlc">${ico('plus')}DLC</button><button class="btn ghost sm" data-act="addkid" data-kind="mod">${ico('plus')}Mod</button></h3>
  ${ni.length?`<p class="hint" style="margin:-4px 0 10px">This is a collection: ${ni.filter(k=>['beaten','done'].includes(k.status)).length} of ${ni.length} games finished. The games inside count toward your backlog and hours instead of the collection itself.</p>`:''}
- ${kd.length?`<div class="kids">${kd.map(k=>{const st=SMAP[k.status]||SMAP.backlog;return`<button class="kidrow" data-kid="${esc(k.id)}"><span class="th">${coverHTML(k)}</span><span class="kt"><b>${esc(k.title)}</b><span>${ico(KICO[k.kind]||'box')} ${KLAB[k.kind]}${k.released?' · '+esc(k.released.slice(0,4)):''}${timeTxt(k)?' · '+esc(timeTxt(k)):''}${k.kind==='mod'&&k.installed?' · installed':''}</span></span><span class="pill" style="background:${st[2]}">${st[1]}</span></button>`}).join('')}</div>`:'<p class="hint" style="margin:0">None yet. For collections like a trilogy, add each game with + Game. DLC, mods and included games each get their own page with a cover, status, times, dates and rating.</p>'}</div>`}
+ ${kd.length?`<div class="kids">${kd.map(k=>{const st=SMAP[k.status]||SMAP[''];return`<button class="kidrow" data-kid="${esc(k.id)}"><span class="th">${coverHTML(k)}</span><span class="kt"><b>${esc(k.title)}</b><span>${ico(KICO[k.kind]||'box')} ${KLAB[k.kind]}${k.released?' · '+esc(k.released.slice(0,4)):''}${timeTxt(k)?' · '+esc(timeTxt(k)):''}${k.kind==='mod'&&k.installed?' · installed':''}</span></span><span class="pill" style="background:${st[2]}">${st[1]}</span></button>`}).join('')}</div>`:'<p class="hint" style="margin:0">None yet. For collections like a trilogy, add each game with + Game. DLC, mods and included games each get their own page with a cover, status, times, dates and rating.</p>'}</div>`}
 function msHTML(label,key,opts,allowAdd=true,showAll=false,hint=''){const cur=edit[key]||[];const gone=(settings.removed||{})[key]||[];opts=opts.filter(o=>!gone.map(lc).includes(lc(o)));const jig=edit._jig===key;
  const shown=showAll?uniq([...opts,...cur]):[...cur,...uniq([...opts,...distinct(key)]).filter(o=>!cur.includes(o)).slice(0,8)];
  const all=uniq([...opts,...distinct(key)]).filter(o=>!cur.some(c=>lc(c)===lc(o))).sort((a,b)=>String(a).localeCompare(String(b),undefined,{sensitivity:'base'}));
@@ -2145,7 +2148,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-svx]')){const id=e.target.closest('[data-svx]').dataset.svx;const sv=settings.saved.find(s=>s.id===id);settings.saved=settings.saved.filter(s=>s.id!==id);if(activeSaved===id)activeSaved=null;saveSettings();render();toast(`Removed “${sv?sv.name:'view'}”`,()=>{settings.saved.push(sv);saveSettings();render()});return}
  if(t.dataset.st!==undefined&&!t.dataset.act){const v=t.dataset.st;F.status=!v?[]:(e.shiftKey||e.ctrlKey||e.metaKey)?(F.status.includes(v)?F.status.filter(x=>x!==v):[...F.status,v]):(F.status.length===1&&F.status[0]===v?[]:[v]);activeSaved=null;render();return}
  if(t.dataset.sv){const sv=settings.saved.find(s=>s.id===t.dataset.sv);if(!sv)return;if(activeSaved===sv.id){activeSaved=null;F=blankF()}else{F=normF(sv.F);activeSaved=sv.id;if(sv.sort)settings.sort=sv.sort}$('#q').value=F.q;applySettingsUI();render();return}
- if(t.dataset.sts){collect();edit.status=t.dataset.sts;dirty=true;redraw();return}
+ if(t.dataset.sts){collect();edit.status=edit.status===t.dataset.sts?'':t.dataset.sts;dirty=true;redraw();return}
  if(t.dataset.star!==undefined){collect();const i=+t.dataset.star;const r=t.getBoundingClientRect();const half=(e.clientX-r.left)<r.width/2;let v=i?i-(half?.5:0):0;if(v===edit.rating)v=0;edit.rating=v;dirty=true;redraw();return}
  if(t.dataset.pk!==undefined){collect();const g=edit._pick.grids[+t.dataset.pk];if(g){edit.cover={url:g.url,sgdb:edit._pick.gid};dirty=true;redraw()}return}
  const a=t.dataset.act;
@@ -4303,7 +4306,7 @@ if(syncCfg())setTimeout(()=>{syncInit();if(syncOpenAfter){syncOpen();setTimeout(
 function syncBtnHTML(){const u=SY.user;return`<button class="hubacct" data-syncopen data-st="${u?SY.state:'off'}" aria-label="${u?'Sync and account':'Sign in to sync'}">${u?`<span class="syav">${esc((u.displayName||u.email||'?')[0].toUpperCase())}</span><span class="sydot"></span><span class="hacl">Synced</span>`:`<span class="syav ghost">${ico('cloud')}</span><span class="hacl">Sign in</span>`}</button>`}
 
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const k=b.dataset.kt;if(k==='soon'||k==='out'){F.rel=F.rel===k?'':k}else if(k==='next'){const on=F.prio.length===1&&F.prio[0]==='4';F.prio=on?[]:['4']}else if(!k){F.kind=[];F.rel='';if(F.prio.length===1&&F.prio[0]==='4')F.prio=[]}else F.kind=F.kind.length===1&&F.kind[0]===k?[]:[k];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const k=b.dataset.kt;if(k==='vr'||k==='pwf'){F[k]=!F[k]}else if(k==='soon'||k==='out'){F.rel=F.rel===k?'':k}else if(k==='next'){const on=F.prio.length===1&&F.prio[0]==='4';F.prio=on?[]:['4']}else if(!k){F.kind=[];F.rel='';F.vr=false;F.pwf=false;if(F.prio.length===1&&F.prio[0]==='4')F.prio=[]}else F.kind=F.kind.length===1&&F.kind[0]===k?[]:[k];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
 /* hide header on scroll down, show on scroll up (library) */
 let hdrY=window.scrollY,hdrAcc=0;
 addEventListener('scroll',()=>{const b=document.body.classList;const y=window.scrollY,dy=y-hdrY;hdrY=y;if(!b.contains('in-game')||b.contains('at-home')){b.remove('hdr-hide');return}
