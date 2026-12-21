@@ -1334,6 +1334,7 @@ header{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .hs{overflow-y:hidden!important;padding-top:8px!important;padding-bottom:16px!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .hs{scrollbar-width:none!important}.hs::-webkit-scrollbar{display:none}
 @media(pointer:fine){.hs{cursor:grab;user-select:none;-webkit-user-select:none}.hs.drag{cursor:grabbing;scroll-snap-type:none!important;scroll-behavior:auto!important}.hs.drag *{pointer-events:none}.hs img{-webkit-user-drag:none}}
+.cvok>.fb{visibility:hidden}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1515,7 +1516,7 @@ function hue(s){let h=0;for(const c of s||'')h=(h*31+c.charCodeAt(0))%360;return
 const isImgUrl=u=>/^https:\/\/\S+$/i.test(u||'');
 function coverSrc(g){const c=g.cover;if(!c)return'';if(isImgUrl(c.url))return c.url;if(typeof c.data==='string'&&c.data.startsWith('data:image/'))return c.data;return''}
 function coverHTML(g){const s=coverSrc(g),h=hue(g.title),ini=(g.title||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
- return`<div class="fb" style="background:linear-gradient(160deg,hsl(${h} 70% 52%),hsl(${(h+50)%360} 65% 28%))"><em>${esc(ini)}</em><span>${esc(g.title)}</span></div>`+(s?`<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'')}
+ return`<div class="fb" style="background:linear-gradient(160deg,hsl(${h} 70% 52%),hsl(${(h+50)%360} 65% 28%))"><em>${esc(ini)}</em><span>${esc(g.title)}</span></div>`+(s?`<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('cvok')" onerror="this.parentNode.classList.remove('cvok');this.remove()">`:'')}
 function starHTML(r,i){const f=r>=i?1:r>=i-.5?.5:0;return`<svg class="i"><use href="#i-star" ${f===1?'fill="currentColor"':''}/>${f===.5?'<use href="#i-starh"/>':''}</svg>`}
 function starsHTML(r){let o='';for(let i=1;i<=5;i++)o+=starHTML(r,i);return o}
 const blankCopy=()=>({platform:'',system:'',ownership:'Owned',format:'',store:'',launcher:'',price:null,free:false,bundle:'',bundleId:'',bought:'',release:'Original',emulated:false,emulator:''});
