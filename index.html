@@ -1333,7 +1333,7 @@ header{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .cmpbl{font-size:12px;color:var(--mute);font-weight:650;text-align:center}
 .hs{overflow-y:hidden!important;padding-top:8px!important;padding-bottom:16px!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .hs{scrollbar-width:none!important}.hs::-webkit-scrollbar{display:none}
-@media(pointer:fine){.hs{cursor:grab}.hs.drag{cursor:grabbing;scroll-snap-type:none!important;user-select:none}.hs.drag *{pointer-events:none}}
+@media(pointer:fine){.hs{cursor:grab;user-select:none;-webkit-user-select:none}.hs.drag{cursor:grabbing;scroll-snap-type:none!important;scroll-behavior:auto!important}.hs.drag *{pointer-events:none}.hs img{-webkit-user-drag:none}}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4320,10 +4320,15 @@ document.addEventListener('input',e=>{const w=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const w=e.target.closest&&e.target.closest('.relw');if(!w)return;const d=w.querySelector('[data-k=released]'),c=w.querySelector('[data-k=tba]');if(e.target===c&&c.checked)d.value='';w.classList.toggle('hasd',!!d.value);w.classList.toggle('istba',c.checked&&!d.value);if(d.value)c.checked=false});
 
 /* drag to scroll home shelves with the mouse */
-{let D=null,noClick=0;
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const s=e.target.closest&&e.target.closest('.hs');if(!s)return;D={s,x:e.clientX,l:s.scrollLeft,moved:false}});
-addEventListener('pointermove',e=>{if(!D)return;const dx=e.clientX-D.x;if(!D.moved&&Math.abs(dx)<6)return;if(!D.moved){D.moved=true;D.s.classList.add('drag')}D.s.scrollLeft=D.l-dx;e.preventDefault()});
-const end=()=>{if(!D)return;if(D.moved){noClick=Date.now();const s=D.s;s.classList.remove('drag');const w=s.querySelector('.hc');if(w){const st=w.getBoundingClientRect().width+16;s.scrollTo({left:Math.round(s.scrollLeft/st)*st,behavior:'smooth'})}}D=null};
+{let D=null,noClick=0,raf=0;
+const snapTo=(s,v)=>{const max=s.scrollWidth-s.clientWidth;const pl=parseFloat(getComputedStyle(s).paddingLeft)||0;const pts=[...s.querySelectorAll('.hc')].map(c=>Math.min(max,Math.max(0,c.getBoundingClientRect().left-s.getBoundingClientRect().left+s.scrollLeft-pl)));pts.push(max,0);
+ const goal=Math.min(max,Math.max(0,s.scrollLeft+v*140));let best=pts[0];for(const p of pts)if(Math.abs(p-goal)<Math.abs(best-goal))best=p;
+ const from=s.scrollLeft,d=best-from,t0=performance.now(),dur=Math.min(520,220+Math.abs(d)*.6);cancelAnimationFrame(raf);
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);s.scrollLeft=from+d*e;if(k<1)raf=requestAnimationFrame(step);else s.classList.remove('drag')};raf=requestAnimationFrame(step)};
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const s=e.target.closest&&e.target.closest('.hs');if(!s)return;e.preventDefault();cancelAnimationFrame(raf);D={s,x:e.clientX,l:s.scrollLeft,moved:false,vx:0,lx:e.clientX,lt:performance.now()}});
+addEventListener('pointermove',e=>{if(!D)return;const dx=e.clientX-D.x;if(!D.moved&&Math.abs(dx)<5)return;if(!D.moved){D.moved=true;D.s.classList.add('drag')}
+ const now=performance.now(),dt=Math.max(1,now-D.lt);D.vx=.7*D.vx+.3*((D.lx-e.clientX)/dt);D.lx=e.clientX;D.lt=now;D.s.scrollLeft=D.l-dx});
+const end=()=>{if(!D)return;const d=D;D=null;if(d.moved){noClick=Date.now();const v=performance.now()-d.lt>80?0:d.vx;snapTo(d.s,v)}};
 addEventListener('pointerup',end);addEventListener('pointercancel',end);
 document.addEventListener('click',e=>{if(Date.now()-noClick<250&&e.target.closest&&e.target.closest('.hs')){e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.hs'))e.preventDefault()});}
