@@ -1471,7 +1471,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico=(n,c='')=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
 const STATUS=[['wish','Wishlist','#e05aa8'],['backlog','Backlog','#7c6cf0'],['playing','Playing','#0fa595'],['hold','On hold','#d49210'],['beaten','Beaten','#33a85c'],['done','100%','#ff4f5e'],['dropped','Dropped','#7a7083'],['pass','Pass','#4f7ea8'],['forever','Evergreen','#1f9bd1']];
-const SMAP=Object.fromEntries(STATUS.map(s=>[s[0],s]));SMAP['']=['','No status','#8a8299'];
+const SMAP=Object.fromEntries(STATUS.map(s=>[s[0],s]));SMAP['']=['','Unsorted','#8a8299'];
 const POV=['First-person','Third-person','Over-the-shoulder','Top-down','Side-scroller','Isometric','2.5D','Fixed camera','Point & click','Text / menu','Cockpit','VR'];
 const OWN=['Owned','Pirated','Subscription','Borrowed','Free-to-play','Not owned'];
 const REL=['Original','Port','Recomp','Decomp','Remaster','Remake','Fan translation','Total conversion'];
@@ -1500,7 +1500,7 @@ let keys={sgdb:'',rawg:'',proxy:''};
 const MULTI=['status','kind','prio','platform','system','format','device','ownership','store','launcher','bundle','release','genre','sub','pov','tag','franchise','developer'];
 const ALLABLE=['device','genre','sub','pov','tag','platform'];
 let F=blankF(),activeSaved=null;
-function blankF(){const f={vr:false,pwf:false,rel:'',q:'',emu:'',free:'',dlc:'',mods:'',minR:'',maxH:'',hidden:'hide',all:[]};for(const k of MULTI)f[k]=[];return f}
+function blankF(){const f={nost:false,vr:false,pwf:false,rel:'',q:'',emu:'',free:'',dlc:'',mods:'',minR:'',maxH:'',hidden:'hide',all:[]};for(const k of MULTI)f[k]=[];return f}
 function normF(o){const f={...blankF(),...(o||{})};for(const k of MULTI){let v=f[k];if(typeof v==='string'){if(k==='prio'&&v.endsWith('+')){const m=+v.slice(0,-1);v=PRIO.map((_,i)=>String(i)).filter(i=>+i>=m)}else v=v?[v]:[]}f[k]=Array.isArray(v)?v.map(String):[]}if(!Array.isArray(f.all))f.all=[];return f}
 const hasVal=v=>Array.isArray(v)?v.length>0:v!==''&&v!=null&&v!==false;
 const uidg=()=>'g-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1619,7 +1619,7 @@ function match(g){
   if(F.all.includes(k)?!sel.every(v=>have.includes(v)):!sel.some(v=>have.includes(v)))return false}
  if(F.emu&&(F.emu==='y')!==g.copies.some(c=>c.emulated))return false;if(F.free&&(F.free==='y')!==g.copies.some(c=>c.free))return false;
  if(F.dlc&&(F.dlc==='y')!==kidsOf(g.id).some(k=>k.kind==='dlc'))return false;if(F.mods&&(F.mods==='y')!==kidsOf(g.id).some(k=>k.kind==='mod'))return false;
- if(F.rel&&relOf(g)!==F.rel)return false;if(F.vr&&!isVR(g))return false;if(F.pwf&&!isPWF(g))return false;
+ if(F.rel&&relOf(g)!==F.rel)return false;if(F.nost&&g.status)return false;if(F.vr&&!isVR(g))return false;if(F.pwf&&!isPWF(g))return false;
  if(F.minR&&(g.rating||0)<+F.minR)return false;
  if(F.maxH){const h=mainH(g);if(!(h&&h<=+F.maxH))return false}
  return true}
@@ -1640,7 +1640,7 @@ function render(){
  syncLabel();
  buildKids();
  if(F.rel&&!F.status.includes('wish'))F.rel='';
- {const pn=F.prio.length===1&&F.prio[0]==='4';if((pn||F.kind.length||F.rel||F.vr||F.pwf)&&!games.some(match)){const F0=F;F={...F,kind:[],rel:'',vr:false,pwf:false,prio:pn?[]:F.prio};if(games.some(match))F0.kind=[],F0.rel='',F0.vr=false,F0.pwf=false,pn&&(F0.prio=[]);F=F0}}
+ {const pn=F.prio.length===1&&F.prio[0]==='4';if((pn||F.kind.length||F.rel||F.vr||F.pwf||F.nost)&&!games.some(match)){const F0=F;F={...F,kind:[],rel:'',vr:false,pwf:false,nost:false,prio:pn?[]:F.prio};if(games.some(match))F0.kind=[],F0.rel='',F0.vr=false,F0.pwf=false,F0.nost=false,pn&&(F0.prio=[]);F=F0}}
  const nest=settings.kidCards!==true&&!Object.keys(F).some(k=>k!=='hidden'&&k!=='all'&&hasVal(F[k]));nestNow=nest;
  const vis=sorted(games.filter(g=>(!nest||!g.parent)&&match(g)));
  const counts={};games.forEach(g=>{if(!g.hidden)counts[g.status]=(counts[g.status]||0)+1});
@@ -1648,8 +1648,8 @@ function render(){
  const sv0=(settings.saved||[]).find(x=>x.id===activeSaved);
  {const F0=F,cw=o=>{F={...F0,...o};try{return games.filter(match)}finally{F=F0}};const pn=F.prio.length===1&&F.prio[0]==='4';
   const byK=cw({kind:[],...(pn?{prio:[]}:{})}).filter(g=>!pn||+g.priority===4);const kinds=['dlc','mod','inc'].map(k=>[k,byK.filter(g=>g.kind===k).length]).filter(x=>x[1]||F.kind.includes(x[0]));
-  const nPn=cw({prio:['4']}).length;const nVr=cw({vr:true}).length,nPw=cw({pwf:true}).length;const wl=F.status.includes('wish'),nSoon=wl?cw({rel:'soon'}).length:0,nOut=wl?cw({rel:'out'}).length:0;const r2=$('#rail2');const KC={game:'#ff4f5e',dlc:'#7c6cf0',mod:'#0fa595',inc:'#ffb72b'},KT={game:'Games',dlc:'DLC',mod:'Mods',inc:'Included games'};
-  r2.hidden=!kinds.length&&!F.kind.length&&!nPn&&!pn&&!nSoon&&!nOut&&!nVr&&!nPw&&!F.vr&&!F.pwf;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn&&!F.rel&&!F.vr&&!F.pwf?'on':''}" data-kt="">All types</button>`+(nVr||F.vr?`<button class="chip sm ${F.vr?'on':''}" data-kt="vr">${ico('eye')}VR <b>${nVr}</b></button>`:'')+(nPw||F.pwf?`<button class="chip sm ${F.pwf?'on':''}" data-kt="pwf">${ico('users')}Play with friends <b>${nPw}</b></button>`:'')+(nSoon||F.rel==='soon'?`<button class="chip sm ${F.rel==='soon'?'on':''}" data-kt="soon">${ico('cal')}Coming soon <b>${nSoon}</b></button>`:'')+(nOut||F.rel==='out'?`<button class="chip sm ${F.rel==='out'?'on':''}" data-kt="out">${ico('check')}Released <b>${nOut}</b></button>`:'')+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''))}
+  const nPn=cw({prio:['4']}).length;const nNs=cw({nost:true}).length,nVr=cw({vr:true}).length,nPw=cw({pwf:true}).length;const wl=F.status.includes('wish'),nSoon=wl?cw({rel:'soon'}).length:0,nOut=wl?cw({rel:'out'}).length:0;const r2=$('#rail2');const KC={game:'#ff4f5e',dlc:'#7c6cf0',mod:'#0fa595',inc:'#ffb72b'},KT={game:'Games',dlc:'DLC',mod:'Mods',inc:'Included games'};
+  r2.hidden=!kinds.length&&!F.kind.length&&!nPn&&!pn&&!nSoon&&!nOut&&!nVr&&!nPw&&!F.vr&&!F.pwf&&!nNs&&!F.nost;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn&&!F.rel&&!F.vr&&!F.pwf&&!F.nost?'on':''}" data-kt="">All types</button>`+(nNs||F.nost?`<button class="chip sm ${F.nost?'on':''}" data-kt="nost"><span class="dot" style="background:#8a8299"></span>Unsorted <b>${nNs}</b></button>`:'')+(nVr||F.vr?`<button class="chip sm ${F.vr?'on':''}" data-kt="vr">${ico('eye')}VR <b>${nVr}</b></button>`:'')+(nPw||F.pwf?`<button class="chip sm ${F.pwf?'on':''}" data-kt="pwf">${ico('users')}Play with friends <b>${nPw}</b></button>`:'')+(nSoon||F.rel==='soon'?`<button class="chip sm ${F.rel==='soon'?'on':''}" data-kt="soon">${ico('cal')}Coming soon <b>${nSoon}</b></button>`:'')+(nOut||F.rel==='out'?`<button class="chip sm ${F.rel==='out'?'on':''}" data-kt="out">${ico('check')}Released <b>${nOut}</b></button>`:'')+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''))}
  $('#rail').innerHTML=`<button class="chip ${!F.status.length&&!activeSaved?'on':''}" data-st="">All <b>${nh}</b></button>`+
   `<button class="chip vdd ${sv0?'on':''}" data-act="views" aria-haspopup="menu" aria-label="Saved filters${sv0?': '+esc(sv0.name):''}">${ico('bookmark')}<span class="vdn">${sv0?esc(sv0.name):'Saved'}</span>${!sv0&&settings.saved.length?`<b>${settings.saved.length}</b>`:''}${ico('chev','dd')}</button>`+
   STATUS.map(s=>`<button class="chip ${F.status.includes(s[0])&&!activeSaved?'on':''}" data-st="${s[0]}"><span class="dot" style="background:${s[2]}"></span>${s[1]} <b>${counts[s[0]]||0}</b></button>`).join('');
@@ -1679,7 +1679,7 @@ function flagsHTML(g){const f=[],cs=g.copies;if(cs.some(c=>c.ownership==='Pirate
  return f.slice(0,4).map(x=>`<span title="${esc(x[1])}" aria-label="${esc(x[1])}">${ico(x[0])}</span>`).join('')}
 function timeTxt(g){return g.hltb.main?hrs(g.hltb.main):''}
 function cardHTML(g){const s=SMAP[g.status]||SMAP[''],t=timeTxt(g),y=yearOf(g);
- return`<article class="card ${g.hidden?'hiddenc':''} ${g.parent&&nestNow?'kidc':''}"><div class="cvw"><button class="cv" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)}">${coverHTML(g)}${g.status?`<span class="st" style="background:${s[2]}">${s[1]}</span>`:''}<span class="flags">${flagsHTML(g)}</span>${g.hidden?`<span class="hid">${ico('eyeoff')}</span>`:''}</button>${kidBtn(g)}</div>
+ return`<article class="card ${g.hidden?'hiddenc':''} ${g.parent&&nestNow?'kidc':''}"><div class="cvw"><button class="cv" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)}">${coverHTML(g)}<span class="st" style="background:${s[2]}">${s[1]}</span><span class="flags">${flagsHTML(g)}</span>${g.hidden?`<span class="hid">${ico('eyeoff')}</span>`:''}</button>${kidBtn(g)}</div>
  <div class="meta">${g.parent?`<p class="kid">${ico(KICO[g.kind]||'box')}<span class="kt2" title="${esc(kidLab(g))}"><span class="mq">${esc(kidLab(g))}</span></span></p>`:''}<h3>${esc(g.title)}</h3><p>${platTxt(g)?`<span>${platHTML(g)}</span>`:''}${g.released&&g.released>today()?`<span class="soonb">· Out ${esc(/^\d{4}-\d{2}-\d{2}$/.test(g.released)?fmtD(g.released):g.released)}</span>`:!g.released&&g.tba?`<span class="soonb">· Coming soon</span>`:y?`<span>· ${esc(y)}</span>`:''}${t?`<span title="HowLongToBeat main story">· ${ico('clock')} ${esc(t)}</span>`:''}</p>${g.rating?`<p><span class="stars">${starsHTML(g.rating)}</span>${g.verdict?`<span>${esc(g.verdict)}</span>`:''}</p>`:''}</div></article>`}
 function fmtD(d,yr=true){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return d||'';return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,yr?{month:'short',day:'numeric',year:'numeric'}:{month:'short',day:'numeric'})}
 function dayDiff(a,b){const p=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};const A=p(a),B=p(b);return A&&B?Math.round((B-A)/864e5):null}
@@ -4306,7 +4306,7 @@ if(syncCfg())setTimeout(()=>{syncInit();if(syncOpenAfter){syncOpen();setTimeout(
 function syncBtnHTML(){const u=SY.user;return`<button class="hubacct" data-syncopen data-st="${u?SY.state:'off'}" aria-label="${u?'Sync and account':'Sign in to sync'}">${u?`<span class="syav">${esc((u.displayName||u.email||'?')[0].toUpperCase())}</span><span class="sydot"></span><span class="hacl">Synced</span>`:`<span class="syav ghost">${ico('cloud')}</span><span class="hacl">Sign in</span>`}</button>`}
 
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const k=b.dataset.kt;if(k==='vr'||k==='pwf'){F[k]=!F[k]}else if(k==='soon'||k==='out'){F.rel=F.rel===k?'':k}else if(k==='next'){const on=F.prio.length===1&&F.prio[0]==='4';F.prio=on?[]:['4']}else if(!k){F.kind=[];F.rel='';F.vr=false;F.pwf=false;if(F.prio.length===1&&F.prio[0]==='4')F.prio=[]}else F.kind=F.kind.length===1&&F.kind[0]===k?[]:[k];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const k=b.dataset.kt;if(k==='vr'||k==='pwf'||k==='nost'){F[k]=!F[k]}else if(k==='soon'||k==='out'){F.rel=F.rel===k?'':k}else if(k==='next'){const on=F.prio.length===1&&F.prio[0]==='4';F.prio=on?[]:['4']}else if(!k){F.kind=[];F.rel='';F.vr=false;F.pwf=false;F.nost=false;if(F.prio.length===1&&F.prio[0]==='4')F.prio=[]}else F.kind=F.kind.length===1&&F.kind[0]===k?[]:[k];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
 /* hide header on scroll down, show on scroll up (library) */
 let hdrY=window.scrollY,hdrAcc=0;
 addEventListener('scroll',()=>{const b=document.body.classList;const y=window.scrollY,dy=y-hdrY;hdrY=y;if(!b.contains('in-game')||b.contains('at-home')){b.remove('hdr-hide');return}
