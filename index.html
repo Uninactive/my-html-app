@@ -1364,6 +1364,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .shempty::before{content:"✦";display:block;font-size:20px;color:var(--acc);opacity:.7;margin-bottom:4px;animation:efloat 4s ease-in-out infinite}
 @keyframes efloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.eart,.tempty>svg:first-child,.shempty::before,.fb:has(+img)::after{animation:none}}
+/* custom select arrow (native one turns white on hover in dark mode) */
+select:not([multiple]):not([size]){-webkit-appearance:none;appearance:none;padding-right:34px!important;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%)!important;background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%!important;background-size:5px 5px,5px 5px!important;background-repeat:no-repeat!important;cursor:pointer;transition:border-color .15s}
+select:not([multiple]):not([size]):hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+select:not([multiple]):not([size]):hover,select:not([multiple]):not([size]):focus-visible{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%)!important}
+select option{background:var(--bg);color:var(--ink)}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
