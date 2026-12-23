@@ -1370,6 +1370,7 @@ select:not([multiple]):not([size]):hover{border-color:color-mix(in srgb,var(--in
 select:not([multiple]):not([size]):hover,select:not([multiple]):not([size]):focus-visible{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%)!important}
 select option{background:var(--bg);color:var(--ink)}
 .rcp{display:inline-flex;align-items:center;gap:3px}.rcp svg{width:12px;height:12px;opacity:.7}
+#out.nostb .card .st,#out.nostb .row .st{display:none}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1709,6 +1710,7 @@ function render(){
  $('#bView').innerHTML=ico(settings.view==='grid'?'list':'grid');
  const out=$('#out');
  if(!games.length){out.innerHTML=`<div class="empty"><div class="shelf"><i style="background:linear-gradient(160deg,#ff4f5e,#7a1640)"></i><i style="background:linear-gradient(160deg,#2fd0bf,#0b4d57)"></i><i style="background:linear-gradient(160deg,#ffb72b,#8a3d0b)"></i></div><h2>Your shelf is empty</h2><p>Add a game with +. Add your free API keys in ${ico('gear','inl')} Settings so ✨ can fetch covers and details.</p><div class="acts"><button class="btn" data-act="new">${ico('plus')}Add a game</button><button class="btn ghost" data-act="settings">${ico('gear')}Settings</button><button class="btn ghost" data-act="import">${ico('up')}Import backup</button><button class="btn ghost" data-act="demo">Load examples</button></div></div>`;return}
+ out.classList.toggle('nostb',F.status.length>0&&!F.status.includes('none'));
  if(!vis.length){out.innerHTML=`<div class="empty"><div class="eart">${ico('search')}</div><h2>Nothing matches</h2><p>Try a different search or clear your filters.</p><div class="acts"><button class="btn ghost" data-act="clear">${ico('x')}Clear filters</button></div></div>`;return}
  const withKids=g=>[g,...(nest&&(settings.open||[]).includes(g.id)?kidsOf(g.id).filter(k=>F.hidden!=='hide'||!k.hidden):[])];
  const items=vis.flatMap(withKids);
