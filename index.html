@@ -1509,7 +1509,7 @@ select option{background:var(--bg);color:var(--ink)}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico=(n,c='')=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
-const STATUS=[['wish','Wishlist','#e05aa8'],['backlog','Backlog','#7c6cf0'],['playing','Playing','#0fa595'],['hold','On hold','#d49210'],['beaten','Beaten','#33a85c'],['done','100%','#ff4f5e'],['dropped','Dropped','#7a7083'],['pass','Pass','#4f7ea8'],['forever','Evergreen','#1f9bd1']];
+const STATUS=[['wish','Wishlist','#e05aa8'],['backlog','Backlog','#7c6cf0'],['playing','Playing','#0fa595'],['hold','On hold','#d49210'],['beaten','Beaten','#33a85c'],['done','100%','#ff4f5e'],['dropped','Dropped','#7a7083'],['pass','Pass','#4f7ea8'],['forever','Evergreen','#1f9bd1'],['party','Party','#f07a2c']];
 const SMAP=Object.fromEntries(STATUS.map(s=>[s[0],s]));SMAP['']=['','Unsorted','#8a8299'];
 const POV=['First-person','Third-person','Over-the-shoulder','Top-down','Side-scroller','Isometric','2.5D','Fixed camera','Point & click','Text / menu','Cockpit','VR'];
 const OWN=['Owned','Pirated','Subscription','Borrowed','Free-to-play','Not owned'];
@@ -1694,7 +1694,7 @@ function render(){
   STATUS.map(s=>`<button class="chip ${F.status.includes(s[0])&&!activeSaved?'on':''}" data-st="${s[0]}"><span class="dot" style="background:${s[2]}"></span>${s[1]} <b>${counts[s[0]]||0}</b></button>`).join('');
  const ac=activeCount();$('#bFilter').classList.toggle('on',ac>0);$('#bFilter').innerHTML=ico('filter')+(ac?`<span class="n">${ac}</span>`:'');
  const filtered=!!activeSaved||Object.keys(F).some(k=>k!=='hidden'&&k!=='all'&&hasVal(F[k]));
- const DONE=['beaten','done'],OUT=['beaten','done','dropped','pass','forever'];
+ const DONE=['beaten','done'],OUT=['beaten','done','dropped','pass','forever','party'];
  const base=filtered?games.filter(match):games.filter(g=>!g.hidden);
  const left=(filtered?base.filter(g=>!OUT.includes(g.status)):base.filter(g=>['backlog','playing','hold'].includes(g.status))).filter(countable);
  const bh=left.reduce((t,g)=>t+(+mainH(g)||0),0),noTime=left.filter(g=>!mainH(g)).length;
@@ -2432,7 +2432,7 @@ document.addEventListener('keydown',e=>{if(!CMP||CMP.done||CMP.view||!$('#cmpM')
 /* ===== Platforms on Home ===== */
 function platSection(live){const m={};for(const g of live){if(g.kind!=='game')continue;for(const p of uniq(vals(g,'platform'))){(m[p]=m[p]||[]).push(g)}}
  const ps=Object.entries(m).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));if(!ps.length)return'';
- const ord=['playing','backlog','hold','wish','beaten','done','forever','dropped','pass'];
+ const ord=['playing','backlog','hold','wish','beaten','done','forever','party','dropped','pass'];
  return`<section class="shelf"><div class="shh"><h2>${ico('pad')}Your platforms<i>${ps.length}</i></h2></div><div class="plats">${ps.map(([p,gs])=>{const c={};gs.forEach(g=>c[g.status]=(c[g.status]||0)+1);const un=(c.backlog||0)+(c.hold||0),pl=c.playing||0,fi=(c.beaten||0)+(c.done||0);
   return`<button class="plat" data-act="hplat" data-p="${esc(p)}" style="--c:hsl(${hue(p)} 70% 58%)"><span class="pth"><b>${esc(p)}</b><span class="ptn">${gs.length}</span></span><span class="ptbar">${ord.filter(s=>c[s]).map(s=>`<i style="flex:${c[s]};background:${(SMAP[s]||[0,0,'#888'])[2]}" title="${esc((SMAP[s]||[0,s])[1])} ${c[s]}"></i>`).join('')}</span><span class="ptl">${[pl?`${pl} playing`:'',un?`${un} unplayed`:'',fi?`${fi} finished`:'',c.wish?`${c.wish} wishlist`:''].filter(Boolean).join(' · ')||'&nbsp;'}</span></button>`}).join('')}</div></section>`}
 function shelf(id,title,icon,list,line,seeAll,empty){
@@ -2445,6 +2445,7 @@ function renderHome(){if(!atHome())return;if(location.hash==='#games-stats'){ren
  const playing=live.filter(g=>g.status==='playing').sort((a,b)=>b.updated-a.updated);
  const upnext=live.filter(g=>['backlog','hold'].includes(g.status)&&countable(g)).sort((a,b)=>(+b.priority||0)-(+a.priority||0)||cmpR(b.id)[0]-cmpR(a.id)[0]||(+mainH(a)||999)-(+mainH(b)||999)).slice(0,14);
  const fin=live.filter(g=>['beaten','done'].includes(g.status)).sort((a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||b.updated-a.updated).slice(0,14);
+ const party=live.filter(g=>g.status==='party').sort((a,b)=>b.updated-a.updated).slice(0,14);
  const forever=live.filter(g=>g.status==='forever').sort((a,b)=>b.updated-a.updated).slice(0,14);
  const wish=live.filter(g=>g.status==='wish').sort((a,b)=>(+b.priority||0)-(+a.priority||0)||b.added-a.added).slice(0,14);
  const left=live.filter(g=>['backlog','playing','hold'].includes(g.status)&&countable(g)),hrsLeft=Math.round(left.reduce((t,g)=>t+(+mainH(g)||0),0));
@@ -2466,6 +2467,7 @@ function renderHome(){if(!atHome())return;if(location.hash==='#games-stats'){ren
  <div class="hbody">
  ${shelf('play','Continue playing','pad',playing,g=>[mainH(g)?hrs(mainH(g))+' main':'',g.started?'since '+fmtD(g.started,false):''].filter(Boolean).map(esc).join(' · '),`<button class="lnk2" data-act="hstatus" data-s="playing">See all${ico('chev')}</button>`,'Nothing in progress. Set a game to Playing and it shows up here.')}
  ${shelf('next','Up next','flag',upnext,g=>[+g.priority?PRIO[+g.priority]:'',mainH(g)?hrs(mainH(g)):''].filter(Boolean).map(esc).join(' · '),`<button class="lnk2" data-act="hstatus" data-s="backlog" data-sort="priority">See all${ico('chev')}</button>`,'Your backlog is clear. Nice.')}
+ ${party.length?shelf('party','Party games','users',party,g=>esc([platTxt(g),g.playtime?hrs(g.playtime)+' played':''].filter(Boolean).join(' · ')),`<button class="lnk2" data-act="hstatus" data-s="party">See all${ico('chev')}</button>`,''):''}
  ${forever.length?shelf('forever','Evergreen games','inf',forever,g=>esc([platTxt(g),g.playtime?hrs(g.playtime)+' played':''].filter(Boolean).join(' · ')),`<button class="lnk2" data-act="hstatus" data-s="forever">See all${ico('chev')}</button>`,''):''}
  ${platSection(live)}
  <section class="shelf"><div class="shh"><h2>${ico('bookmark')}Your shelves</h2></div>
