@@ -1369,6 +1369,7 @@ select:not([multiple]):not([size]){-webkit-appearance:none;appearance:none;paddi
 select:not([multiple]):not([size]):hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
 select:not([multiple]):not([size]):hover,select:not([multiple]):not([size]):focus-visible{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%)!important}
 select option{background:var(--bg);color:var(--ink)}
+.rcp{display:inline-flex;align-items:center;gap:3px}.rcp svg{width:12px;height:12px;opacity:.7}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1914,12 +1915,16 @@ const DIFFS=['Story','Easy','Normal','Hard','Very Hard','Nightmare','Hardcore','
 function runSum(r){const res=(RUNRES.find(x=>x[0]===r.result)||RUNRES[0])[1];const dd=r.started&&r.finished?dayDiff(r.started,r.finished):null;
  const dates=r.started&&r.finished?`${fmtD(r.started,r.started.slice(0,4)!==r.finished.slice(0,4))} → ${fmtD(r.finished)}`:r.started?`Started ${fmtD(r.started)}`:r.finished?`Finished ${fmtD(r.finished)}`:'';
  return{res,dates,dd}}
-function runsHTML(g){const rx=g._rx||[];const rows=g.runs.map((r,i)=>{const open=rx[i]!=null?rx[i]:false,{res,dates,dd}=runSum(r),a=f=>`data-arr="runs" data-i="${i}" data-f="${f}"`;
+const cpLabel=c=>{const p=c.platform||'',s=c.store||c.launcher||'';return((p&&s&&s!==p?p+' · '+s:p||s)||'Copy')+(c.emulated?' (emulated)':'')};
+const cpLabels=g=>uniq((g.copies||[]).map(cpLabel));
+const runCopy=(g,r)=>r.copy||cpLabels(g)[0]||'';
+function runsHTML(g){const rx=g._rx||[],cls=cpLabels(g);const rows=g.runs.map((r,i)=>{const open=rx[i]!=null?rx[i]:false,{res,dates,dd}=runSum(r),a=f=>`data-arr="runs" data-i="${i}" data-f="${f}"`;
   const title=r.diff||`Playthrough ${i+1}`;
-  if(!open)return`<div class="copy mini run"><button class="copy-row" data-rx="${i}" aria-expanded="false" aria-label="Edit ${esc(title)}"><span class="ct"><b>${esc(title)}<em class="rres r-${esc(r.result||'playing')}">${esc(res)}</em></b><span>${dates?`<i>${esc(dates)}</i>`:''}${dd!=null&&dd>=0?`<i>${dd===0?'same day':dd+' day'+(dd>1?'s':'')}</i>`:''}${r.hours?`<i>${esc(hrs(r.hours))}</i>`:''}${r.note?`<i>${esc(r.note)}</i>`:''}</span></span>${ico('chev','chev')}</button><button class="ib sm" data-act="rmrun" data-i="${i}" aria-label="Delete this playthrough" title="Delete this playthrough">${ico('trash')}</button></div>`;
+  if(!open)return`<div class="copy mini run"><button class="copy-row" data-rx="${i}" aria-expanded="false" aria-label="Edit ${esc(title)}"><span class="ct"><b>${esc(title)}<em class="rres r-${esc(r.result||'playing')}">${esc(res)}</em></b><span>${dates?`<i>${esc(dates)}</i>`:''}${dd!=null&&dd>=0?`<i>${dd===0?'same day':dd+' day'+(dd>1?'s':'')}</i>`:''}${runCopy(g,r)?`<i class="rcp">${ico('pad')}${esc(runCopy(g,r))}</i>`:''}${r.hours?`<i>${esc(hrs(r.hours))}</i>`:''}${r.note?`<i>${esc(r.note)}</i>`:''}</span></span>${ico('chev','chev')}</button><button class="ib sm" data-act="rmrun" data-i="${i}" aria-label="Delete this playthrough" title="Delete this playthrough">${ico('trash')}</button></div>`;
   return`<div class="copy open run"><div class="copy-h"><b>${esc(title)}</b><span class="sp"></span><button class="ib" data-act="rmrun" data-i="${i}" aria-label="Delete this playthrough" title="Delete this playthrough">${ico('trash')}</button></div>
   <div class="g2"><label class="f"><span>Difficulty</span><input type="text" ${a('diff')} value="${esc(r.diff||'')}" list="dl-diff" placeholder="Normal, Hard, NG+…"></label>
   <label class="f"><span>Result</span><select ${a('result')}>${RUNRES.map(([k,l])=>`<option value="${k}" ${(r.result||'playing')===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  ${cls.length||r.copy?(()=>{const cur=runCopy(g,r),opts=[...cls];if(cur&&!opts.includes(cur))opts.push(cur);return`<label class="f"><span>Played on</span><select ${a('copy')}>${opts.map(o=>`<option value="${esc(o)}" ${o===cur?'selected':''}>${esc(o)}${cls.includes(o)?'':' (no longer owned)'}</option>`).join('')}</select></label>`})():''}
   <label class="f"><span>Started</span><input type="date" ${a('started')} value="${esc(r.started||'')}"></label>
   <label class="f"><span>${r.result==='dropped'?'Stopped':'Finished'}</span><input type="date" ${a('finished')} value="${esc(r.finished||'')}"></label>
   <label class="f"><span>Hours played</span><input type="number" inputmode="decimal" step="any" min="0" ${a('hours')} value="${esc(r.hours??'')}" placeholder="hrs"></label>
@@ -2203,7 +2208,7 @@ document.addEventListener('click',e=>{
   hide:()=>{collect();edit.hidden=!edit.hidden;const g=edit;saveGame(g);dirty=false;closeOv(true);toast(g.hidden?`Hid ${g.title}`:`${g.title} is visible again`,()=>{g.hidden=!g.hidden;saveGame(g)})},
   del:()=>{const g=games.find(x=>x.id===edit.id);if(!g)return;const kd=games.filter(x=>x.parent===g.id);games=games.filter(x=>x.id!==g.id&&x.parent!==g.id);persist();render();dirty=false;closeOv(true);back();
    toast(`Deleted ${g.title}${kd.length?` and its ${kd.length} DLC/mod${kd.length>1?'s':''}`:''}`,()=>{games.push(g,...kd);persist();render()})},
-  addrun:()=>{collect();const last=edit.runs[edit.runs.length-1];edit.runs.push({id:'r'+Date.now().toString(36),diff:'',result:'playing',started:today(),finished:'',hours:null,note:''});edit._rx=edit._rx||[];edit._rx[edit.runs.length-1]=true;dirty=true;redraw();setTimeout(()=>{const l=document.querySelectorAll('[data-arr=runs][data-f=diff]');l[l.length-1]?.focus()},40)},
+  addrun:()=>{collect();const last=edit.runs[edit.runs.length-1];edit.runs.push({id:'r'+Date.now().toString(36),copy:cpLabels(edit)[0]||'',diff:'',result:'playing',started:today(),finished:'',hours:null,note:''});edit._rx=edit._rx||[];edit._rx[edit.runs.length-1]=true;dirty=true;redraw();setTimeout(()=>{const l=document.querySelectorAll('[data-arr=runs][data-f=diff]');l[l.length-1]?.focus()},40)},
   rmrun:()=>{collect();const i=+t.dataset.i,r=edit.runs[i];if(!r)return;const g=edit;const doDel=()=>{if(!edit||edit!==g)return;collect();edit.runs.splice(i,1);if(edit._rx)edit._rx.splice(i,1);dirty=true;redraw();toast('Playthrough deleted',()=>{if(edit===g){edit.runs.splice(i,0,r);redraw()}})};
    if(r.diff||r.started||r.finished||r.hours||r.note)confirmBox(`Delete ${r.diff?`the ${r.diff} playthrough`:'this playthrough'}?`,'Its dates, hours and note go with it.','Delete',doDel);else doDel()},
   addcopy:()=>{collect();edit.copies.push(blankCopy());edit._cx=edit._cx||[];edit._cx[edit.copies.length-1]=true;dirty=true;redraw();const l=document.querySelectorAll('[data-arr=copies][data-f=platform]');l[l.length-1]?.focus()},
