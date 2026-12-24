@@ -1381,6 +1381,20 @@ select option{background:var(--bg);color:var(--ink)}
 #rail2 .svbm span{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rail2 [data-sv]{-webkit-touch-callout:none;touch-action:pan-x}
 .vi .vname{-webkit-touch-callout:none}.vpin.on{color:var(--acc)}
+#azbar{display:none}
+body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
+#azbar{position:fixed;right:max(2px,env(safe-area-inset-right));top:calc(50% + 6px);transform:translateY(-50%);z-index:30;flex-direction:column;align-items:center;padding:6px 2px;border-radius:99px;background:color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);touch-action:none;user-select:none;-webkit-user-select:none;max-height:calc(100dvh - 260px)}
+#azbar button{all:unset;display:block;width:20px;text-align:center;font-size:10.5px;line-height:1;font-weight:750;color:var(--ink);padding:max(1px,calc((100dvh - 320px)/27/2 - 5px)) 0;cursor:pointer;transition:transform .12s,color .12s}
+#azbar button.no{color:var(--mute);opacity:.4}
+#azbar button:hover,#azbar button.cur{color:var(--acc);transform:scale(1.35)}
+#azbar .azbub{position:absolute;right:34px;width:48px;height:48px;margin-top:-24px;border-radius:50% 50% 8px 50%;transform:rotate(-45deg) scale(.6);opacity:0;pointer-events:none;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:800;font-size:22px;transition:opacity .15s,transform .15s}
+#azbar.azon .azbub{opacity:1;transform:rotate(-45deg) scale(1)}
+#azbar .azbub{line-height:48px;text-align:center}
+#azbar .azbub::first-letter{display:inline-block}
+.azhit{animation:azhit 1s ease}
+@keyframes azhit{0%,40%{box-shadow:0 0 0 3px var(--acc);border-radius:14px}100%{box-shadow:0 0 0 0 transparent}}
+@media(min-width:900px){#azbar{right:10px}}
+@media(max-width:899px){body.in-game:not(.at-home):not(.at-gstats):has(#azbar:not([hidden])) #out{margin-right:22px}}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1720,7 +1734,8 @@ function render(){
  $('#cnt').textContent=`${vis.length} of ${games.length} game${games.length===1?'':'s'}`+(F.hidden==='only'?' (hidden only)':'');
  $('#bView').innerHTML=ico(settings.view==='grid'?'list':'grid');
  const out=$('#out');
- if(!games.length){out.innerHTML=`<div class="empty"><div class="shelf"><i style="background:linear-gradient(160deg,#ff4f5e,#7a1640)"></i><i style="background:linear-gradient(160deg,#2fd0bf,#0b4d57)"></i><i style="background:linear-gradient(160deg,#ffb72b,#8a3d0b)"></i></div><h2>Your shelf is empty</h2><p>Add a game with +. Add your free API keys in ${ico('gear','inl')} Settings so ✨ can fetch covers and details.</p><div class="acts"><button class="btn" data-act="new">${ico('plus')}Add a game</button><button class="btn ghost" data-act="settings">${ico('gear')}Settings</button><button class="btn ghost" data-act="import">${ico('up')}Import backup</button><button class="btn ghost" data-act="demo">Load examples</button></div></div>`;return}
+ if(!games.length){azDraw([]);out.innerHTML=`<div class="empty"><div class="shelf"><i style="background:linear-gradient(160deg,#ff4f5e,#7a1640)"></i><i style="background:linear-gradient(160deg,#2fd0bf,#0b4d57)"></i><i style="background:linear-gradient(160deg,#ffb72b,#8a3d0b)"></i></div><h2>Your shelf is empty</h2><p>Add a game with +. Add your free API keys in ${ico('gear','inl')} Settings so ✨ can fetch covers and details.</p><div class="acts"><button class="btn" data-act="new">${ico('plus')}Add a game</button><button class="btn ghost" data-act="settings">${ico('gear')}Settings</button><button class="btn ghost" data-act="import">${ico('up')}Import backup</button><button class="btn ghost" data-act="demo">Load examples</button></div></div>`;return}
+ azDraw(vis);
  out.classList.toggle('nostb',F.status.length>0&&!F.status.includes('none'));
  if(!vis.length){out.innerHTML=`<div class="empty"><div class="eart">${ico('search')}</div><h2>Nothing matches</h2><p>Try a different search or clear your filters.</p><div class="acts"><button class="btn ghost" data-act="clear">${ico('x')}Clear filters</button></div></div>`;return}
  const withKids=g=>[g,...(nest&&(settings.open||[]).includes(g.id)?kidsOf(g.id).filter(k=>F.hidden!=='hide'||!k.hidden):[])];
@@ -4467,6 +4482,26 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.on){e.stopPropagation()
 document.addEventListener('contextmenu',e=>{if(S&&S.touch)e.preventDefault()},true);
 document.addEventListener('click',e=>{if(Date.now()-noClick<300){e.preventDefault();e.stopPropagation()}},true);
 window.svPinToggle=id=>{const v=svById(id);if(!v)return;if(v.pin)svUnpin(id);else{svPin(id);toast(`“${v.name}” pinned to your chips`)}};}
+
+/* ===== A–Z jump bar (Game Backlog library) ===== */
+const AZ=['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const azL=t=>{const c=sortT(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase();return c>='A'&&c<='Z'?c:'#'};
+let AZV=[];
+function azDraw(vis){AZV=vis;let bar=$('#azbar');if(!bar){bar=document.createElement('nav');bar.id='azbar';bar.setAttribute('aria-label','Jump to letter');document.body.appendChild(bar);azWire(bar)}
+ const have=new Set(vis.map(g=>azL(g.title)));bar.hidden=vis.length<12;
+ bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1">${l}</button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
+function azJump(l){if(settings.sort!=='title'){settings.sort='title';if(settings.dir)settings.dir='';applySettingsUI();saveSettings();render();toast('Sorted A–Z')}
+ const idx=AZ.indexOf(l);let g=null;for(let k=idx;k<AZ.length&&!g;k++)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)for(let k=idx-1;k>=0&&!g;k--)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)return;
+ const el=document.querySelector(`#out [data-open="${CSS.escape(g.id)}"]`);const card=el&&(el.closest('.card,.row,article,li')||el);if(!card)return;
+ const hd=document.querySelector('header'),top0=card.getBoundingClientRect().top+scrollY,down=top0-12>scrollY+5;const off=(hd&&!down?hd.offsetHeight:0)+12;
+ const y=top0-off;scrollTo({top:Math.max(0,y),behavior:RMo()?'auto':'smooth'});
+ card.classList.remove('azhit');void card.offsetWidth;card.classList.add('azhit')}
+function azWire(bar){let on=false,last=null;const pick=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('[data-az]');if(!b||b.dataset.az===last)return;last=b.dataset.az;
+  const bub=bar.querySelector('.azbub');bub.textContent=last;bub.style.top=(b.offsetTop+b.offsetHeight/2)+'px';bar.classList.add('azon');bar.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');azJump(last)};
+ bar.addEventListener('pointerdown',e=>{e.preventDefault();on=true;last=null;try{bar.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
+ bar.addEventListener('pointermove',e=>{if(on)pick(e)});
+ const end=()=>{on=false;last=null;setTimeout(()=>{bar.classList.remove('azon');bar.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'))},450)};
+ bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end)}
 load();payLoad();tLoad();bkLoad();grLoad();gaLoad();buLoad();wkLoad();applySettingsUI();render();route();
 }
 
