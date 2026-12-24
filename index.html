@@ -1394,6 +1394,8 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 @keyframes azhit{0%,40%{box-shadow:0 0 0 3px var(--acc);border-radius:14px}100%{box-shadow:0 0 0 0 transparent}}
 
 @media(max-width:899px){body.in-game:not(.at-home):not(.at-gstats):has(#azbar:not([hidden])) #out{margin-right:14px}}
+#azbar button.here{color:#fff!important;opacity:1;font-weight:900;position:relative;z-index:0}
+#azbar button.here::before{content:"";position:absolute;z-index:-1;width:17px;height:17px;left:50%;top:50%;translate:-50% -50%;border-radius:50%;background:var(--acc);box-shadow:0 2px 8px -2px color-mix(in srgb,var(--acc) 80%,transparent)}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4488,7 +4490,7 @@ const azL=t=>{const c=sortT(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').c
 let AZV=[];
 function azDraw(vis){AZV=vis;let bar=$('#azbar');if(!bar){bar=document.createElement('nav');bar.id='azbar';bar.setAttribute('aria-label','Jump to letter');document.body.appendChild(bar);azWire(bar)}
  const have=new Set(vis.map(g=>azL(g.title)));bar.hidden=vis.length<12;
- requestAnimationFrame(azPos);bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1">${l}</button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
+ requestAnimationFrame(()=>{azPos();azHere()});bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1">${l}</button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
 function azJump(l){if(settings.sort!=='title'){settings.sort='title';if(settings.dir)settings.dir='';applySettingsUI();saveSettings();render();toast('Sorted A–Z')}
  const idx=AZ.indexOf(l);let g=null;for(let k=idx;k<AZ.length&&!g;k++)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)for(let k=idx-1;k>=0&&!g;k--)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)return;
  const el=document.querySelector(`#out [data-open="${CSS.escape(g.id)}"]`);const card=el&&(el.closest('.card,.row,article,li')||el);if(!card)return;
@@ -4503,6 +4505,11 @@ function azPos(){const bar=document.getElementById('azbar');if(!bar||bar.hidden)
  bar.style.setProperty('--azt',t+'px');bar.style.setProperty('--azb',b+'px')}
 addEventListener('scroll',()=>requestAnimationFrame(azPos),{passive:true});addEventListener('resize',azPos);
 new MutationObserver(()=>setTimeout(azPos,300)).observe(document.body,{attributes:true,attributeFilter:['class']});
+function azHere(){const bar=document.getElementById('azbar');if(!bar||bar.hidden)return;let l=null;
+ if(settings.sort==='title'){const line=parseFloat(bar.style.getPropertyValue('--azt'))||0;const m=new Map(AZV.map(g=>[g.id,g]));
+  for(const el of document.querySelectorAll('#out [data-open]')){const r=el.getBoundingClientRect();if(r.bottom>line+20){const g=m.get(el.dataset.open);if(g){l=azL(g.title);break}}}}
+ bar.querySelectorAll('.here').forEach(x=>{if(x.dataset.az!==l)x.classList.remove('here')});if(l){const b=bar.querySelector(`[data-az="${CSS.escape(l)}"]`);b&&b.classList.add('here')}}
+addEventListener('scroll',()=>requestAnimationFrame(azHere),{passive:true});
 function azWire(bar){let on=false,last=null;const pick=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('[data-az]');if(!b||b.dataset.az===last)return;last=b.dataset.az;
   const bub=bar.querySelector('.azbub');bub.textContent=last;bub.style.top=(b.offsetTop+b.offsetHeight/2)+'px';bar.classList.add('azon');bar.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');azJump(last)};
  bar.addEventListener('pointerdown',e=>{e.preventDefault();on=true;last=null;try{bar.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
