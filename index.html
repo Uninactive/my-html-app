@@ -1387,10 +1387,9 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 #azbar button{all:unset;display:block;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;width:18px;font-size:10.5px;line-height:1;font-weight:750;color:var(--ink);cursor:pointer;transition:transform .12s,color .12s}
 #azbar button.no{color:var(--mute);opacity:.4}
 #azbar button:hover,#azbar button.cur{color:var(--acc);transform:scale(1.35)}
-#azbar .azbub{position:absolute;right:34px;width:48px;height:48px;margin-top:-24px;border-radius:50% 50% 8px 50%;transform:rotate(-45deg) scale(.6);opacity:0;pointer-events:none;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:800;font-size:22px;transition:opacity .15s,transform .15s}
-#azbar.azon .azbub{opacity:1;transform:rotate(-45deg) scale(1)}
-#azbar .azbub{line-height:48px;text-align:center}
-#azbar .azbub::first-letter{display:inline-block}
+#azbar .azbub{position:absolute;right:34px;width:48px;height:48px;margin-top:-24px;opacity:0;pointer-events:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;line-height:1;transform:scale(.6);transform-origin:right center;transition:opacity .15s,transform .15s;z-index:0}
+#azbar .azbub::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--acc);border-radius:50% 50% 8px 50%;transform:rotate(-45deg);box-shadow:0 8px 20px -6px color-mix(in srgb,var(--acc) 70%,transparent)}
+#azbar.azon .azbub{opacity:1;transform:scale(1)}
 .azhit{animation:azhit 1s ease}
 @keyframes azhit{0%,40%{box-shadow:0 0 0 3px var(--acc);border-radius:14px}100%{box-shadow:0 0 0 0 transparent}}
 
