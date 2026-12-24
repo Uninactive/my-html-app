@@ -1400,6 +1400,10 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 #azbar button.here{opacity:1}
 #azbar button.here>span{background:var(--acc);color:#fff;font-weight:900;box-shadow:0 2px 8px -2px color-mix(in srgb,var(--acc) 80%,transparent)}
 @media(pointer:fine){#azbar{right:3px;border-right:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:14px}}
+#out .azmark{box-shadow:0 0 0 3px var(--acc);border-radius:14px}
+#out .azhit.azmark{animation:none}
+#azbar button.hl:not(.here)>span{color:var(--acc);font-weight:900;box-shadow:inset 0 0 0 1.5px var(--acc)}
+#azbar{-webkit-touch-callout:none}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4494,7 +4498,7 @@ const azL=t=>{const c=sortT(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').c
 let AZV=[];
 function azDraw(vis){AZV=vis;let bar=$('#azbar');if(!bar){bar=document.createElement('nav');bar.id='azbar';bar.setAttribute('aria-label','Jump to letter');document.body.appendChild(bar);azWire(bar)}
  const have=new Set(vis.map(g=>azL(g.title)));bar.hidden=vis.length<12;
- requestAnimationFrame(()=>{azPos();azHere();azBub()});bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1"><span><i>${l}</i></span></button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
+ requestAnimationFrame(()=>{azPos();azHere();azBub();azMark()});bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1"><span><i>${l}</i></span></button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
 function azJump(l){azLock=null;if(settings.sort!=='title'){settings.sort='title';if(settings.dir)settings.dir='';applySettingsUI();saveSettings();render();toast('Sorted A–Z')}
  const idx=AZ.indexOf(l);let g=null;for(let k=idx;k<AZ.length&&!g;k++)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)for(let k=idx-1;k>=0&&!g;k--)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)return;
  const el=document.querySelector(`#out [data-open="${CSS.escape(g.id)}"]`);const card=el&&(el.closest('.card,.row,article,li')||el);if(!card)return;
@@ -4515,15 +4519,24 @@ function azHere(){const bar=document.getElementById('azbar');if(!bar||bar.hidden
   for(const el of document.querySelectorAll('#out [data-open]')){const r=el.getBoundingClientRect();if(r.top>=line-12||r.bottom>innerHeight*.6){const g=m.get(el.dataset.open);if(g){l=azL(g.title);break}}}}
  bar.querySelectorAll('.here').forEach(x=>{if(x.dataset.az!==l)x.classList.remove('here')});if(l){const b=bar.querySelector(`[data-az="${CSS.escape(l)}"]`);b&&b.classList.add('here')}}
 addEventListener('scroll',()=>requestAnimationFrame(azHere),{passive:true});
-let azCur=null,azBubT=0;
+let azCur=null,azBubT=0,azEat=0;const AZHL=new Set();
+document.addEventListener('click',e=>{if(Date.now()-azEat<700&&!(e.target.closest&&e.target.closest('.ctx button'))){e.preventDefault();e.stopPropagation();azEat=0}},true);
+function azMark(){const m=new Map(AZV.map(g=>[g.id,g]));document.querySelectorAll('#out .azmark').forEach(x=>x.classList.remove('azmark'));
+ if(AZHL.size)document.querySelectorAll('#out [data-open]').forEach(el=>{const g=m.get(el.dataset.open);if(g&&AZHL.has(azL(g.title))){const c=el.closest('.card,.row,article')||el;c.classList.add('azmark')}});
+ const bar=document.getElementById('azbar');if(bar)bar.querySelectorAll('[data-az]').forEach(b=>b.classList.toggle('hl',AZHL.has(b.dataset.az)))}
+function azMenu(l,x,y){const n=AZV.filter(g=>azL(g.title)===l).length,on=AZHL.has(l),nm=l==='#'?'number':l;
+ const items=[on?{label:`Remove ${nm} highlight`,icon:'x',run:()=>{AZHL.delete(l);azMark()}}:{label:n?`Highlight ${n} ${nm} game${n===1?'':'s'}`:`No ${nm} games to highlight`,icon:'star',run:()=>{if(!n)return;AZHL.add(l);azMark();toast(`Highlighted ${n} ${nm} game${n===1?'':'s'}`)}}];
+ if(AZHL.size&&!(AZHL.size===1&&on))items.push({label:'Clear all highlights',icon:'refresh',run:()=>{AZHL.clear();azMark()}});ctxMenu(x-236,y-10,items)}
 function azBub(){const bar=document.getElementById('azbar');if(!bar||!azCur)return;const b=bar.querySelector(`[data-az="${CSS.escape(azCur)}"]`),bub=bar.querySelector('.azbub');if(!b||!bub)return;if(bub.textContent!==azCur)bub.textContent=azCur;bub.style.top=(b.offsetTop+b.offsetHeight/2)+'px';
  bar.querySelectorAll('.cur').forEach(x=>{if(x!==b)x.classList.remove('cur')});b.classList.add('cur')}
 function azBubLoop(){azBubT=performance.now()+1400;const f=()=>{azBub();if(performance.now()<azBubT)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function azWire(bar){let on=false,last=null;const pick=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('[data-az]');if(!b||b.dataset.az===last)return;last=b.dataset.az;
   azCur=last;azBub();bar.classList.add('azon');azBubLoop();bar.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');azJump(last)};
- bar.addEventListener('pointerdown',e=>{e.preventDefault();on=true;last=null;try{bar.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
+ bar.addEventListener('pointerdown',e=>{if(e.button===2)return;e.preventDefault();on=true;last=null;try{bar.setPointerCapture(e.pointerId)}catch(_){}pick(e);
+  clearTimeout(bar._lp);if(e.pointerType!=='mouse'){const l0=last,x=e.clientX,y=e.clientY;bar._lp=setTimeout(()=>{if(on&&last===l0){on=false;try{bar.releasePointerCapture(e.pointerId)}catch(_){}bar.classList.remove('azon');azMenu(l0,x,y);azEat=Date.now()}},550)}});
+ bar.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('[data-az]');if(b&&e.pointerType!=='touch'&&!bar._lpOpen)azMenu(b.dataset.az,e.clientX,e.clientY)});
  bar.addEventListener('pointermove',e=>{if(on)pick(e)});
- const end=()=>{on=false;last=null;clearTimeout(bar._azT);bar._azT=setTimeout(()=>{const b2=document.getElementById('azbar');if(!b2)return;b2.classList.remove('azon');b2.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));azCur=null},700)};
+ const end=()=>{clearTimeout(bar._lp);on=false;last=null;clearTimeout(bar._azT);bar._azT=setTimeout(()=>{const b2=document.getElementById('azbar');if(!b2)return;b2.classList.remove('azon');b2.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));azCur=null},700)};
  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end)}
 load();payLoad();tLoad();bkLoad();grLoad();gaLoad();buLoad();wkLoad();applySettingsUI();render();route();
 }
