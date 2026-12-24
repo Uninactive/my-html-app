@@ -1371,6 +1371,16 @@ select:not([multiple]):not([size]):hover,select:not([multiple]):not([size]):focu
 select option{background:var(--bg);color:var(--ink)}
 .rcp{display:inline-flex;align-items:center;gap:3px}.rcp svg{width:12px;height:12px;opacity:.7}
 #out.nostb .card .st,#out.nostb .row .st{display:none}
+.svghost{position:fixed;z-index:9999;pointer-events:none;background:var(--ink)!important;color:var(--bg)!important;border-color:transparent!important;box-shadow:0 14px 30px -8px rgb(0 0 0/.55);transform-origin:center;scale:1.06;opacity:.95}
+.svghost svg{width:14px;height:14px}
+.svsrc{opacity:.35}body.svdragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.ov2.svfade{opacity:.15;pointer-events:none;transition:opacity .15s}
+#rail2.dropz{outline:2px dashed color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:3px;border-radius:14px}
+#rail2 .svbm.dropt{border-color:var(--acc)!important}#rail2 .svbm.dropon{background:var(--acc)!important;color:#fff!important;scale:1.12;transition:scale .15s}
+#rail2 .svins{box-shadow:-6px 0 0 -3px var(--acc)}#rail2 .svins.svend{box-shadow:6px 0 0 -3px var(--acc)}
+#rail2 .svbm span{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rail2 [data-sv]{-webkit-touch-callout:none;touch-action:pan-x}
+.vi .vname{-webkit-touch-callout:none}.vpin.on{color:var(--acc)}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1689,7 +1699,8 @@ function render(){
  {const F0=F,cw=o=>{F={...F0,...o};try{return games.filter(match)}finally{F=F0}};const pn=F.prio.length===1&&F.prio[0]==='4';
   const byK=cw({kind:[],...(pn?{prio:[]}:{})}).filter(g=>!pn||+g.priority===4);const kinds=['dlc','mod','inc'].map(k=>[k,byK.filter(g=>g.kind===k).length]).filter(x=>x[1]||F.kind.includes(x[0]));
   const nPn=cw({prio:['4']}).length;const nNs=cw({nost:true}).length,nVr=cw({vr:true}).length,nPw=cw({pwf:true}).length;const wl=F.status.includes('wish'),nSoon=wl?cw({rel:'soon'}).length:0,nOut=wl?cw({rel:'out'}).length:0;const r2=$('#rail2');const KC={game:'#ff4f5e',dlc:'#7c6cf0',mod:'#0fa595',inc:'#ffb72b'},KT={game:'Games',dlc:'DLC',mod:'Mods',inc:'Included games'};
-  r2.hidden=!kinds.length&&!F.kind.length&&!nPn&&!pn&&!nSoon&&!nOut&&!nVr&&!nPw&&!F.vr&&!F.pwf&&!F.nost;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn&&!F.rel&&!F.vr&&!F.pwf&&!F.nost?'on':''}" data-kt="">All types</button>`+(nVr||F.vr?`<button class="chip sm ${F.vr?'on':''}" data-kt="vr">${ico('eye')}VR <b>${nVr}</b></button>`:'')+(nPw||F.pwf?`<button class="chip sm ${F.pwf?'on':''}" data-kt="pwf">${ico('users')}Play with friends <b>${nPw}</b></button>`:'')+(nSoon||F.rel==='soon'?`<button class="chip sm ${F.rel==='soon'?'on':''}" data-kt="soon">${ico('cal')}Coming soon <b>${nSoon}</b></button>`:'')+(nOut||F.rel==='out'?`<button class="chip sm ${F.rel==='out'?'on':''}" data-kt="out">${ico('check')}Released <b>${nOut}</b></button>`:'')+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''))}
+  const SV=settings.saved||[],svA=SV.find(x=>x.id===activeSaved),nUnp=SV.filter(x=>!x.pin).length;
+  r2.hidden=!SV.length&&!kinds.length&&!F.kind.length&&!nPn&&!pn&&!nSoon&&!nOut&&!nVr&&!nPw&&!F.vr&&!F.pwf&&!F.nost;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn&&!F.rel&&!F.vr&&!F.pwf&&!F.nost&&!activeSaved?'on':''}" data-kt="">All types</button>`+`<button class="chip sm svbm ${svA&&!svA.pin?'on':''}" data-act="views" aria-label="Saved filters" title="Saved filters">${ico('bookmark')}${svA&&!svA.pin?`<span>${esc(svA.name)}</span>`:''}${nUnp&&!(svA&&!svA.pin)?`<b>${nUnp}</b>`:''}</button>`+SV.filter(x=>x.pin).map(v=>`<button class="chip sm svpin ${activeSaved===v.id?'on':''}" data-sv="${esc(v.id)}">${ico('bookmark')}${esc(v.name)}</button>`).join('')+(nVr||F.vr?`<button class="chip sm ${F.vr?'on':''}" data-kt="vr">${ico('eye')}VR <b>${nVr}</b></button>`:'')+(nPw||F.pwf?`<button class="chip sm ${F.pwf?'on':''}" data-kt="pwf">${ico('users')}Play with friends <b>${nPw}</b></button>`:'')+(nSoon||F.rel==='soon'?`<button class="chip sm ${F.rel==='soon'?'on':''}" data-kt="soon">${ico('cal')}Coming soon <b>${nSoon}</b></button>`:'')+(nOut||F.rel==='out'?`<button class="chip sm ${F.rel==='out'?'on':''}" data-kt="out">${ico('check')}Released <b>${nOut}</b></button>`:'')+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''))}
  $('#rail').innerHTML=`<button class="chip ${!F.status.length&&!activeSaved?'on':''}" data-st="">All <b>${nh}</b></button>`+
   ((counts.none||F.status.includes('none'))?`<button class="chip ${F.status.includes('none')&&!activeSaved?'on':''}" data-st="none"><span class="dot" style="background:#8a8299"></span>Unsorted <b>${counts.none||0}</b></button>`:'')+
   STATUS.map(s=>`<button class="chip ${F.status.includes(s[0])&&!activeSaved?'on':''}" data-st="${s[0]}"><span class="dot" style="background:${s[2]}"></span>${s[1]} <b>${counts[s[0]]||0}</b></button>`).join('');
@@ -2269,11 +2280,12 @@ function openViews(anchor){closeLayer();const r=anchor.getBoundingClientRect();c
  const d=document.createElement('div');d.id='ov2';d.className='ov2 clear';
  const draw=()=>{const list=settings.saved||[];
   d.innerHTML=`<div class="pop" role="menu" aria-label="Saved filters" style="width:${W}px;left:${Math.max(12,Math.min(r.left,innerWidth-W-12))}px;top:${r.bottom+8}px">
-  <div class="pop-h">Saved filters${list.length>1?'<span>Drag ⋮⋮ to reorder</span>':''}</div>
-  ${list.length?`<ul class="vlist">${list.map(v=>`<li class="vi ${activeSaved===v.id?'on':''}" data-vid="${esc(v.id)}"><span class="grip" data-grip tabindex="0" role="button" aria-label="Move ${esc(v.name)} (use arrow keys)"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.3" fill="currentColor"/><circle cx="15" cy="6" r="1.3" fill="currentColor"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="12" r="1.3" fill="currentColor"/><circle cx="9" cy="18" r="1.3" fill="currentColor"/><circle cx="15" cy="18" r="1.3" fill="currentColor"/></svg></span><button class="vname" data-vapply="${esc(v.id)}" role="menuitemradio" aria-checked="${activeSaved===v.id}">${activeSaved===v.id?ico('check'):''}<span>${esc(v.name)}</span></button><button class="vx" data-vdel="${esc(v.id)}" aria-label="Delete ${esc(v.name)}">${ico('x')}</button></li>`).join('')}</ul>`:'<p class="hint" style="margin:4px 10px 8px">No saved filters yet. Set up filters, then save them here.</p>'}
+  <div class="pop-h">Saved filters${list.length?'<span>Drag to chips to pin</span>':''}</div>
+  ${list.length?`<ul class="vlist">${list.map(v=>`<li class="vi ${activeSaved===v.id?'on':''}" data-vid="${esc(v.id)}"><span class="grip" data-grip tabindex="0" role="button" aria-label="Move ${esc(v.name)} (use arrow keys)"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.3" fill="currentColor"/><circle cx="15" cy="6" r="1.3" fill="currentColor"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="12" r="1.3" fill="currentColor"/><circle cx="9" cy="18" r="1.3" fill="currentColor"/><circle cx="15" cy="18" r="1.3" fill="currentColor"/></svg></span><button class="vname" data-vapply="${esc(v.id)}" role="menuitemradio" aria-checked="${activeSaved===v.id}">${activeSaved===v.id?ico('check'):''}<span>${esc(v.name)}</span></button><button class="vx vpin ${v.pin?'on':''}" data-vpin="${esc(v.id)}" aria-label="${v.pin?'Unpin':'Pin'} ${esc(v.name)}" title="${v.pin?'Unpin from chips':'Pin to chips'}">${ico('pin')}</button><button class="vx" data-vdel="${esc(v.id)}" aria-label="Delete ${esc(v.name)}">${ico('x')}</button></li>`).join('')}</ul>`:'<p class="hint" style="margin:4px 10px 8px">No saved filters yet. Set up filters, then save them here.</p>'}
   <div class="pop-f">${activeSaved?`<button data-vclear>${ico('x')}Show all games</button>`:''}<button data-vsave>${ico('plus')}Save current filters</button></div></div>`};
  draw();
  d.addEventListener('click',e=>{if(e.target===d){closeLayer();return}
+  const pn=e.target.closest('[data-vpin]');if(pn){svPinToggle(pn.dataset.vpin);draw();return}
   const ap=e.target.closest('[data-vapply]');if(ap){closeLayer();applyView(ap.dataset.vapply);return}
   const dl=e.target.closest('[data-vdel]');if(dl){const id=dl.dataset.vdel,idx=settings.saved.findIndex(x=>x.id===id),sv=settings.saved[idx];settings.saved=settings.saved.filter(x=>x.id!==id);if(activeSaved===id){activeSaved=null;F=blankF();$('#q').value=''}saveSettings();render();draw();toast(`Removed “${sv.name}”`,()=>{settings.saved.splice(idx,0,sv);saveSettings();render();if(document.getElementById('ov2'))draw()});return}
   if(e.target.closest('[data-vclear]')){closeLayer();activeSaved=null;F=blankF();$('#q').value='';render();return}
@@ -4422,6 +4434,39 @@ function cuRun(el){if(el.children.length&&!(el.children.length===1&&el.firstElem
   if(t.matches('.rail,.rail2,.bkchips'))qp.add(t);
   for(const n of m.addedNodes){if(n.nodeType!==1||n.classList.contains('chipind'))continue;if(n.matches(CU_SEL))q.add(n);n.querySelectorAll&&n.querySelectorAll(CU_SEL).forEach(x=>q.add(x));if(n.matches('.bkchips'))qp.add(n);n.querySelectorAll&&n.querySelectorAll('.bkchips').forEach(x=>qp.add(x))}}
   if((q.size||qp.size)&&!sch){sch=true;requestAnimationFrame(flush)}}).observe(document.body,{childList:true,subtree:true});}
+/* ===== saved filters: drag between the menu, the second chip row and the bookmark chip ===== */
+{let S=null,lp=0,noClick=0;
+const svById=id=>(settings.saved||[]).find(x=>x.id===id);
+const pinnedEls=()=>[...document.querySelectorAll('#rail2 [data-sv]')].filter(x=>!x.classList.contains('svghost'));
+function svPin(id,beforeId){const a=settings.saved,v=svById(id);if(!v)return;v.pin=true;const i=a.indexOf(v);a.splice(i,1);
+ let j=beforeId?a.findIndex(x=>x.id===beforeId):-1;if(j<0){let last=-1;a.forEach((x,k)=>{if(x.pin)last=k});j=last+1}a.splice(j,0,v);saveSettings();render()}
+function svUnpin(id){const v=svById(id);if(!v)return;delete v.pin;saveSettings();render();toast(`“${v.name}” moved into saved filters`,()=>{v.pin=true;saveSettings();render()})}
+function start(e){const src=S.src;S.on=true;const r=src.getBoundingClientRect();const g=document.createElement('div');g.className='svghost chip sm';g.innerHTML=`${ico('bookmark')}<span>${esc(svById(S.id).name)}</span>`;
+ g.style.cssText=`left:${r.left}px;top:${r.top}px`;document.body.appendChild(g);S.g=g;S.dx=e.clientX-r.left;S.dy=e.clientY-r.top;src.classList.add('svsrc');document.body.classList.add('svdragging');
+ if(S.from==='menu'){const ov=document.getElementById('ov2');if(ov)ov.classList.add('svfade')}
+ const bm=document.querySelector('#rail2 .svbm');if(bm&&S.from==='rail')bm.classList.add('dropt');const r2=$('#rail2');if(r2)r2.classList.add('dropz');move(e)}
+function target(x,y){const bm=document.querySelector('#rail2 .svbm');if(bm&&S.from==='rail'){const b=bm.getBoundingClientRect();if(x>b.left-12&&x<b.right+12&&y>b.top-14&&y<b.bottom+14)return{t:'unpin'}}
+ const r2=$('#rail2');if(!r2||r2.hidden)return null;const b=r2.getBoundingClientRect();if(y<b.top-24||y>b.bottom+24)return null;
+ const els=pinnedEls().filter(x=>x.dataset.sv!==S.id);let before=null;for(const el of els){const q=el.getBoundingClientRect();if(x<q.left+q.width/2){before=el.dataset.sv;break}}return{t:'pin',before}}
+function move(e){if(!S||!S.on)return;S.g.style.transform=`translate(${e.clientX-S.dx-parseFloat(S.g.style.left)}px,${e.clientY-S.dy-parseFloat(S.g.style.top)}px)`;
+ const tg=target(e.clientX,e.clientY);const bm=document.querySelector('#rail2 .svbm');bm&&bm.classList.toggle('dropon',!!tg&&tg.t==='unpin');
+ document.querySelectorAll('#rail2 .svins').forEach(x=>x.classList.remove('svins','svend'));
+ if(tg&&tg.t==='pin'){if(tg.before){const el=document.querySelector(`#rail2 [data-sv="${CSS.escape(tg.before)}"]`);el&&el.classList.add('svins')}else{const els=pinnedEls();const el=els[els.length-1]||document.querySelector('#rail2 .svbm');el&&el.classList.add('svins','svend')}}
+ S.tg=tg;const r2=$('#rail2');if(r2){const b=r2.getBoundingClientRect();if(e.clientX>b.right-30)r2.scrollLeft+=8;else if(e.clientX<b.left+30)r2.scrollLeft-=8}}
+function finish(cancel){if(!S)return;const s=S;S=null;clearTimeout(lp);if(!s.on)return;noClick=Date.now();s.g.remove();s.src.classList.remove('svsrc');document.body.classList.remove('svdragging');
+ document.querySelectorAll('.dropt,.dropon,.dropz,.svins').forEach(x=>x.classList.remove('dropt','dropon','dropz','svins','svend'));const ov=document.getElementById('ov2');
+ if(cancel||!s.tg){if(ov)ov.classList.remove('svfade');return}
+ if(ov)closeLayer();if(s.tg.t==='unpin')svUnpin(s.id);else{const was=!!svById(s.id).pin;svPin(s.id,s.tg.before);if(!was)toast(`“${svById(s.id).name}” pinned to your chips`)}}
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;const t=e.target.closest&&e.target.closest('#rail2 [data-sv], #ov2 .vi .vname');if(!t)return;
+ const id=t.dataset.sv||t.closest('.vi').dataset.vid;if(!svById(id))return;S={id,src:t.closest('.vi')||t,from:t.dataset.sv?'rail':'menu',x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=='mouse'};
+ if(S.touch){lp=setTimeout(()=>{if(S&&!S.on){start({clientX:S.x,clientY:S.y});navigator.vibrate&&navigator.vibrate(8)}},380)}},true);
+addEventListener('pointermove',e=>{if(!S)return;if(!S.on){const d=Math.hypot(e.clientX-S.x,e.clientY-S.y);if(S.touch){if(d>10){clearTimeout(lp);S=null}return}if(d>6)start(e);return}e.preventDefault();move(e)},{passive:false});
+addEventListener('touchmove',e=>{if(S&&S.on)e.preventDefault()},{passive:false});
+addEventListener('pointerup',()=>finish(false));addEventListener('pointercancel',()=>finish(true));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.on){e.stopPropagation();finish(true)}},true);
+document.addEventListener('contextmenu',e=>{if(S&&S.touch)e.preventDefault()},true);
+document.addEventListener('click',e=>{if(Date.now()-noClick<300){e.preventDefault();e.stopPropagation()}},true);
+window.svPinToggle=id=>{const v=svById(id);if(!v)return;if(v.pin)svUnpin(id);else{svPin(id);toast(`“${v.name}” pinned to your chips`)}};}
 load();payLoad();tLoad();bkLoad();grLoad();gaLoad();buLoad();wkLoad();applySettingsUI();render();route();
 }
 
