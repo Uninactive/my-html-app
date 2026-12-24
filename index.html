@@ -1383,7 +1383,7 @@ select option{background:var(--bg);color:var(--ink)}
 .vi .vname{-webkit-touch-callout:none}.vpin.on{color:var(--acc)}
 #azbar{display:none}
 body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
-#azbar{position:fixed;right:0;top:var(--azt,170px);bottom:var(--azb,90px);z-index:30;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 1px 6px 3px;border-radius:14px 0 0 14px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-right:0;touch-action:none;user-select:none;-webkit-user-select:none;transition:top .28s cubic-bezier(.2,.8,.2,1)}
+#azbar{position:fixed;right:0;top:var(--azt,170px);bottom:var(--azb,90px);z-index:30;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 4px 6px 4px;border-radius:14px 0 0 14px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-right:0;touch-action:none;user-select:none;-webkit-user-select:none;transition:top .28s cubic-bezier(.2,.8,.2,1)}
 #azbar button{all:unset;display:block;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;width:18px;font-size:10.5px;line-height:1;font-weight:750;color:var(--ink);cursor:pointer;transition:transform .12s,color .12s}
 #azbar button.no{color:var(--mute);opacity:.4}
 #azbar button:hover,#azbar button.cur{color:var(--acc);transform:scale(1.35)}
@@ -1397,6 +1397,7 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 #azbar button>span{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;line-height:1;transition:background .15s,color .15s}
 #azbar button.here{opacity:1}
 #azbar button.here>span{background:var(--acc);color:#fff;font-weight:900;box-shadow:0 2px 8px -2px color-mix(in srgb,var(--acc) 80%,transparent)}
+@media(pointer:fine){#azbar{right:3px;border-right:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:14px}}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4491,7 +4492,7 @@ const azL=t=>{const c=sortT(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').c
 let AZV=[];
 function azDraw(vis){AZV=vis;let bar=$('#azbar');if(!bar){bar=document.createElement('nav');bar.id='azbar';bar.setAttribute('aria-label','Jump to letter');document.body.appendChild(bar);azWire(bar)}
  const have=new Set(vis.map(g=>azL(g.title)));bar.hidden=vis.length<12;
- requestAnimationFrame(()=>{azPos();azHere()});bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1"><span>${l}</span></button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
+ requestAnimationFrame(()=>{azPos();azHere();azBub()});bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1"><span>${l}</span></button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
 function azJump(l){azLock=null;if(settings.sort!=='title'){settings.sort='title';if(settings.dir)settings.dir='';applySettingsUI();saveSettings();render();toast('Sorted A–Z')}
  const idx=AZ.indexOf(l);let g=null;for(let k=idx;k<AZ.length&&!g;k++)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)for(let k=idx-1;k>=0&&!g;k--)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)return;
  const el=document.querySelector(`#out [data-open="${CSS.escape(g.id)}"]`);const card=el&&(el.closest('.card,.row,article,li')||el);if(!card)return;
@@ -4512,11 +4513,15 @@ function azHere(){const bar=document.getElementById('azbar');if(!bar||bar.hidden
   for(const el of document.querySelectorAll('#out [data-open]')){const r=el.getBoundingClientRect();if(r.top>=line-12||r.bottom>innerHeight*.6){const g=m.get(el.dataset.open);if(g){l=azL(g.title);break}}}}
  bar.querySelectorAll('.here').forEach(x=>{if(x.dataset.az!==l)x.classList.remove('here')});if(l){const b=bar.querySelector(`[data-az="${CSS.escape(l)}"]`);b&&b.classList.add('here')}}
 addEventListener('scroll',()=>requestAnimationFrame(azHere),{passive:true});
+let azCur=null,azBubT=0;
+function azBub(){const bar=document.getElementById('azbar');if(!bar||!azCur)return;const b=bar.querySelector(`[data-az="${CSS.escape(azCur)}"]`),bub=bar.querySelector('.azbub');if(!b||!bub)return;if(bub.textContent!==azCur)bub.textContent=azCur;bub.style.top=(b.offsetTop+b.offsetHeight/2)+'px';
+ bar.querySelectorAll('.cur').forEach(x=>{if(x!==b)x.classList.remove('cur')});b.classList.add('cur')}
+function azBubLoop(){azBubT=performance.now()+1400;const f=()=>{azBub();if(performance.now()<azBubT)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function azWire(bar){let on=false,last=null;const pick=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('[data-az]');if(!b||b.dataset.az===last)return;last=b.dataset.az;
-  const bub=bar.querySelector('.azbub');bub.textContent=last;bub.style.top=(b.offsetTop+b.offsetHeight/2)+'px';bar.classList.add('azon');bar.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');azJump(last)};
+  azCur=last;azBub();bar.classList.add('azon');azBubLoop();bar.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');azJump(last)};
  bar.addEventListener('pointerdown',e=>{e.preventDefault();on=true;last=null;try{bar.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
  bar.addEventListener('pointermove',e=>{if(on)pick(e)});
- const end=()=>{on=false;last=null;setTimeout(()=>{bar.classList.remove('azon');bar.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'))},450)};
+ const end=()=>{on=false;last=null;clearTimeout(bar._azT);bar._azT=setTimeout(()=>{const b2=document.getElementById('azbar');if(!b2)return;b2.classList.remove('azon');b2.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));azCur=null},700)};
  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end)}
 load();payLoad();tLoad();bkLoad();grLoad();gaLoad();buLoad();wkLoad();applySettingsUI();render();route();
 }
