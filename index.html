@@ -1383,8 +1383,8 @@ select option{background:var(--bg);color:var(--ink)}
 .vi .vname{-webkit-touch-callout:none}.vpin.on{color:var(--acc)}
 #azbar{display:none}
 body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
-#azbar{position:fixed;right:max(2px,env(safe-area-inset-right));top:calc(50% + 6px);transform:translateY(-50%);z-index:30;flex-direction:column;align-items:center;padding:6px 2px;border-radius:99px;background:color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);touch-action:none;user-select:none;-webkit-user-select:none;max-height:calc(100dvh - 260px)}
-#azbar button{all:unset;display:block;width:20px;text-align:center;font-size:10.5px;line-height:1;font-weight:750;color:var(--ink);padding:max(1px,calc((100dvh - 320px)/27/2 - 5px)) 0;cursor:pointer;transition:transform .12s,color .12s}
+#azbar{position:fixed;right:0;top:var(--azt,170px);bottom:var(--azb,90px);z-index:30;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 1px 6px 3px;border-radius:14px 0 0 14px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-right:0;touch-action:none;user-select:none;-webkit-user-select:none;transition:top .28s cubic-bezier(.2,.8,.2,1)}
+#azbar button{all:unset;display:block;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;width:18px;font-size:10.5px;line-height:1;font-weight:750;color:var(--ink);cursor:pointer;transition:transform .12s,color .12s}
 #azbar button.no{color:var(--mute);opacity:.4}
 #azbar button:hover,#azbar button.cur{color:var(--acc);transform:scale(1.35)}
 #azbar .azbub{position:absolute;right:34px;width:48px;height:48px;margin-top:-24px;border-radius:50% 50% 8px 50%;transform:rotate(-45deg) scale(.6);opacity:0;pointer-events:none;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:800;font-size:22px;transition:opacity .15s,transform .15s}
@@ -1393,8 +1393,8 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 #azbar .azbub::first-letter{display:inline-block}
 .azhit{animation:azhit 1s ease}
 @keyframes azhit{0%,40%{box-shadow:0 0 0 3px var(--acc);border-radius:14px}100%{box-shadow:0 0 0 0 transparent}}
-@media(min-width:900px){#azbar{right:10px}}
-@media(max-width:899px){body.in-game:not(.at-home):not(.at-gstats):has(#azbar:not([hidden])) #out{margin-right:22px}}
+
+@media(max-width:899px){body.in-game:not(.at-home):not(.at-gstats):has(#azbar:not([hidden])) #out{margin-right:14px}}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4489,13 +4489,21 @@ const azL=t=>{const c=sortT(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').c
 let AZV=[];
 function azDraw(vis){AZV=vis;let bar=$('#azbar');if(!bar){bar=document.createElement('nav');bar.id='azbar';bar.setAttribute('aria-label','Jump to letter');document.body.appendChild(bar);azWire(bar)}
  const have=new Set(vis.map(g=>azL(g.title)));bar.hidden=vis.length<12;
- bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1">${l}</button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
+ requestAnimationFrame(azPos);bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1">${l}</button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
 function azJump(l){if(settings.sort!=='title'){settings.sort='title';if(settings.dir)settings.dir='';applySettingsUI();saveSettings();render();toast('Sorted A–Z')}
  const idx=AZ.indexOf(l);let g=null;for(let k=idx;k<AZ.length&&!g;k++)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)for(let k=idx-1;k>=0&&!g;k--)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)return;
  const el=document.querySelector(`#out [data-open="${CSS.escape(g.id)}"]`);const card=el&&(el.closest('.card,.row,article,li')||el);if(!card)return;
  const hd=document.querySelector('header'),top0=card.getBoundingClientRect().top+scrollY,down=top0-12>scrollY+5;const off=(hd&&!down?hd.offsetHeight:0)+12;
  const y=top0-off;scrollTo({top:Math.max(0,y),behavior:RMo()?'auto':'smooth'});
  card.classList.remove('azhit');void card.offsetWidth;card.classList.add('azhit')}
+
+function azPos(){const bar=document.getElementById('azbar');if(!bar||bar.hidden)return;const hd=document.querySelector('header'),nav=document.querySelector('.bnav,.tabbar,nav.bottom');
+ const t=Math.max(10,hd?hd.getBoundingClientRect().bottom:0)+10;let b=12;const fab=$('#fab');
+ const bn=[...document.querySelectorAll('nav,footer')].filter(n=>{const r=n.getBoundingClientRect(),cs=getComputedStyle(n);return cs.position==='fixed'&&r.bottom>=innerHeight-2&&r.height<140&&r.width>innerWidth*.5});
+ if(bn.length)b=innerHeight-Math.min(...bn.map(n=>n.getBoundingClientRect().top))+10;if(fab&&getComputedStyle(fab).display!=='none'){const r=fab.getBoundingClientRect();if(r.width&&r.right>innerWidth-60)b=Math.max(b,innerHeight-r.top+8)}
+ bar.style.setProperty('--azt',t+'px');bar.style.setProperty('--azb',b+'px')}
+addEventListener('scroll',()=>requestAnimationFrame(azPos),{passive:true});addEventListener('resize',azPos);
+new MutationObserver(()=>setTimeout(azPos,300)).observe(document.body,{attributes:true,attributeFilter:['class']});
 function azWire(bar){let on=false,last=null;const pick=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('[data-az]');if(!b||b.dataset.az===last)return;last=b.dataset.az;
   const bub=bar.querySelector('.azbub');bub.textContent=last;bub.style.top=(b.offsetTop+b.offsetHeight/2)+'px';bar.classList.add('azon');bar.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');azJump(last)};
  bar.addEventListener('pointerdown',e=>{e.preventDefault();on=true;last=null;try{bar.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
