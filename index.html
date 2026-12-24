@@ -1404,12 +1404,8 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 #out .azhit.azmark{animation:none}
 #azbar button.hl:not(.here)>span{color:var(--acc);font-weight:900;box-shadow:inset 0 0 0 1.5px var(--acc)}
 #azbar{-webkit-touch-callout:none}
-#rail .heye{display:none;align-items:center;justify-content:center;width:22px;height:22px;margin:0 -6px 0 2px;border-radius:50%;color:var(--mute);cursor:pointer}
-#rail .heye svg{width:14px;height:14px}
-#rail .heye:hover{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
-#rail.allmode .heye{display:inline-flex}
-#rail.allmode .chip.ahid{opacity:.5;border-style:dashed}#rail.allmode .chip.ahid .heye{color:var(--acc)}
-@media(pointer:fine){#rail.allmode .chip:not(.ahid) .heye{opacity:0;transition:opacity .15s}#rail.allmode .chip:hover .heye{opacity:1}}
+#rail.allmode .chip.ahid{opacity:.5;border-style:dashed}
+#rail .chip{-webkit-touch-callout:none}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1731,8 +1727,8 @@ function render(){
   const SV=settings.saved||[],svA=SV.find(x=>x.id===activeSaved),nUnp=SV.filter(x=>!x.pin).length;
   r2.hidden=!SV.length&&!kinds.length&&!F.kind.length&&!nPn&&!pn&&!nSoon&&!nOut&&!nVr&&!nPw&&!F.vr&&!F.pwf&&!F.nost;r2.innerHTML=`<button class="chip sm ${!F.kind.length&&!pn&&!F.rel&&!F.vr&&!F.pwf&&!F.nost&&!activeSaved?'on':''}" data-kt="">All types</button>`+`<button class="chip sm svbm ${svA&&!svA.pin?'on':''}" data-act="views" aria-label="Saved filters" title="Saved filters">${ico('bookmark')}${svA&&!svA.pin?`<span>${esc(svA.name)}</span>`:''}${nUnp&&!(svA&&!svA.pin)?`<b>${nUnp}</b>`:''}</button>`+SV.filter(x=>x.pin).map(v=>`<button class="chip sm svpin ${activeSaved===v.id?'on':''}" data-sv="${esc(v.id)}">${ico('bookmark')}${esc(v.name)}</button>`).join('')+(nVr||F.vr?`<button class="chip sm ${F.vr?'on':''}" data-kt="vr">${ico('eye')}VR <b>${nVr}</b></button>`:'')+(nPw||F.pwf?`<button class="chip sm ${F.pwf?'on':''}" data-kt="pwf">${ico('users')}Play with friends <b>${nPw}</b></button>`:'')+(nSoon||F.rel==='soon'?`<button class="chip sm ${F.rel==='soon'?'on':''}" data-kt="soon">${ico('cal')}Coming soon <b>${nSoon}</b></button>`:'')+(nOut||F.rel==='out'?`<button class="chip sm ${F.rel==='out'?'on':''}" data-kt="out">${ico('check')}Released <b>${nOut}</b></button>`:'')+((nPn||pn)?`<button class="chip sm ${pn?'on':''}" data-kt="next">${ico('flag')}Play next <b>${nPn}</b></button>`:'')+(kinds.map(([k,n])=>`<button class="chip sm ${F.kind.length===1&&F.kind[0]===k?'on':''}" data-kt="${k}"><span class="dot" style="background:${KC[k]}"></span>${ico(KICO[k])}${KT[k]} <b>${n}</b></button>`).join(''))}
  $('#rail').innerHTML=`<button class="chip ${!F.status.length&&!activeSaved?'on':''}" data-st="">All <b>${nh}</b></button>`+
-  ((counts.none||F.status.includes('none'))?`<button class="chip ${F.status.includes('none')&&!activeSaved?'on':''} ${AH.includes('none')?'ahid':''}" data-st="none"><span class="dot" style="background:#8a8299"></span>Unsorted <b>${counts.none||0}</b>${hEye('none','Unsorted')}</button>`:'')+
-  STATUS.map(s=>`<button class="chip ${F.status.includes(s[0])&&!activeSaved?'on':''} ${AH.includes(s[0])?'ahid':''}" data-st="${s[0]}"><span class="dot" style="background:${s[2]}"></span>${s[1]} <b>${counts[s[0]]||0}</b>${hEye(s[0],s[1])}</button>`).join('');
+  ((counts.none||F.status.includes('none'))?`<button class="chip ${F.status.includes('none')&&!activeSaved?'on':''} ${AH.includes('none')?'ahid':''}" data-st="none"><span class="dot" style="background:#8a8299"></span>Unsorted <b>${counts.none||0}</b></button>`:'')+
+  STATUS.map(s=>`<button class="chip ${F.status.includes(s[0])&&!activeSaved?'on':''} ${AH.includes(s[0])?'ahid':''}" data-st="${s[0]}"><span class="dot" style="background:${s[2]}"></span>${s[1]} <b>${counts[s[0]]||0}</b></button>`).join('');
  $('#rail').classList.toggle('allmode',!F.status.length&&!activeSaved);
  const ac=activeCount();$('#bFilter').classList.toggle('on',ac>0);$('#bFilter').innerHTML=ico('filter')+(ac?`<span class="n">${ac}</span>`:'');
  const filtered=!!activeSaved||Object.keys(F).some(k=>k!=='hidden'&&k!=='all'&&hasVal(F[k]));
@@ -4546,6 +4542,14 @@ function azWire(bar){let on=false,last=null;const pick=e=>{const el=document.ele
  const end=()=>{clearTimeout(bar._lp);on=false;last=null;clearTimeout(bar._azT);bar._azT=setTimeout(()=>{const b2=document.getElementById('azbar');if(!b2)return;b2.classList.remove('azon');b2.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));azCur=null},700)};
  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end)}
 
+
+function stHideToggle(k){const a=new Set(settings.allHide||[]);a.has(k)?a.delete(k):a.add(k);settings.allHide=[...a];saveSettings();render();const nm=k==='none'?'Unsorted':(SMAP[k]||[0,k])[1];toast(a.has(k)?`${nm} games hidden from All`:`${nm} games back in All`,()=>stHideToggle(k))}
+function stMenu(k,x,y){const hid=(settings.allHide||[]).includes(k),nm=k==='none'?'Unsorted':(SMAP[k]||[0,k])[1];
+ ctxMenu(x,y,[{label:hid?`Show ${nm} in All`:`Hide ${nm} from All`,icon:hid?'eye':'eyeoff',run:()=>stHideToggle(k)}])}
+document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.closest('#rail [data-st]');if(!c||!c.dataset.st)return;e.preventDefault();stMenu(c.dataset.st,e.clientX,e.clientY)});
+{let lp=0,sx=0,sy=0,eat=0;document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const c=e.target.closest&&e.target.closest('#rail [data-st]');if(!c||!c.dataset.st)return;sx=e.clientX;sy=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{eat=Date.now();stMenu(c.dataset.st,sx,sy+20)},550)},true);
+ addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(lp);lp=0}},true);addEventListener('pointerup',()=>{clearTimeout(lp);lp=0},true);addEventListener('pointercancel',()=>{clearTimeout(lp);lp=0},true);
+ document.addEventListener('click',e=>{if(Date.now()-eat<700&&!(e.target.closest&&e.target.closest('.ctx'))){e.preventDefault();e.stopPropagation();eat=0}},true);}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-hst]');if(!t)return;e.preventDefault();e.stopPropagation();const k=t.dataset.hst,a=new Set(settings.allHide||[]);
  a.has(k)?a.delete(k):a.add(k);settings.allHide=[...a];saveSettings();render();const nm=k==='none'?'Unsorted':(SMAP[k]||[0,k])[1];toast(a.has(k)?`${nm} games hidden from All`:`${nm} games back in All`)},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.hst){e.preventDefault();e.target.click()}},true);
