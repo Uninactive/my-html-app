@@ -1386,7 +1386,8 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 #azbar{position:fixed;right:0;top:var(--azt,170px);bottom:var(--azb,90px);z-index:30;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 4px 6px 4px;border-radius:14px 0 0 14px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-right:0;touch-action:none;user-select:none;-webkit-user-select:none;transition:top .28s cubic-bezier(.2,.8,.2,1)}
 #azbar button{all:unset;display:block;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;width:18px;font-size:10.5px;line-height:1;font-weight:750;color:var(--ink);cursor:pointer;transition:transform .12s,color .12s}
 #azbar button.no{color:var(--mute);opacity:.4}
-#azbar button:hover,#azbar button.cur{color:var(--acc);transform:scale(1.35)}
+#azbar button:hover,#azbar button.cur{color:var(--acc)}
+#azbar button:hover>span,#azbar button.cur>span{transform:scale(1.32)}
 #azbar .azbub{position:absolute;right:34px;width:48px;height:48px;margin-top:-24px;opacity:0;pointer-events:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;line-height:1;transform:scale(.6);transform-origin:right center;transition:opacity .15s,transform .15s;z-index:0}
 #azbar .azbub::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--acc);border-radius:50% 50% 8px 50%;transform:rotate(-45deg);box-shadow:0 8px 20px -6px color-mix(in srgb,var(--acc) 70%,transparent)}
 #azbar.azon .azbub{opacity:1;transform:scale(1)}
@@ -1394,7 +1395,8 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 @keyframes azhit{0%,40%{box-shadow:0 0 0 3px var(--acc);border-radius:14px}100%{box-shadow:0 0 0 0 transparent}}
 
 @media(max-width:899px){body.in-game:not(.at-home):not(.at-gstats):has(#azbar:not([hidden])) #out{margin-right:14px}}
-#azbar button>span{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;line-height:1;transition:background .15s,color .15s}
+#azbar button>span{display:grid;place-items:center;box-sizing:border-box;width:18px;height:18px;padding:2.5px 0 0 1px;border-radius:50%;line-height:1;transform-origin:50% 50%;transition:background .15s,color .15s,transform .12s}
+@supports (text-box:trim-both cap alphabetic){#azbar button>span{padding:0}#azbar button>span>i{display:block;font-style:normal;text-box:trim-both cap alphabetic}}
 #azbar button.here{opacity:1}
 #azbar button.here>span{background:var(--acc);color:#fff;font-weight:900;box-shadow:0 2px 8px -2px color-mix(in srgb,var(--acc) 80%,transparent)}
 @media(pointer:fine){#azbar{right:3px;border-right:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:14px}}
@@ -4492,7 +4494,7 @@ const azL=t=>{const c=sortT(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').c
 let AZV=[];
 function azDraw(vis){AZV=vis;let bar=$('#azbar');if(!bar){bar=document.createElement('nav');bar.id='azbar';bar.setAttribute('aria-label','Jump to letter');document.body.appendChild(bar);azWire(bar)}
  const have=new Set(vis.map(g=>azL(g.title)));bar.hidden=vis.length<12;
- requestAnimationFrame(()=>{azPos();azHere();azBub()});bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1"><span>${l}</span></button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
+ requestAnimationFrame(()=>{azPos();azHere();azBub()});bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1"><span><i>${l}</i></span></button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
 function azJump(l){azLock=null;if(settings.sort!=='title'){settings.sort='title';if(settings.dir)settings.dir='';applySettingsUI();saveSettings();render();toast('Sorted A–Z')}
  const idx=AZ.indexOf(l);let g=null;for(let k=idx;k<AZ.length&&!g;k++)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)for(let k=idx-1;k>=0&&!g;k--)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)return;
  const el=document.querySelector(`#out [data-open="${CSS.escape(g.id)}"]`);const card=el&&(el.closest('.card,.row,article,li')||el);if(!card)return;
