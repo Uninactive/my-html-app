@@ -1405,7 +1405,8 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 #azbar button.hl:not(.here)>span{color:var(--acc);font-weight:900;box-shadow:inset 0 0 0 1.5px var(--acc)}
 #azbar{-webkit-touch-callout:none}
 #rail.allmode .chip.ahid{opacity:.5;border-style:dashed}
-#rail .chip{-webkit-touch-callout:none}
+#rail .chip,#rail2 .chip,#azbar,#azbar *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#rail .chip *,#rail2 .chip *{-webkit-user-select:none;user-select:none}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4547,7 +4548,7 @@ function stHideToggle(k){const a=new Set(settings.allHide||[]);a.has(k)?a.delete
 function stMenu(k,x,y){const hid=(settings.allHide||[]).includes(k),nm=k==='none'?'Unsorted':(SMAP[k]||[0,k])[1];
  ctxMenu(x,y,[{label:hid?`Show ${nm} in All`:`Hide ${nm} from All`,icon:hid?'eye':'eyeoff',run:()=>stHideToggle(k)}])}
 document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.closest('#rail [data-st]');if(!c||!c.dataset.st)return;e.preventDefault();stMenu(c.dataset.st,e.clientX,e.clientY)});
-{let lp=0,sx=0,sy=0,eat=0;document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const c=e.target.closest&&e.target.closest('#rail [data-st]');if(!c||!c.dataset.st)return;sx=e.clientX;sy=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{eat=Date.now();stMenu(c.dataset.st,sx,sy+20)},550)},true);
+{let lp=0,sx=0,sy=0,eat=0;document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const c=e.target.closest&&e.target.closest('#rail [data-st]');if(!c||!c.dataset.st)return;sx=e.clientX;sy=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{eat=Date.now();try{getSelection().removeAllRanges()}catch(_){}stMenu(c.dataset.st,sx,sy+20)},550)},true);
  addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(lp);lp=0}},true);addEventListener('pointerup',()=>{clearTimeout(lp);lp=0},true);addEventListener('pointercancel',()=>{clearTimeout(lp);lp=0},true);
  document.addEventListener('click',e=>{if(Date.now()-eat<700&&!(e.target.closest&&e.target.closest('.ctx'))){e.preventDefault();e.stopPropagation();eat=0}},true);}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-hst]');if(!t)return;e.preventDefault();e.stopPropagation();const k=t.dataset.hst,a=new Set(settings.allHide||[]);
