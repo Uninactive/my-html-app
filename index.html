@@ -1554,7 +1554,7 @@ const VERDICT=['Masterpiece','Loved it','Great','Good','Fine','Meh','Disappointi
 const PRIO=['None','Low','Medium','High','Play next'];
 const SUGG={
  platform:['PC','Steam Deck','PS5','PS4','PS3','PS2','PS1','PSP','PS Vita','Switch','Switch 2','Wii U','Wii','GameCube','N64','SNES','NES','Game Boy','GBA','DS','3DS','Xbox Series','Xbox One','Xbox 360','Xbox','Dreamcast','Saturn','Genesis','Arcade','Mobile'],
- device:['Gaming PC','Laptop','Steam Deck','ROG Ally','Legion Go','Retroid Pocket','Anbernic','Phone','PS5','Switch','Xbox Series','Original hardware'],
+ device:['Gaming PC','Laptop','Deck','ROG Ally','Legion Go','Retroid Pocket','Anbernic','Phone','PS5','Switch','Xbox Series','Original hardware'],
  store:['Steam','GOG','Epic','itch.io','Humble Store','Fanatical','PlayStation Store','Nintendo eShop','Xbox Store','Physical / retail','Amazon','Key site'],
  system:['PS1','PS2','PS3','PS4','PSP','PS Vita','NES','SNES','N64','GameCube','Wii','Wii U','Switch','Game Boy','GBC','GBA','DS','3DS','Xbox','Xbox 360','Genesis','Saturn','Dreamcast','Arcade','Atari 2600','TurboGrafx-16','Neo Geo','DOS'],
  launcher:['Steam','Epic Games Launcher','GOG Galaxy','EA app','Ubisoft Connect','Battle.net','Xbox app','Amazon Games','itch.io app','Rockstar Launcher','Heroic','Playnite','Lutris','DRM-free','PlayStation','Nintendo','Emulator'],
@@ -1628,7 +1628,7 @@ function norm(g){const b=fresh();const o={...b,...g};o.hltb={...b.hltb,...(g.hlt
  if(!['game','dlc','mod','inc'].includes(o.kind))o.kind='game';if(typeof o.parent!=='string')o.parent='';if(o.kind==='game')o.parent='';
  if(!Array.isArray(g.copies)){const c={...blankCopy()};for(const k of Object.keys(c))if(g[k]!=null&&g[k]!=='')c[k]=g[k];o.copies=copyEmpty(c)?[]:[c]}
  o.copies=o.copies.filter(c=>c&&typeof c==='object').map(c=>({...blankCopy(),...c}));
- o.devices=Array.isArray(g.devices)?g.devices.filter(Boolean):g.device?[g.device]:[];
+ o.devices=uniq((Array.isArray(g.devices)?g.devices.filter(Boolean):g.device?[g.device]:[]).map(d=>d==='Steam Deck'?'Deck':d));
  o.pov=Array.isArray(g.pov)?g.pov.filter(Boolean):g.pov?[g.pov]:[];
  for(const k of['platform','device','ownership','store','price','free','bundle','bought','release','emulated','emulator'])delete o[k];
  if(o.cover&&!coverSrc(o))o.cover=null;if(!o.released&&o.year)o.released=String(o.year);return o}
@@ -2201,11 +2201,11 @@ function slideIn(){const hsh=location.hash.replace('#','')||'apps';const ORD=['a
 ov.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(!b||!CS)return;const k=b.dataset.case;
  if(k==='go')caseSpin();else if(k==='skip')CS.skip=true;else if(k==='snd'){settings.caseMute=!settings.caseMute;persist();b.innerHTML=sndIco()}});
 function demo(){if(!bundles.some(b=>b.id==='b-demo-hc'))bundles.push({...bundleNew(),id:'b-demo-hc',name:'Humble Choice — Oct 2019',store:'Humble',platform:'PC',price:11.99,bought:'2019-10-01'});const ex=[
- {title:'Hollow Knight',status:'beaten',copies:[{platform:'PC',store:'Steam',price:7.49},{platform:'Switch',store:'Nintendo eShop',price:14.99}],devices:['Steam Deck','Switch'],developer:'Team Cherry',released:'2017-02-24',genres:['Action','Platformer'],subgenres:['Metroidvania','Soulslike'],pov:'Side-scroller',hltb:{main:27,extra:42,complete:63},rating:5,verdict:'Masterpiece',dlc:[{name:'Godmaster',price:0,owned:true,played:false}]},
+ {title:'Hollow Knight',status:'beaten',copies:[{platform:'PC',store:'Steam',price:7.49},{platform:'Switch',store:'Nintendo eShop',price:14.99}],devices:['Deck','Switch'],developer:'Team Cherry',released:'2017-02-24',genres:['Action','Platformer'],subgenres:['Metroidvania','Soulslike'],pov:'Side-scroller',hltb:{main:27,extra:42,complete:63},rating:5,verdict:'Masterpiece',dlc:[{name:'Godmaster',price:0,owned:true,played:false}]},
  {title:'Disco Elysium',status:'backlog',priority:4,copies:[{platform:'PC',store:'Humble',bundleId:'b-demo-hc'}],developer:'ZA/UM',released:'2019-10-15',genres:['RPG'],subgenres:['CRPG'],pov:'Isometric',hltb:{main:23,extra:33,complete:46}},
  {title:'The Legend of Zelda: Ocarina of Time',status:'playing',platform:'N64',device:'Gaming PC',release:'Recomp',franchise:'The Legend of Zelda',developer:'Nintendo',released:'1998-11-21',genres:['Adventure','Action'],pov:'Third-person',hltb:{main:26,extra:33,complete:41},mods:[{name:'HD texture pack',url:'',on:true}]},
  {title:'Hades II',status:'wish',platform:'PC',developer:'Supergiant Games',franchise:'Hades',genres:['Action'],subgenres:['Roguelite'],pov:'Isometric'},
- {title:'Metroid Prime',status:'hold',platform:'GameCube',device:'Steam Deck',emulated:true,emulator:'Dolphin',franchise:'Metroid',developer:'Retro Studios',released:'2002-11-17',genres:['Action','Adventure'],subgenres:['Metroidvania'],pov:'First-person',hltb:{main:15,extra:18,complete:22}},
+ {title:'Metroid Prime',status:'hold',platform:'GameCube',device:'Deck',emulated:true,emulator:'Dolphin',franchise:'Metroid',developer:'Retro Studios',released:'2002-11-17',genres:['Action','Adventure'],subgenres:['Metroidvania'],pov:'First-person',hltb:{main:15,extra:18,complete:22}},
  {title:'Control',status:'backlog',platform:'PC',store:'Epic',free:true,bundle:'Epic freebie',price:0,developer:'Remedy',released:'2019-08-27',genres:['Action','Shooter'],pov:'Over-the-shoulder',hltb:{main:12,extra:19,complete:28}}];
  ex.forEach((e,i)=>{const g=norm({...e,tags:['example']});g.added=Date.now()-i*1000;g.year=yearOf(g);games.unshift(g)});games.push(...migrateKids(games));persist();closeOv(true);render();
  toast('Added 6 examples (tagged “example”)',keys.sgdb?bulkFill:null,'Get covers')}
