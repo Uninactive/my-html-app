@@ -1350,9 +1350,9 @@ html.vtm .ov{backdrop-filter:none}
 .fb:has(+img)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--ink) 9%,transparent) 50%,transparent 75%);background-size:220% 100%;animation:shim 1.25s linear infinite}
 @keyframes shim{from{background-position:130% 0}to{background-position:-90% 0}}
 /* texture and depth */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);
  background:radial-gradient(900px 520px at 8% -8%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 70%),radial-gradient(760px 520px at 100% 12%,color-mix(in srgb,#7c6cf0 8%,transparent),transparent 70%),radial-gradient(700px 600px at 50% 110%,color-mix(in srgb,#2fd0bf 6%,transparent),transparent 70%)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.045;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;transform:translateZ(0);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* prettier empty screens */
 .eart,.tempty>svg:first-child{position:relative}
 .eart{width:92px;height:92px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc) 30%,var(--panel)),var(--panel) 70%);box-shadow:0 18px 40px -18px color-mix(in srgb,var(--acc) 60%,transparent);animation:efloat 4s ease-in-out infinite}
@@ -1383,7 +1383,7 @@ select option{background:var(--bg);color:var(--ink)}
 .vi .vname{-webkit-touch-callout:none}.vpin.on{color:var(--acc)}
 #azbar{display:none}
 body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
-#azbar{position:fixed;right:0;top:var(--azt,170px);bottom:var(--azb,90px);z-index:30;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 4px 6px 4px;border-radius:14px 0 0 14px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-right:0;touch-action:none;user-select:none;-webkit-user-select:none;transition:top .28s cubic-bezier(.2,.8,.2,1)}
+#azbar{position:fixed;right:0;top:var(--azt,170px);bottom:var(--azb,90px);z-index:30;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 4px 6px 4px;border-radius:14px 0 0 14px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-right:0;touch-action:none;user-select:none;-webkit-user-select:none;transition:top .28s cubic-bezier(.2,.8,.2,1);transform:translateZ(0);contain:layout paint}
 #azbar button{all:unset;display:block;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;width:18px;font-size:10.5px;line-height:1;font-weight:750;color:var(--ink);cursor:pointer;transition:transform .12s,color .12s}
 #azbar button.no{color:var(--mute);opacity:.4}
 #azbar button:hover,#azbar button.cur{color:var(--acc)}
@@ -1407,6 +1407,9 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 #rail.allmode .chip.ahid{opacity:.5;border-style:dashed}
 #rail .chip,#rail2 .chip,#azbar,#azbar *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #rail .chip *,#rail2 .chip *{-webkit-user-select:none;user-select:none}
+#out .card,#out .row{content-visibility:auto;contain-intrinsic-size:auto 330px}
+#out .row{contain-intrinsic-size:auto 76px}
+header,.bnav{transform:translateZ(0)}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4510,19 +4513,20 @@ function azJump(l){azLock=null;if(settings.sort!=='title'){settings.sort='title'
  const y=top0-off;azLock=azL(g.title);scrollTo({top:Math.max(0,y),behavior:RMo()?'auto':'smooth'});azHere();
  card.classList.remove('azhit');void card.offsetWidth;card.classList.add('azhit')}
 
-function azPos(){const bar=document.getElementById('azbar');if(!bar||bar.hidden)return;const hd=document.querySelector('header'),nav=document.querySelector('.bnav,.tabbar,nav.bottom');
- const t=Math.max(10,hd?hd.getBoundingClientRect().bottom:0)+10;let b=12;const fab=$('#fab');
- const bn=[...document.querySelectorAll('nav,footer')].filter(n=>{const r=n.getBoundingClientRect(),cs=getComputedStyle(n);return cs.position==='fixed'&&r.bottom>=innerHeight-2&&r.height<140&&r.width>innerWidth*.5});
- if(bn.length)b=innerHeight-Math.min(...bn.map(n=>n.getBoundingClientRect().top))+10;if(fab&&getComputedStyle(fab).display!=='none'){const r=fab.getBoundingClientRect();if(r.width&&r.right>innerWidth-60)b=Math.max(b,innerHeight-r.top+8)}
- bar.style.setProperty('--azt',t+'px');bar.style.setProperty('--azb',b+'px')}
-addEventListener('scroll',()=>requestAnimationFrame(azPos),{passive:true});addEventListener('resize',azPos);
-new MutationObserver(()=>setTimeout(azPos,300)).observe(document.body,{attributes:true,attributeFilter:['class']});
+let azBot=null,azLastT=-1;
+function azMeasureBot(){let b=12;const fab=$('#fab');const bn=[...document.querySelectorAll('nav,footer')].filter(n=>{const r=n.getBoundingClientRect();return r.height&&r.height<140&&r.bottom>=innerHeight-2&&r.width>innerWidth*.5&&getComputedStyle(n).position==='fixed'});
+ if(bn.length)b=innerHeight-Math.min(...bn.map(n=>n.getBoundingClientRect().top))+10;if(fab&&getComputedStyle(fab).display!=='none'){const r=fab.getBoundingClientRect();if(r.width&&r.right>innerWidth-60)b=Math.max(b,innerHeight-r.top+8)}azBot=b}
+function azPos(full){const bar=document.getElementById('azbar');if(!bar||bar.hidden||getComputedStyle(bar).display==='none')return;if(full===true||azBot===null){azMeasureBot();bar.style.setProperty('--azb',azBot+'px')}
+ const hd=document.querySelector('header');const t=Math.round(Math.max(10,hd?hd.getBoundingClientRect().bottom:0)+10);if(t!==azLastT){azLastT=t;bar.style.setProperty('--azt',t+'px')}}
+{let tk=false,lastHere=0;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{tk=false;azPos();const n=performance.now();if(n-lastHere>110){lastHere=n;azHere()}else{clearTimeout(azPos._h);azPos._h=setTimeout(azHere,120)}})},{passive:true});}
+addEventListener('resize',()=>azPos(true));
+new MutationObserver(()=>setTimeout(()=>azPos(true),300)).observe(document.body,{attributes:true,attributeFilter:['class']});
 let azLock=null;['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#azbar'))return;if(azLock){azLock=null;requestAnimationFrame(azHere)}},{passive:true}));
 function azHere(){const bar=document.getElementById('azbar');if(!bar||bar.hidden)return;let l=azLock;
  if(!l&&settings.sort==='title'){const line=parseFloat(bar.style.getPropertyValue('--azt'))||0;const m=new Map(AZV.map(g=>[g.id,g]));
-  for(const el of document.querySelectorAll('#out [data-open]')){const r=el.getBoundingClientRect();if(r.top>=line-12||r.bottom>innerHeight*.6){const g=m.get(el.dataset.open);if(g){l=azL(g.title);break}}}}
+  const out=$('#out'),orc=out.getBoundingClientRect();let hit=null;for(let dy=8;dy<240&&!hit;dy+=24){for(const fx of [.06,.3,.55]){const el=document.elementFromPoint(orc.left+orc.width*fx,line+dy);const c=el&&el.closest&&el.closest('#out [data-open], #out .card, #out .row');const o=c&&(c.dataset.open?c:c.querySelector('[data-open]'));if(o){hit=o;break}}}
+  if(hit){const g=m.get(hit.dataset.open);if(g)l=azL(g.title)}}
  bar.querySelectorAll('.here').forEach(x=>{if(x.dataset.az!==l)x.classList.remove('here')});if(l){const b=bar.querySelector(`[data-az="${CSS.escape(l)}"]`);b&&b.classList.add('here')}}
-addEventListener('scroll',()=>requestAnimationFrame(azHere),{passive:true});
 let azCur=null,azBubT=0,azEat=0;const AZHL=new Set();
 document.addEventListener('click',e=>{if(Date.now()-azEat<700&&!(e.target.closest&&e.target.closest('.ctx button'))){e.preventDefault();e.stopPropagation();azEat=0}},true);
 function azMark(){const m=new Map(AZV.map(g=>[g.id,g]));document.querySelectorAll('#out .azmark').forEach(x=>x.classList.remove('azmark'));
