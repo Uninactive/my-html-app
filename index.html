@@ -39,7 +39,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:700;cursor:pointer}
 .btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 /* header */
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 97%,transparent);border-bottom:1px solid var(--line)}
 .bar{display:flex;gap:10px;align-items:center;padding:12px max(4vw,14px);max-width:1500px;margin:auto}
 .brand{display:flex;gap:10px;align-items:center;margin-right:6px}
 .brand h1{font-size:24px;letter-spacing:.3px}
@@ -1407,8 +1407,8 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 #rail.allmode .chip.ahid{opacity:.5;border-style:dashed}
 #rail .chip,#rail2 .chip,#azbar,#azbar *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #rail .chip *,#rail2 .chip *{-webkit-user-select:none;user-select:none}
-#out .card,#out .row{content-visibility:auto;contain-intrinsic-size:auto 330px}
-#out .row{contain-intrinsic-size:auto 76px}
+#out .card{content-visibility:auto;contain-intrinsic-size:auto var(--cardh,330px)}
+#out .row{content-visibility:auto;contain-intrinsic-size:auto var(--rowh,76px)}
 header,.bnav{transform:translateZ(0)}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
@@ -1752,6 +1752,7 @@ function render(){
  const out=$('#out');
  if(!games.length){azDraw([]);out.innerHTML=`<div class="empty"><div class="shelf"><i style="background:linear-gradient(160deg,#ff4f5e,#7a1640)"></i><i style="background:linear-gradient(160deg,#2fd0bf,#0b4d57)"></i><i style="background:linear-gradient(160deg,#ffb72b,#8a3d0b)"></i></div><h2>Your shelf is empty</h2><p>Add a game with +. Add your free API keys in ${ico('gear','inl')} Settings so ✨ can fetch covers and details.</p><div class="acts"><button class="btn" data-act="new">${ico('plus')}Add a game</button><button class="btn ghost" data-act="settings">${ico('gear')}Settings</button><button class="btn ghost" data-act="import">${ico('up')}Import backup</button><button class="btn ghost" data-act="demo">Load examples</button></div></div>`;return}
  azDraw(vis);
+ requestAnimationFrame(()=>{const c=out.querySelector('.card'),r=out.querySelector('.row');if(c&&c.offsetHeight)out.style.setProperty('--cardh',c.offsetHeight+'px');if(r&&r.offsetHeight)out.style.setProperty('--rowh',r.offsetHeight+'px')});
  out.classList.toggle('nostb',F.status.length>0&&!F.status.includes('none'));
  if(!vis.length){out.innerHTML=`<div class="empty"><div class="eart">${ico('search')}</div><h2>Nothing matches</h2><p>Try a different search or clear your filters.</p><div class="acts"><button class="btn ghost" data-act="clear">${ico('x')}Clear filters</button></div></div>`;return}
  const withKids=g=>[g,...(nest&&(settings.open||[]).includes(g.id)?kidsOf(g.id).filter(k=>F.hidden!=='hide'||!k.hidden):[])];
@@ -4517,7 +4518,7 @@ let azBot=null,azLastT=-1;
 function azMeasureBot(){let b=12;const fab=$('#fab');const bn=[...document.querySelectorAll('nav,footer')].filter(n=>{const r=n.getBoundingClientRect();return r.height&&r.height<140&&r.bottom>=innerHeight-2&&r.width>innerWidth*.5&&getComputedStyle(n).position==='fixed'});
  if(bn.length)b=innerHeight-Math.min(...bn.map(n=>n.getBoundingClientRect().top))+10;if(fab&&getComputedStyle(fab).display!=='none'){const r=fab.getBoundingClientRect();if(r.width&&r.right>innerWidth-60)b=Math.max(b,innerHeight-r.top+8)}azBot=b}
 function azPos(full){const bar=document.getElementById('azbar');if(!bar||bar.hidden||getComputedStyle(bar).display==='none')return;if(full===true||azBot===null){azMeasureBot();bar.style.setProperty('--azb',azBot+'px')}
- const hd=document.querySelector('header');const t=Math.round(Math.max(10,hd?hd.getBoundingClientRect().bottom:0)+10);if(t!==azLastT){azLastT=t;bar.style.setProperty('--azt',t+'px')}}
+ const hd=document.querySelector('header');const hid=document.body.classList.contains('hdr-hide');const t=hid||!hd?20:Math.round(Math.max(0,hd.offsetTop-scrollY)+hd.offsetHeight+10);if(t!==azLastT){azLastT=t;bar.style.setProperty('--azt',t+'px')}}
 {let tk=false,lastHere=0;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{tk=false;azPos();const n=performance.now();if(n-lastHere>110){lastHere=n;azHere()}else{clearTimeout(azPos._h);azPos._h=setTimeout(azHere,120)}})},{passive:true});}
 addEventListener('resize',()=>azPos(true));
 new MutationObserver(()=>setTimeout(()=>azPos(true),300)).observe(document.body,{attributes:true,attributeFilter:['class']});
