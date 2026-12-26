@@ -1805,9 +1805,10 @@ function applySettingsUI(){$('#sort').value=settings.sort||'added'}
 
 /* ---------- overlay helpers ---------- */
 const ov=$('#ov');let ovClose=null;
-function openOv(html,onClose){ov.innerHTML=html;ov.classList.add('open');document.body.style.overflow='hidden';ovClose=onClose||null}
+let ovAnchor=null;
+function openOv(html,onClose){if(!ov.classList.contains('open'))ovAnchor=libAnchor();ov.innerHTML=html;ov.classList.add('open');document.body.style.overflow='hidden';ovClose=onClose||null}
 function closeOv(force){return morphCloseWrap(closeOv0,force)}
-function closeOv0(force){if(ovClose&&!force&&ovClose()===false)return;ov.classList.remove('open');ov.innerHTML='';document.body.style.overflow='';ovClose=null;edit=null}
+function closeOv0(force){if(ovClose&&!force&&ovClose()===false)return;ov.classList.remove('open');ov.innerHTML='';document.body.style.overflow='';ovClose=null;edit=null;const a=ovAnchor;ovAnchor=null;if(a&&a.id)libRestore(a)}
 ov.addEventListener('click',e=>{if(e.target===ov)closeOv()});
 let toastFn=null,toastT;function toast(t,act,label='Undo'){$('#toastT').textContent=t;toastFn=act||null;$('#toastB').textContent=label;$('#toastB').style.display=act?'':'none';$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),act?7000:4200)}
 $('#toastB').onclick=()=>{const f=toastFn;toastFn=null;$('#toast').classList.remove('on');if(f)f()};
