@@ -1714,7 +1714,13 @@ function sorted(list){const s=settings.sort,a=list.slice(),n=v=>v==null||v===''?
 function distinct(k){const s=new Set();for(const g of games)vals(g,k).forEach(x=>x&&s.add(x));return[...s].sort((a,b)=>String(a).localeCompare(String(b)))}
 
 /* ---------- render ---------- */
-function render(){
+function render(){const a=libAnchor();render0();if(a)libRestore(a)}
+function libAnchor(){if(!document.body.classList.contains('in-game')||document.body.classList.contains('at-home'))return null;const out=$('#out');if(!out||!out.offsetParent)return null;
+ const hd=document.querySelector('header'),line=Math.max(0,hd&&!document.body.classList.contains('hdr-hide')?hd.getBoundingClientRect().bottom:0);
+ for(const el of out.querySelectorAll('[data-open]')){const c=el.closest('.card,.row')||el;const r=c.getBoundingClientRect();if(r.bottom>line+4)return{id:el.dataset.open,top:r.top,y:scrollY}}return null}
+function libRestore(a){const el=document.querySelector(`#out [data-open="${CSS.escape(a.id)}"]`);if(!el)return;const c=el.closest('.card,.row')||el;
+ const fix=()=>{if(!c.isConnected)return;const d=c.getBoundingClientRect().top-a.top;if(Math.abs(d)>1)scrollBy(0,d)};fix();requestAnimationFrame(()=>{fix();requestAnimationFrame(fix)});setTimeout(fix,80);setTimeout(fix,200)}
+function render0(){
  renderHome();renderHub();
  syncLabel();
  buildKids();
@@ -1752,7 +1758,8 @@ function render(){
  const out=$('#out');
  if(!games.length){azDraw([]);out.innerHTML=`<div class="empty"><div class="shelf"><i style="background:linear-gradient(160deg,#ff4f5e,#7a1640)"></i><i style="background:linear-gradient(160deg,#2fd0bf,#0b4d57)"></i><i style="background:linear-gradient(160deg,#ffb72b,#8a3d0b)"></i></div><h2>Your shelf is empty</h2><p>Add a game with +. Add your free API keys in ${ico('gear','inl')} Settings so ✨ can fetch covers and details.</p><div class="acts"><button class="btn" data-act="new">${ico('plus')}Add a game</button><button class="btn ghost" data-act="settings">${ico('gear')}Settings</button><button class="btn ghost" data-act="import">${ico('up')}Import backup</button><button class="btn ghost" data-act="demo">Load examples</button></div></div>`;return}
  azDraw(vis);
- requestAnimationFrame(()=>{const c=out.querySelector('.card'),r=out.querySelector('.row');if(c&&c.offsetHeight)out.style.setProperty('--cardh',c.offsetHeight+'px');if(r&&r.offsetHeight)out.style.setProperty('--rowh',r.offsetHeight+'px')});
+ setTimeout(()=>{const onScr=sel=>[...out.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}).slice(0,12);const avg=a=>a.length?Math.round(a.reduce((t,e)=>t+e.offsetHeight,0)/a.length):0;
+  const ch=avg(onScr('.card')),rh=avg(onScr('.row'));if(ch)out.style.setProperty('--cardh',ch+'px');if(rh)out.style.setProperty('--rowh',rh+'px')},60);
  out.classList.toggle('nostb',F.status.length>0&&!F.status.includes('none'));
  if(!vis.length){out.innerHTML=`<div class="empty"><div class="eart">${ico('search')}</div><h2>Nothing matches</h2><p>Try a different search or clear your filters.</p><div class="acts"><button class="btn ghost" data-act="clear">${ico('x')}Clear filters</button></div></div>`;return}
  const withKids=g=>[g,...(nest&&(settings.open||[]).includes(g.id)?kidsOf(g.id).filter(k=>F.hidden!=='hide'||!k.hidden):[])];
