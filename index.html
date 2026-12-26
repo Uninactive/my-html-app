@@ -1413,6 +1413,7 @@ body.in-game:not(.at-home):not(.at-gstats) #azbar:not([hidden]){display:flex}
 header,.bnav{transform:translateZ(0)}
 #rail2 .chip.svex,#rail2 .svbm.svex{border-style:dashed!important;opacity:.6}#rail2 .chip.svex{text-decoration:line-through;text-decoration-thickness:1.5px}
 .veye.on{color:var(--acc)}
+.fi.gifted{color:#e0569a}.fi.gifted svg{color:#e0569a}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1797,6 +1798,7 @@ function rowHTML(g){const s=SMAP[g.status]||SMAP[''],it=(i,t,title)=>`<span clas
  const rv=uniq(vals(g,'release').filter(r=>r!=='Original'));if(rv.length)flags.push(['wrench',rv.join(', ')]);
  if(cs.some(c=>c.emulated)){const sy=uniq(cs.filter(c=>c.emulated&&c.system).map(c=>c.system));flags.push(['chip','Emulated'+(sy.length?' '+sy.join('/'):'')+(vals(g,'emulator').length?' · '+uniq(vals(g,'emulator')).join(', '):'')])}
  const bu=uniq(vals(g,'bundle'));if(bu.length)flags.push(['gift',bu.join(', ')]);
+ {const gf=cs.filter(c=>c.ownership==='Gifted');if(gf.length){const who=uniq(gf.map(c=>c.giftFrom).filter(Boolean)),when=gf.map(c=>c.bought).filter(Boolean).sort()[0];flags.push(['gift',(who.length?'Gift from '+who.join(', '):'Gifted')+(when?' · '+fmtD(when):''),'gifted'])}}
  const kd=g.parent?[]:kidsOf(g.id),ni=kd.filter(k=>k.kind==='inc').length,nd=kd.filter(k=>k.kind==='dlc').length,nm=kd.length-nd-ni;
  if(ni)flags.push(['apps',`Collection · ${kd.filter(k=>k.kind==='inc'&&['beaten','done'].includes(k.status)).length}/${ni} finished`]);
  if((nd||nm)&&!nestNow)flags.push(['box',[nd&&nd+' DLC',nm&&nm+' mod'+(nm>1?'s':'')].filter(Boolean).join(' · ')]);
