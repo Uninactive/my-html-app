@@ -1454,6 +1454,15 @@ header,.bnav{transform:translateZ(0)}
 .qcfmt button.on{background:var(--acc);border-color:var(--acc);color:#fff}.qcfmt svg{width:15px;height:15px}
 .stctx-f button{white-space:nowrap}
 .stctx-f.top{margin:0 0 4px;padding:0 0 4px;border-top:0;border-bottom:1px solid var(--line)}
+.stctx{width:236px;max-width:calc(100vw - 16px);padding:4px}
+.stctx-h{padding:4px 8px 3px;font-size:12px}
+.stctx .stctx-f.top{margin:0 0 3px;padding:0 0 3px}
+.stctx .stctx-f button{height:30px;font-size:12.5px;padding:0 6px}
+.stctx .stctx-f button svg{width:14px;height:14px}
+.stg{padding:2px 0}.stg+.stg{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);margin-top:2px;padding-top:4px}
+.stctx .stgrid{gap:0 2px}
+.stctx .stgrid button{height:28px;padding:0 7px;gap:7px;font-size:12.5px;border-radius:7px}
+.stctx .stgrid .dot{width:7px;height:7px}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4559,7 +4568,7 @@ function quickCopy(g){closeLayer();const last=g.copies[0]||{};const d=document.c
 /* right-click / hold a game: change its status */
 function stMenuGame(g,x,y){closeLayer();const d=document.createElement('div');d.id='ov2';d.className='ov2 clear';
  const GRP=[['To play',['wish','backlog','playing','hold']],['Finished',['beaten','done','dropped','pass']],['Ongoing',['forever','party']]];
- d.innerHTML=`<div class="ctx stctx" role="menu"><div class="stctx-h">${esc(g.title.length>32?g.title.slice(0,31)+'…':g.title)}</div><div class="stctx-f top"><button data-scopy>${ico('copy')}Copy</button><button data-sadd>${ico('plus')}Game</button></div>${GRP.map(([lab,ks])=>`<div class="stg"><span class="stgl">${lab}</span><div class="stgrid">${ks.filter(k=>SMAP[k]).map(k=>{const s=SMAP[k],on=g.status===k;return`<button role="menuitemradio" aria-checked="${on}" data-sset="${k}" class="${on?'on':''}" style="--c:${s[2]}" ${on?'title="Tap again to clear the status"':''}><span class="dot"></span>${s[1]}</button>`}).join('')}</div></div>`).join('')}</div>`;
+ d.innerHTML=`<div class="ctx stctx" role="menu"><div class="stctx-h">${esc(g.title.length>32?g.title.slice(0,31)+'…':g.title)}</div><div class="stctx-f top"><button data-scopy>${ico('copy')}Copy</button><button data-sadd>${ico('plus')}Game</button></div>${GRP.map(([lab,ks])=>`<div class="stg"><div class="stgrid">${ks.filter(k=>SMAP[k]).map(k=>{const s=SMAP[k],on=g.status===k;return`<button role="menuitemradio" aria-checked="${on}" data-sset="${k}" class="${on?'on':''}" style="--c:${s[2]}" ${on?'title="Tap again to clear the status"':''}><span class="dot"></span>${s[1]}</button>`}).join('')}</div></div>`).join('')}</div>`;
  document.body.appendChild(d);const m=d.querySelector('.ctx'),r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
  d.addEventListener('click',e=>{const b=e.target.closest('[data-sset]');if(b){const old=g.status;let nv=b.dataset.sset;closeLayer();if(old===nv)nv='';g.status=nv;saveGame(g);const nm=nv?(SMAP[nv]||[0,nv])[1]:'Unsorted';
    toast(`${g.title} → ${nm}`,()=>{g.status=old;saveGame(g)});if(nv==='beaten'||nv==='done'){const el=document.querySelector(`[data-open="${CSS.escape(g.id)}"]`);if(el&&typeof confetti==='function')try{confetti(el,colorOf?colorOf(g):{h:350,s:80,l:60})}catch(_){}}return}
