@@ -1829,6 +1829,7 @@ function rowHTML(g){const s=SMAP[g.status]||SMAP[''],it=(i,t,title)=>`<span clas
  if(hasPrice(g))f.push(it('cart',allFree(g)?'Free':esc(money(paid(g)))+(g.copies.some(c=>c.bundleId&&bById(c.bundleId))?` <i>(bundle share)</i>`:g.copies.length>1?` <i>(${g.copies.length} copies)</i>`:'')));
  const cs=g.copies,flags=[];if(cs.some(c=>c.ownership==='Pirated'))flags.push(['flag','Pirated','pir']);
  const fm=uniq(vals(g,'format'));if(fm.length)flags.push([fm.includes('Physical')?'disc':'cloud',fm.join(' + ')]);
+ const ln=uniq(cs.map(c=>c.launcher).filter(Boolean));if(ln.length)flags.push(['grid',ln.join(', '),'launch']);
  const rv=uniq(vals(g,'release').filter(r=>r!=='Original'));if(rv.length)flags.push(['wrench',rv.join(', ')]);
  if(cs.some(c=>c.emulated)){const sy=uniq(cs.filter(c=>c.emulated&&c.system).map(c=>c.system));flags.push(['chip','Emulated'+(sy.length?' '+sy.join('/'):'')+(vals(g,'emulator').length?' · '+uniq(vals(g,'emulator')).join(', '):'')])}
  const bu=uniq(vals(g,'bundle'));if(bu.length)flags.push(['gift',bu.join(', ')]);
