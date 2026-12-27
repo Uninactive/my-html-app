@@ -1721,7 +1721,8 @@ function sorted(list){const s=settings.sort,a=list.slice(),n=v=>v==null||v===''?
 function distinct(k){const s=new Set();for(const g of games)vals(g,k).forEach(x=>x&&s.add(x));return[...s].sort((a,b)=>String(a).localeCompare(String(b)))}
 
 /* ---------- render ---------- */
-function render(){const a=libAnchor();render0();if(a)libRestore(a)}
+let noAnchor=false;
+function render(){const a=noAnchor?null:libAnchor();noAnchor=false;render0();if(a)libRestore(a)}
 function libAnchor(){if(!document.body.classList.contains('in-game')||document.body.classList.contains('at-home'))return null;const out=$('#out');if(!out||!out.offsetParent)return null;
  const hd=document.querySelector('header'),line=Math.max(0,hd&&!document.body.classList.contains('hdr-hide')?hd.getBoundingClientRect().bottom:0);
  for(const el of out.querySelectorAll('[data-open]')){const c=el.closest('.card,.row')||el;const r=c.getBoundingClientRect();if(r.bottom>line+4)return{id:el.dataset.open,top:r.top,y:scrollY}}return null}
@@ -2253,8 +2254,8 @@ document.addEventListener('click',e=>{
  if(t.dataset.ms){collect();const k=t.dataset.ms,v=t.dataset.v,a=edit[k];const i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);dirty=true;redraw();return}
  if(t.dataset.open){morphOpen(t,t.dataset.open);return}
  if(e.target.closest('[data-svx]')){const id=e.target.closest('[data-svx]').dataset.svx;const sv=settings.saved.find(s=>s.id===id);settings.saved=settings.saved.filter(s=>s.id!==id);if(activeSaved===id)activeSaved=null;saveSettings();render();toast(`Removed “${sv?sv.name:'view'}”`,()=>{settings.saved.push(sv);saveSettings();render()});return}
- if(t.dataset.st!==undefined&&!t.dataset.act){const v=t.dataset.st;SVEX.clear();KX.clear();if(activeSaved){F=blankF();$('#q').value='';const sv=(settings.saved||[]).find(x=>x.id===activeSaved);activeSaved=null;F.status=v?[v]:[];render();if(sv)toast(`Left “${sv.name}”`);return}F.status=!v?[]:(e.shiftKey||e.ctrlKey||e.metaKey)?(F.status.includes(v)?F.status.filter(x=>x!==v):[...F.status,v]):(F.status.length===1&&F.status[0]===v?[]:[v]);activeSaved=null;render();return}
- if(t.dataset.sv){const sv=settings.saved.find(s=>s.id===t.dataset.sv);if(!sv)return;if(activeSaved===sv.id){activeSaved=null;F=blankF()}else{F=normF(sv.F);activeSaved=sv.id;if(sv.sort)settings.sort=sv.sort}$('#q').value=F.q;applySettingsUI();render();return}
+ if(t.dataset.st!==undefined&&!t.dataset.act){noAnchor=true;const v=t.dataset.st;SVEX.clear();KX.clear();if(activeSaved){F=blankF();$('#q').value='';const sv=(settings.saved||[]).find(x=>x.id===activeSaved);activeSaved=null;F.status=v?[v]:[];render();if(sv)toast(`Left “${sv.name}”`);return}F.status=!v?[]:(e.shiftKey||e.ctrlKey||e.metaKey)?(F.status.includes(v)?F.status.filter(x=>x!==v):[...F.status,v]):(F.status.length===1&&F.status[0]===v?[]:[v]);activeSaved=null;render();return}
+ if(t.dataset.sv){noAnchor=true;const sv=settings.saved.find(s=>s.id===t.dataset.sv);if(!sv)return;if(activeSaved===sv.id){activeSaved=null;F=blankF()}else{F=normF(sv.F);activeSaved=sv.id;if(sv.sort)settings.sort=sv.sort}$('#q').value=F.q;applySettingsUI();render();return}
  if(t.dataset.sts){collect();edit.status=edit.status===t.dataset.sts?'':t.dataset.sts;dirty=true;redraw();return}
  if(t.dataset.star!==undefined){collect();const i=+t.dataset.star;const r=t.getBoundingClientRect();const half=(e.clientX-r.left)<r.width/2;let v=i?i-(half?.5:0):0;if(v===edit.rating)v=0;edit.rating=v;dirty=true;redraw();return}
  if(t.dataset.pk!==undefined){collect();const g=edit._pick.grids[+t.dataset.pk];if(g){edit.cover={url:g.url,sgdb:edit._pick.gid};dirty=true;redraw()}return}
@@ -2772,8 +2773,8 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='hltbIn'){const v=e.target.value;if(v.trim()&&!applyHLTB(v))$('#hltbOut').textContent='No times found in that text. Copy the part with Main Story, Main + Extras and Completionist.';return}
  if(e.target.dataset&&e.target.dataset.msin&&(e.inputType==='insertReplacementText'||!e.inputType)){addChip(e.target);return}
  if(e.target.closest('#edm')){dirty=true;if(e.target.id==='edTitle'){const h=$('.ed-h h2');if(h&&!edit._new)h.textContent=e.target.value}}});
-$('#q').addEventListener('input',e=>{F.q=e.target.value;activeSaved=null;render()});
-$('#sort').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();render()});
+$('#q').addEventListener('input',e=>{F.q=e.target.value;activeSaved=null;noAnchor=true;render()});
+$('#sort').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();noAnchor=true;render();document.body.classList.remove('hdr-hide');scrollTo({top:0,behavior:'auto'});e.target.blur()});
 $('#bFilter').onclick=openFilters;$('#bSave').onclick=openSaveFilter;$('#bDice').onclick=spotlight;$('#bMore').onclick=openMore;$('#fab').onclick=()=>openEditor();
 $('#bView').onclick=()=>{settings.view=settings.view==='grid'?'list':'grid';saveSettings();render()};
 $('#fileCover').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f&&edit)setCoverFile(f)});
@@ -4417,7 +4418,7 @@ if(syncCfg())setTimeout(()=>{syncInit();if(syncOpenAfter){syncOpen();setTimeout(
 function syncBtnHTML(){const u=SY.user;return`<button class="hubacct" data-syncopen data-st="${u?SY.state:'off'}" aria-label="${u?'Sync and account':'Sign in to sync'}">${u?`<span class="syav">${esc((u.displayName||u.email||'?')[0].toUpperCase())}</span><span class="sydot"></span><span class="hacl">Synced</span>`:`<span class="syav ghost">${ico('cloud')}</span><span class="hacl">Sign in</span>`}</button>`}
 
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const k=b.dataset.kt;if(k&&KX.has(k))KX.delete(k);if(k==='vr'||k==='pwf'||k==='nost'){F[k]=!F[k]}else if(k==='soon'||k==='out'){F.rel=F.rel===k?'':k}else if(k==='next'){const on=F.prio.length===1&&F.prio[0]==='4';F.prio=on?[]:['4']}else if(!k){KX.clear();F.kind=[];F.rel='';F.vr=false;F.pwf=false;F.nost=false;if(F.prio.length===1&&F.prio[0]==='4')F.prio=[]}else F.kind=F.kind.length===1&&F.kind[0]===k?[]:[k];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;noAnchor=true;const k=b.dataset.kt;if(k&&KX.has(k))KX.delete(k);if(k==='vr'||k==='pwf'||k==='nost'){F[k]=!F[k]}else if(k==='soon'||k==='out'){F.rel=F.rel===k?'':k}else if(k==='next'){const on=F.prio.length===1&&F.prio[0]==='4';F.prio=on?[]:['4']}else if(!k){KX.clear();F.kind=[];F.rel='';F.vr=false;F.pwf=false;F.nost=false;if(F.prio.length===1&&F.prio[0]==='4')F.prio=[]}else F.kind=F.kind.length===1&&F.kind[0]===k?[]:[k];activeSaved=null;render();window.scrollTo({top:0,behavior:'smooth'})});
 /* hide header on scroll down, show on scroll up (library) */
 let hdrY=window.scrollY,hdrAcc=0;
 addEventListener('scroll',()=>{const b=document.body.classList;const y=window.scrollY,dy=y-hdrY;hdrY=y;if(!b.contains('in-game')||b.contains('at-home')){b.remove('hdr-hide');return}
@@ -4543,7 +4544,7 @@ let AZV=[];
 function azDraw(vis){AZV=vis;let bar=$('#azbar');if(!bar){bar=document.createElement('nav');bar.id='azbar';bar.setAttribute('aria-label','Jump to letter');document.body.appendChild(bar);azWire(bar)}
  const have=new Set(vis.map(g=>azL(g.title)));bar.hidden=vis.length<12;
  requestAnimationFrame(()=>{azPos();azHere();azBub();azMark()});bar.innerHTML=AZ.map(l=>`<button data-az="${l}" class="${have.has(l)?'':'no'}" aria-label="Jump to ${l==='#'?'numbers':l}" tabindex="-1"><span><i>${l}</i></span></button>`).join('')+'<span class="azbub" aria-hidden="true"></span>'}
-function azJump(l){azLock=null;if(settings.sort!=='title'){settings.sort='title';if(settings.dir)settings.dir='';applySettingsUI();saveSettings();render();toast('Sorted A–Z')}
+function azJump(l){azLock=null;if(settings.sort!=='title'){noAnchor=true;settings.sort='title';if(settings.dir)settings.dir='';applySettingsUI();saveSettings();render();toast('Sorted A–Z')}
  const idx=AZ.indexOf(l);let g=null;for(let k=idx;k<AZ.length&&!g;k++)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)for(let k=idx-1;k>=0&&!g;k--)g=AZV.find(x=>azL(x.title)===AZ[k]);if(!g)return;
  const el=document.querySelector(`#out [data-open="${CSS.escape(g.id)}"]`);const card=el&&(el.closest('.card,.row,article,li')||el);if(!card)return;
  const hd=document.querySelector('header'),top0=card.getBoundingClientRect().top+scrollY,down=top0-12>scrollY+5;const off=(hd&&!down?hd.offsetHeight:0)+12;
