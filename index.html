@@ -1446,6 +1446,10 @@ header,.bnav{transform:translateZ(0)}
 .mpbox .unitgrid{display:flex!important;flex-wrap:wrap;gap:6px;height:auto!important;overflow:visible!important}
 .rsi .ingr .rmv{display:none!important}
 .ckneed2{margin-top:18px}
+.qcbox .cacts{margin-top:16px}.qcbox h3{display:flex;align-items:center;gap:8px}.qcbox h3 svg{width:20px;height:20px}
+.qcfmt{display:flex;gap:6px}.qcfmt button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.qcfmt button.on{background:var(--acc);border-color:var(--acc);color:#fff}.qcfmt svg{width:15px;height:15px}
+.stctx-f button{white-space:nowrap}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4527,12 +4531,34 @@ function cuRun(el){if(el.children.length&&!(el.children.length===1&&el.firstElem
   for(const n of m.addedNodes){if(n.nodeType!==1||n.classList.contains('chipind'))continue;if(n.matches(CU_SEL))q.add(n);n.querySelectorAll&&n.querySelectorAll(CU_SEL).forEach(x=>q.add(x));if(n.matches('.bkchips'))qp.add(n);n.querySelectorAll&&n.querySelectorAll('.bkchips').forEach(x=>qp.add(x))}}
   if((q.size||qp.size)&&!sch){sch=true;requestAnimationFrame(flush)}}).observe(document.body,{childList:true,subtree:true});}
 /* svex */
+function quickCopy(g){closeLayer();const last=g.copies[0]||{};const d=document.createElement('div');d.id='ov2';d.className='ov2';let fmt=last.format||'Digital';
+ d.innerHTML=`<div class="cbox bform qcbox" role="dialog" aria-modal="true" aria-label="Add a copy"><h3>${ico('copy')}Add a copy</h3><p class="mut" style="margin:-6px 0 12px">${esc(g.title)}</p>
+ <div class="g2"><label class="f"><span>Platform</span><input id="qcPl" list="dl-qpl" value="${esc(last.platform||'')}" placeholder="PC, Switch…"></label>
+ <label class="f"><span>Ownership</span><select id="qcOwn">${OWN.map(o=>`<option ${o==='Owned'?'selected':''}>${o}</option>`).join('')}</select></label></div>
+ <div class="f"><span>Format</span><span class="seg qcfmt">${[['Digital','cloud'],['Physical','disc']].map(([v,ic])=>`<button type="button" data-qf="${v}" class="${fmt===v?'on':''}">${ico(ic)}${v}</button>`).join('')}</span></div>
+ <div class="g2"><label class="f"><span>Launcher</span><input id="qcLn" list="dl-qln" value="${esc(last.launcher||'')}" placeholder="Steam, Epic…"></label>
+ <label class="f qcbuy"><span>Bought from</span><input id="qcSt" list="dl-qst" placeholder="Steam, Amazon…"></label></div>
+ <div class="g2 qcbuy"><label class="f"><span>Price</span><input id="qcPr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$"></label><label class="f"><span id="qcDl">Bought on</span><input id="qcDt" type="date" value="${today()}"></label></div>
+ <label class="f qcgift" hidden><span>Gifted by</span><input id="qcGf" placeholder="Who gave it to you"></label>
+ ${dl('qpl','platform')}${dl('qln','launcher')}${dl('qst','store')}
+ <div class="cacts"><button class="btn ghost" data-qcx>Cancel</button><button class="btn" data-qcok>${ico('check')}Add copy</button></div></div>`;
+ document.body.appendChild(d);
+ const sync=()=>{const o=d.querySelector('#qcOwn').value;d.querySelectorAll('.qcbuy').forEach(x=>x.hidden=!(o==='Owned'||o==='Gifted'));d.querySelector('.qcgift').hidden=o!=='Gifted';d.querySelector('#qcPr').closest('.f').hidden=o!=='Owned';d.querySelector('#qcSt').closest('.f').querySelector('span').textContent=o==='Gifted'?'Store / where':'Bought from';d.querySelector('#qcDl').textContent=o==='Gifted'?'Gifted on':'Bought on'};sync();
+ d.querySelector('#qcOwn').addEventListener('change',sync);
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-qcx]')){closeLayer();return}const f=e.target.closest('[data-qf]');if(f){fmt=f.dataset.qf;d.querySelectorAll('[data-qf]').forEach(b=>b.classList.toggle('on',b===f));return}
+  if(e.target.closest('[data-qcok]')){const o=d.querySelector('#qcOwn').value,pr=d.querySelector('#qcPr').value;const c={...blankCopy(),platform:d.querySelector('#qcPl').value.trim(),ownership:o,format:fmt,launcher:d.querySelector('#qcLn').value.trim(),store:(o==='Owned'||o==='Gifted')?d.querySelector('#qcSt').value.trim():'',price:o==='Owned'&&pr!==''?Math.max(0,+pr):null,bought:(o==='Owned'||o==='Gifted')?d.querySelector('#qcDt').value:''};
+   if(o==='Gifted')c.giftFrom=d.querySelector('#qcGf').value.trim();const was=g.status;g.copies.push(c);let moved='';if(was==='wish'&&(o==='Owned'||o==='Gifted')){g.status='backlog';moved=' and moved to Backlog'}
+   closeLayer();saveGame(g);toast(`Copy added to ${g.title}${moved}`,()=>{g.copies=g.copies.filter(x=>x!==c);g.status=was;saveGame(g)})}});
+ d.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();d.querySelector('[data-qcok]').click()}if(e.key==='Escape'){e.stopPropagation();closeLayer()}});
+ setTimeout(()=>d.querySelector('#qcPl').focus(),40)}
+
 /* right-click / hold a game: change its status */
 function stMenuGame(g,x,y){closeLayer();const d=document.createElement('div');d.id='ov2';d.className='ov2 clear';const opts=[...STATUS.map(s=>[s[0],s[1],s[2]]),['','Unsorted','#8a8299']];
- d.innerHTML=`<div class="ctx stctx" role="menu"><div class="stctx-h">${esc(g.title.length>30?g.title.slice(0,29)+'…':g.title)}</div><div class="stgrid">${opts.map(([k,l,c])=>`<button role="menuitemradio" aria-checked="${(g.status||'')===k}" data-sset="${k}" class="${(g.status||'')===k?'on':''}" style="--c:${c}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div><div class="stctx-f"><button data-sopen>${ico('pad')}Open game</button><button data-sadd>${ico('plus')}Add game</button></div></div>`;
+ d.innerHTML=`<div class="ctx stctx" role="menu"><div class="stctx-h">${esc(g.title.length>30?g.title.slice(0,29)+'…':g.title)}</div><div class="stgrid">${opts.map(([k,l,c])=>`<button role="menuitemradio" aria-checked="${(g.status||'')===k}" data-sset="${k}" class="${(g.status||'')===k?'on':''}" style="--c:${c}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div><div class="stctx-f"><button data-scopy>${ico('copy')}Add a copy</button><button data-sopen>${ico('pad')}Open</button><button data-sadd>${ico('plus')}Add game</button></div></div>`;
  document.body.appendChild(d);const m=d.querySelector('.ctx'),r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
  d.addEventListener('click',e=>{const b=e.target.closest('[data-sset]');if(b){const old=g.status,nv=b.dataset.sset;closeLayer();if(old===nv)return;g.status=nv;saveGame(g);const nm=nv?(SMAP[nv]||[0,nv])[1]:'Unsorted';
    toast(`${g.title} → ${nm}`,()=>{g.status=old;saveGame(g)});if(nv==='beaten'||nv==='done'){const el=document.querySelector(`[data-open="${CSS.escape(g.id)}"]`);if(el&&typeof confetti==='function')try{confetti(el,colorOf?colorOf(g):{h:350,s:80,l:60})}catch(_){}}return}
+  if(e.target.closest('[data-scopy]')){closeLayer();quickCopy(g);return}
   if(e.target.closest('[data-sopen]')){closeLayer();openEditor(g.id);return}if(e.target.closest('[data-sadd]')){closeLayer();openEditor();return}if(!e.target.closest('.ctx'))closeLayer()});
  d.addEventListener('contextmenu',e=>{e.preventDefault();closeLayer()});d.querySelector('[data-sset].on,[data-sset]')?.focus()}
 {let lp=0,sx=0,sy=0,eat=0,tgt=null;document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const c=e.target.closest&&e.target.closest('#out [data-open], .hs [data-open]');if(!c||ov.classList.contains('open'))return;sx=e.clientX;sy=e.clientY;tgt=c.dataset.open;clearTimeout(lp);
