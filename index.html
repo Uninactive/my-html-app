@@ -1445,6 +1445,7 @@ header,.bnav{transform:translateZ(0)}
 .mpbox{display:block!important}.mpbox>*,.mpbox .mprow,.mpbox .unitgrid,.mpbox .mpf{flex-shrink:0!important;min-height:min-content}
 .mpbox .unitgrid{display:flex!important;flex-wrap:wrap;gap:6px;height:auto!important;overflow:visible!important}
 .rsi .ingr .rmv{display:none!important}
+.ckneed2{margin-top:18px}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4236,7 +4237,7 @@ function grCook(id,i=0){const r=GR.recipes.find(x=>x.id===id);if(!r)return;const
  let c=$('#cookM');if(!c){c=document.createElement('div');c.id='cookM';c.className='cookm';c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');document.body.appendChild(c);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>ckWake=w).catch(()=>{})}catch(_){}}
  const done=i>=n;const g=G[i];
  c.innerHTML=`<div class="ckh"><button class="ib" data-ckx aria-label="Close cooking mode">${ico('x')}</button><b>${r.emoji||'🍽️'} ${esc(r.name)}</b><span class="mut">${done?'Done':`Step ${i+1} of ${n}`}</span></div><div class="ckbar"><i style="width:${(done?n:i)/n*100}%"></i></div>
- <div class="ckb" aria-live="polite">${done?`<div class="ckdone"><span>🎉</span><h2>Enjoy your ${esc(r.name)}!</h2><p class="mut">All ${n} steps done.</p></div>`:`<span class="ckn">${i+1}</span>${g.ing.length?`<div class="ckneed"><span class="mpl">You'll need</span><div class="rvchips big">${g.ing.map(x=>ingChip(x,s)).join('')}</div></div>`:''}${g.text?`<p class="cktxt">${esc(g.text)}</p>`:''}${g.after?`<div class="rvchips big">${g.after.map(x=>ingChip(x,s)).join('')}</div>`:''}`}</div>
+ <div class="ckb" aria-live="polite">${done?`<div class="ckdone"><span>🎉</span><h2>Enjoy your ${esc(r.name)}!</h2><p class="mut">All ${n} steps done.</p></div>`:`<span class="ckn">${i+1}</span>${g.text?`<p class="cktxt">${esc(g.text)}</p>`:''}${(()=>{const ing=[...g.ing,...(g.after||[])];return ing.length?`<div class="ckneed ckneed2"><span class="mpl">You'll need</span><div class="rvchips big">${ing.map(x=>ingChip(x,s)).join('')}</div></div>`:''})()}`}</div>
  <div class="ckf"><button class="btn ghost big" data-ckgo="${i-1}" ${i===0?'disabled':''}>${ico('chev','flip')}Back</button>${done?`<button class="btn grbtn big" data-ckx>${ico('check')}Finish</button>`:`<button class="btn grbtn big" data-ckgo="${i+1}">${i===n-1?'Done':'Next'}${ico('chev')}</button>`}</div>`;
  c.dataset.id=id;if(done){try{confetti(c,{h:85,s:.75,l:.45})}catch(_){}}}
 function ckClose(){const c=$('#cookM');if(c)c.remove();if(ckWake){ckWake.release().catch(()=>{});ckWake=null}}
