@@ -1414,6 +1414,14 @@ header,.bnav{transform:translateZ(0)}
 #rail2 .chip.svex,#rail2 .svbm.svex{border-style:dashed!important;opacity:.6}#rail2 .chip.svex{text-decoration:line-through;text-decoration-thickness:1.5px}
 .veye.on{color:var(--acc)}
 .fi.gifted{color:#e0569a}.fi.gifted svg{color:#e0569a}
+.stctx{width:min(300px,calc(100vw - 16px));padding:8px}
+.stctx-h{font-size:12.5px;font-weight:750;color:var(--mute);padding:4px 8px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.stctx .stgrid button{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:9px 10px;border-radius:10px;font-size:14px;font-weight:600}
+.stctx .stgrid button.on{background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
+.stctx .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.stctx-f{display:flex;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}.stctx-f button{flex:1;justify-content:center;font-size:13.5px}
+#out [data-open],.hs [data-open]{-webkit-touch-callout:none}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -2750,7 +2758,7 @@ document.addEventListener('contextmenu',e=>{const c=e.target.closest('.mc[data-m
 document.addEventListener('contextmenu',e=>{if(e.defaultPrevented)return;const b=document.body.classList;if(b.contains('at-hub')||b.contains('at-pay')||b.contains('at-tasks')||b.contains('at-books')||b.contains('at-watch')||b.contains('at-budget')||b.contains('at-garage')||b.contains('at-grocery')||ov.classList.contains('open')||document.getElementById('ov2'))return;
  if(e.target.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault();
  const gEl=e.target.closest('[data-open]');const g=gEl&&games.find(x=>x.id===gEl.dataset.open);const items=[];
- if(g)items.push({label:`Open ${g.title.length>26?g.title.slice(0,25)+'…':g.title}`,icon:'pad',run:()=>openEditor(g.id)});
+ if(g){stMenuGame(g,e.clientX,e.clientY);return}
  items.push({label:'Add game',icon:'plus',run:()=>openEditor()});
  ctxMenu(e.clientX,e.clientY,items)});
 let lpT=null,lpFired=false,lpXY=null;
@@ -4488,6 +4496,20 @@ function cuRun(el){if(el.children.length&&!(el.children.length===1&&el.firstElem
   for(const n of m.addedNodes){if(n.nodeType!==1||n.classList.contains('chipind'))continue;if(n.matches(CU_SEL))q.add(n);n.querySelectorAll&&n.querySelectorAll(CU_SEL).forEach(x=>q.add(x));if(n.matches('.bkchips'))qp.add(n);n.querySelectorAll&&n.querySelectorAll('.bkchips').forEach(x=>qp.add(x))}}
   if((q.size||qp.size)&&!sch){sch=true;requestAnimationFrame(flush)}}).observe(document.body,{childList:true,subtree:true});}
 /* svex */
+/* right-click / hold a game: change its status */
+function stMenuGame(g,x,y){closeLayer();const d=document.createElement('div');d.id='ov2';d.className='ov2 clear';const opts=[...STATUS.map(s=>[s[0],s[1],s[2]]),['','Unsorted','#8a8299']];
+ d.innerHTML=`<div class="ctx stctx" role="menu"><div class="stctx-h">${esc(g.title.length>30?g.title.slice(0,29)+'…':g.title)}</div><div class="stgrid">${opts.map(([k,l,c])=>`<button role="menuitemradio" aria-checked="${(g.status||'')===k}" data-sset="${k}" class="${(g.status||'')===k?'on':''}" style="--c:${c}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div><div class="stctx-f"><button data-sopen>${ico('pad')}Open game</button><button data-sadd>${ico('plus')}Add game</button></div></div>`;
+ document.body.appendChild(d);const m=d.querySelector('.ctx'),r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-sset]');if(b){const old=g.status,nv=b.dataset.sset;closeLayer();if(old===nv)return;g.status=nv;saveGame(g);const nm=nv?(SMAP[nv]||[0,nv])[1]:'Unsorted';
+   toast(`${g.title} → ${nm}`,()=>{g.status=old;saveGame(g)});if(nv==='beaten'||nv==='done'){const el=document.querySelector(`[data-open="${CSS.escape(g.id)}"]`);if(el&&typeof confetti==='function')try{confetti(el,colorOf?colorOf(g):{h:350,s:80,l:60})}catch(_){}}return}
+  if(e.target.closest('[data-sopen]')){closeLayer();openEditor(g.id);return}if(e.target.closest('[data-sadd]')){closeLayer();openEditor();return}if(!e.target.closest('.ctx'))closeLayer()});
+ d.addEventListener('contextmenu',e=>{e.preventDefault();closeLayer()});d.querySelector('[data-sset].on,[data-sset]')?.focus()}
+{let lp=0,sx=0,sy=0,eat=0,tgt=null;document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const c=e.target.closest&&e.target.closest('#out [data-open], .hs [data-open]');if(!c||ov.classList.contains('open'))return;sx=e.clientX;sy=e.clientY;tgt=c.dataset.open;clearTimeout(lp);
+  lp=setTimeout(()=>{const g=games.find(x=>x.id===tgt);if(!g)return;eat=Date.now();try{getSelection().removeAllRanges()}catch(_){}stMenuGame(g,sx,sy+12)},520)},true);
+ addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(lp);lp=0}},true);addEventListener('scroll',()=>{clearTimeout(lp);lp=0},{passive:true,capture:true});
+ addEventListener('pointerup',()=>{clearTimeout(lp);lp=0},true);addEventListener('pointercancel',()=>{clearTimeout(lp);lp=0},true);
+ document.addEventListener('click',e=>{if(Date.now()-eat<700&&!(e.target.closest&&e.target.closest('.ctx'))){e.preventDefault();e.stopPropagation();eat=0}},true);}
+
 const KXN={next:'Play next',vr:'VR',pwf:'Play with friends',soon:'Coming soon',out:'Released',dlc:'DLC',mod:'Mods',inc:'Included games'};
 function kxToggle(k){const on=!KX.has(k);on?KX.add(k):KX.delete(k);if(on){if(k==='next'&&F.prio.length===1&&F.prio[0]==='4')F.prio=[];if(k==='vr')F.vr=false;if(k==='pwf')F.pwf=false;if(k===F.rel)F.rel='';if(F.kind.includes(k))F.kind=[]}render();
  toast(on?`Hiding ${KXN[k]} games — tap All or a status to show them`:`${KXN[k]} games are back`,()=>kxToggle(k))}
