@@ -4565,9 +4565,9 @@ function launchMenu(g,d){const m=d.querySelector('.ctx');const cur=(g.copies[0]|
  const r=m.getBoundingClientRect();if(r.bottom>innerHeight-8)m.style.top=Math.max(8,innerHeight-r.height-8)+'px';
  m.onclick=e=>{const b=e.target.closest('[data-lset]');if(b){e.stopPropagation();applyLauncher(g,b.dataset.lset);closeLayer();return}if(e.target.closest('[data-lback]')){e.stopPropagation();const x=parseFloat(m.style.left),y=parseFloat(m.style.top);stMenuGame(g,x,y)}}}
 function applyLauncher(g,l){const before=JSON.parse(JSON.stringify(g.copies));let c=g.copies[0];
- if(!c){c={...blankCopy(),platform:PC_LN.includes(l)?'PC':'',ownership:'Owned'};g.copies.push(c)}
- c.launcher=l;c.format='Digital';if(!c.platform&&PC_LN.includes(l))c.platform='PC';saveGame(g);
- toast(`${g.title}: Digital · ${l}`,()=>{g.copies=before;saveGame(g)})}
+ if(!c){c={...blankCopy(),ownership:'Owned'};g.copies.push(c)}
+ c.launcher=l;c.format='Digital';if(!['PlayStation','Nintendo'].includes(l))c.platform='PC';saveGame(g);
+ toast(`${g.title}: ${c.platform?c.platform+' · ':''}Digital · ${l}`,()=>{g.copies=before;saveGame(g)})}
 
 function quickCopy(g){closeLayer();const last=g.copies[0]||{};const d=document.createElement('div');d.id='ov2';d.className='ov2';let fmt=last.format||'Digital';
  d.innerHTML=`<div class="cbox bform qcbox" role="dialog" aria-modal="true" aria-label="Add a copy"><h3>${ico('copy')}Add a copy</h3><p class="mut" style="margin:-6px 0 12px">${esc(g.title)}</p>
