@@ -1414,13 +1414,16 @@ header,.bnav{transform:translateZ(0)}
 #rail2 .chip.svex,#rail2 .svbm.svex{border-style:dashed!important;opacity:.6}#rail2 .chip.svex{text-decoration:line-through;text-decoration-thickness:1.5px}
 .veye.on{color:var(--acc)}
 .fi.gifted{color:#e0569a}.fi.gifted svg{color:#e0569a}
-.stctx{width:min(300px,calc(100vw - 16px));padding:8px}
-.stctx-h{font-size:12.5px;font-weight:750;color:var(--mute);padding:4px 8px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.stctx .stgrid button{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:9px 10px;border-radius:10px;font-size:14px;font-weight:600}
-.stctx .stgrid button.on{background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
-.stctx .dot{width:9px;height:9px;border-radius:50%;flex:none}
-.stctx-f{display:flex;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}.stctx-f button{flex:1;justify-content:center;font-size:13.5px}
+.stctx{width:min(264px,calc(100vw - 16px));padding:6px}
+.stctx-h{font-size:12.5px;font-weight:750;color:var(--mute);padding:6px 10px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg{padding:4px 4px 2px}.stgl{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);opacity:.75;padding:2px 6px 4px}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.stctx .stgrid button{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:7px 8px;border-radius:8px;font-size:13.5px;font-weight:600;background:none;border:0}
+.stctx .stgrid button:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
+.stctx .stgrid button.on{background:color-mix(in srgb,var(--c) 20%,transparent);font-weight:750}
+.stctx .stgrid .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c)}
+.stctx .stgrid button.on .dot{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.stctx-f{display:flex;gap:2px;margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}.stctx-f button{flex:1;justify-content:center;font-size:13px;padding:8px}
 #out [data-open],.hs [data-open]{-webkit-touch-callout:none}
 .rvs li.rving .rvn.rvi2{background:transparent;color:var(--mute);box-shadow:none}.rvs li.rving .rvn.rvi2 svg{width:15px;height:15px}.rvs li.rving button{padding-top:4px;padding-bottom:4px}
 .rsteps{display:flex;flex-direction:column;gap:10px}
@@ -4553,10 +4556,12 @@ function quickCopy(g){closeLayer();const last=g.copies[0]||{};const d=document.c
  setTimeout(()=>d.querySelector('#qcPl').focus(),40)}
 
 /* right-click / hold a game: change its status */
-function stMenuGame(g,x,y){closeLayer();const d=document.createElement('div');d.id='ov2';d.className='ov2 clear';const opts=[...STATUS.map(s=>[s[0],s[1],s[2]]),['','Unsorted','#8a8299']];
- d.innerHTML=`<div class="ctx stctx" role="menu"><div class="stctx-h">${esc(g.title.length>30?g.title.slice(0,29)+'…':g.title)}</div><div class="stgrid">${opts.map(([k,l,c])=>`<button role="menuitemradio" aria-checked="${(g.status||'')===k}" data-sset="${k}" class="${(g.status||'')===k?'on':''}" style="--c:${c}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div><div class="stctx-f"><button data-scopy>${ico('copy')}Copy</button><button data-sadd>${ico('plus')}Game</button></div></div>`;
+function stMenuGame(g,x,y){closeLayer();const d=document.createElement('div');d.id='ov2';d.className='ov2 clear';
+ const GRP=[['To play',['wish','backlog','playing','hold']],['Finished',['beaten','done','dropped','pass']],['Ongoing',['forever','party']]];
+ d.innerHTML=`<div class="ctx stctx" role="menu"><div class="stctx-h">${esc(g.title.length>32?g.title.slice(0,31)+'…':g.title)}</div>${GRP.map(([lab,ks])=>`<div class="stg"><span class="stgl">${lab}</span><div class="stgrid">${ks.filter(k=>SMAP[k]).map(k=>{const s=SMAP[k],on=g.status===k;return`<button role="menuitemradio" aria-checked="${on}" data-sset="${k}" class="${on?'on':''}" style="--c:${s[2]}" ${on?'title="Tap again to clear the status"':''}><span class="dot"></span>${s[1]}</button>`}).join('')}</div></div>`).join('')}
+ <div class="stctx-f"><button data-scopy>${ico('copy')}Copy</button><button data-sadd>${ico('plus')}Game</button></div></div>`;
  document.body.appendChild(d);const m=d.querySelector('.ctx'),r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
- d.addEventListener('click',e=>{const b=e.target.closest('[data-sset]');if(b){const old=g.status,nv=b.dataset.sset;closeLayer();if(old===nv)return;g.status=nv;saveGame(g);const nm=nv?(SMAP[nv]||[0,nv])[1]:'Unsorted';
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-sset]');if(b){const old=g.status;let nv=b.dataset.sset;closeLayer();if(old===nv)nv='';g.status=nv;saveGame(g);const nm=nv?(SMAP[nv]||[0,nv])[1]:'Unsorted';
    toast(`${g.title} → ${nm}`,()=>{g.status=old;saveGame(g)});if(nv==='beaten'||nv==='done'){const el=document.querySelector(`[data-open="${CSS.escape(g.id)}"]`);if(el&&typeof confetti==='function')try{confetti(el,colorOf?colorOf(g):{h:350,s:80,l:60})}catch(_){}}return}
   if(e.target.closest('[data-scopy]')){closeLayer();quickCopy(g);return}
   if(e.target.closest('[data-sopen]')){closeLayer();openEditor(g.id);return}if(e.target.closest('[data-sadd]')){closeLayer();openEditor();return}if(!e.target.closest('.ctx'))closeLayer()});
