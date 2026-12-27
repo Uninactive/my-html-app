@@ -1466,6 +1466,17 @@ header,.bnav{transform:translateZ(0)}
 .stctx .stctx-f.top{display:grid;grid-template-columns:1fr 1fr;gap:0 2px}
 .stctx .stctx-f.top button{justify-content:flex-start;padding:0 7px;gap:4px;height:30px;font-size:12.5px;border-radius:7px}
 .stctx .stctx-f.top button svg{width:13px;height:13px;margin-left:-3px}
+.stctx .stctx-f.top button[data-slaunch]{grid-column:1/-1}
+.stctx .stl{font-style:normal;color:var(--mute);font-weight:600;margin-left:2px;overflow:hidden;text-overflow:ellipsis}
+.stctx .stchev{width:12px!important;height:12px!important;margin-left:auto!important;opacity:.6}
+.stlh{display:flex;align-items:center;gap:4px;padding-left:2px!important}
+.stctx .stback{width:24px!important;height:24px!important;padding:0!important;justify-content:center;flex:none}
+.stctx .stback svg{width:13px;height:13px}
+.stlist{max-height:min(60vh,360px);overflow:auto;display:flex;flex-direction:column}
+.stctx .stlist button{height:30px;padding:0 8px;gap:7px;font-size:12.5px;border-radius:7px}
+.stctx .stlist button i{width:13px;flex:none}.stctx .stlist button svg{width:13px;height:13px;color:var(--acc)}
+.stctx .stlist button b{margin-left:auto;font-size:11px;color:var(--mute);font-weight:700}
+.stctx .stlist button.on{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -4547,6 +4558,17 @@ function cuRun(el){if(el.children.length&&!(el.children.length===1&&el.firstElem
   for(const n of m.addedNodes){if(n.nodeType!==1||n.classList.contains('chipind'))continue;if(n.matches(CU_SEL))q.add(n);n.querySelectorAll&&n.querySelectorAll(CU_SEL).forEach(x=>q.add(x));if(n.matches('.bkchips'))qp.add(n);n.querySelectorAll&&n.querySelectorAll('.bkchips').forEach(x=>qp.add(x))}}
   if((q.size||qp.size)&&!sch){sch=true;requestAnimationFrame(flush)}}).observe(document.body,{childList:true,subtree:true});}
 /* svex */
+const PC_LN=['Steam','Epic Games Launcher','GOG Galaxy','EA app','Ubisoft Connect','Battle.net','Xbox app','Amazon Games','itch.io app','Rockstar Launcher','Heroic','Playnite','Lutris','DRM-free'];
+function launchMenu(g,d){const m=d.querySelector('.ctx');const cur=(g.copies[0]||{}).launcher||'';const used={};games.forEach(x=>x.copies.forEach(c=>{if(c.launcher)used[c.launcher]=(used[c.launcher]||0)+1}));
+ const list=uniq([...Object.keys(used).sort((a,b)=>used[b]-used[a]),...(SUGG.launcher||[])]);
+ m.innerHTML=`<div class="stctx-h stlh"><button class="stback" data-lback aria-label="Back">${ico('chev','flip')}</button>Launcher · ${esc(g.title.length>22?g.title.slice(0,21)+'…':g.title)}</div><div class="stlist">${list.map(l=>`<button data-lset="${esc(l)}" class="${l===cur?'on':''}">${l===cur?ico('check'):'<i></i>'}${esc(l)}${used[l]?`<b>${used[l]}</b>`:''}</button>`).join('')}</div>`;
+ const r=m.getBoundingClientRect();if(r.bottom>innerHeight-8)m.style.top=Math.max(8,innerHeight-r.height-8)+'px';
+ m.onclick=e=>{const b=e.target.closest('[data-lset]');if(b){e.stopPropagation();applyLauncher(g,b.dataset.lset);closeLayer();return}if(e.target.closest('[data-lback]')){e.stopPropagation();const x=parseFloat(m.style.left),y=parseFloat(m.style.top);stMenuGame(g,x,y)}}}
+function applyLauncher(g,l){const before=JSON.parse(JSON.stringify(g.copies));let c=g.copies[0];
+ if(!c){c={...blankCopy(),platform:PC_LN.includes(l)?'PC':'',ownership:'Owned'};g.copies.push(c)}
+ c.launcher=l;c.format='Digital';if(!c.platform&&PC_LN.includes(l))c.platform='PC';saveGame(g);
+ toast(`${g.title}: Digital · ${l}`,()=>{g.copies=before;saveGame(g)})}
+
 function quickCopy(g){closeLayer();const last=g.copies[0]||{};const d=document.createElement('div');d.id='ov2';d.className='ov2';let fmt=last.format||'Digital';
  d.innerHTML=`<div class="cbox bform qcbox" role="dialog" aria-modal="true" aria-label="Add a copy"><h3>${ico('copy')}Add a copy</h3><p class="mut" style="margin:-6px 0 12px">${esc(g.title)}</p>
  <div class="g2"><label class="f"><span>Platform</span><input id="qcPl" list="dl-qpl" value="${esc(last.platform||'')}" placeholder="PC, Switch…"></label>
@@ -4571,11 +4593,12 @@ function quickCopy(g){closeLayer();const last=g.copies[0]||{};const d=document.c
 /* right-click / hold a game: change its status */
 function stMenuGame(g,x,y){closeLayer();const d=document.createElement('div');d.id='ov2';d.className='ov2 clear';
  const GRP=[['To play',['wish','backlog','playing','hold']],['Finished',['beaten','done','dropped','pass']],['Ongoing',['forever','party']]];
- d.innerHTML=`<div class="ctx stctx" role="menu"><div class="stctx-h">${esc(g.title.length>32?g.title.slice(0,31)+'…':g.title)}</div><div class="stctx-f top"><button data-scopy>${ico('copy')}Copy</button><button data-sadd>${ico('plus')}Game</button></div>${GRP.map(([lab,ks])=>`<div class="stg"><div class="stgrid">${ks.filter(k=>SMAP[k]).map(k=>{const s=SMAP[k],on=g.status===k;return`<button role="menuitemradio" aria-checked="${on}" data-sset="${k}" class="${on?'on':''}" style="--c:${s[2]}" ${on?'title="Tap again to clear the status"':''}><span class="dot"></span>${s[1]}</button>`}).join('')}</div></div>`).join('')}</div>`;
+ d.innerHTML=`<div class="ctx stctx" role="menu"><div class="stctx-h">${esc(g.title.length>32?g.title.slice(0,31)+'…':g.title)}</div><div class="stctx-f top"><button data-scopy>${ico('copy')}Copy</button><button data-sadd>${ico('plus')}Game</button><button data-slaunch>${ico('grid')}Launcher${(()=>{const l=(g.copies[0]||{}).launcher;return l?`<em class="stl">${esc(l.length>12?l.slice(0,11)+'…':l)}</em>`:''})()}${ico('chev','stchev')}</button></div>${GRP.map(([lab,ks])=>`<div class="stg"><div class="stgrid">${ks.filter(k=>SMAP[k]).map(k=>{const s=SMAP[k],on=g.status===k;return`<button role="menuitemradio" aria-checked="${on}" data-sset="${k}" class="${on?'on':''}" style="--c:${s[2]}" ${on?'title="Tap again to clear the status"':''}><span class="dot"></span>${s[1]}</button>`}).join('')}</div></div>`).join('')}</div>`;
  document.body.appendChild(d);const m=d.querySelector('.ctx'),r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
  d.addEventListener('click',e=>{const b=e.target.closest('[data-sset]');if(b){const old=g.status;let nv=b.dataset.sset;closeLayer();if(old===nv)nv='';g.status=nv;saveGame(g);const nm=nv?(SMAP[nv]||[0,nv])[1]:'Unsorted';
    toast(`${g.title} → ${nm}`,()=>{g.status=old;saveGame(g)});if(nv==='beaten'||nv==='done'){const el=document.querySelector(`[data-open="${CSS.escape(g.id)}"]`);if(el&&typeof confetti==='function')try{confetti(el,colorOf?colorOf(g):{h:350,s:80,l:60})}catch(_){}}return}
   if(e.target.closest('[data-scopy]')){closeLayer();quickCopy(g);return}
+  if(e.target.closest('[data-slaunch]')){launchMenu(g,d);return}
   if(e.target.closest('[data-sopen]')){closeLayer();openEditor(g.id);return}if(e.target.closest('[data-sadd]')){closeLayer();openEditor();return}if(!e.target.closest('.ctx'))closeLayer()});
  d.addEventListener('contextmenu',e=>{e.preventDefault();closeLayer()});d.querySelector('[data-sset].on,[data-sset]')?.focus()}
 {let lp=0,sx=0,sy=0,eat=0,tgt=null;document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const c=e.target.closest&&e.target.closest('#out [data-open], .hs [data-open]');if(!c||ov.classList.contains('open'))return;sx=e.clientX;sy=e.clientY;tgt=c.dataset.open;clearTimeout(lp);
