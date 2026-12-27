@@ -1442,6 +1442,9 @@ header,.bnav{transform:translateZ(0)}
 .flow .rsi .ingr .rx{grid-row:1;grid-column:4}
 @media(max-width:520px){.rstep>.rsh .rmv{display:none}}
 .mpbox{padding-bottom:0}.mpbox .cacts{position:sticky;bottom:0;background:var(--bg);margin:14px -20px 0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.mpbox{display:block!important}.mpbox>*,.mpbox .mprow,.mpbox .mpu,.mpbox .mpf{flex-shrink:0!important;min-height:min-content}
+.mpbox .mpu{display:flex!important;flex-wrap:wrap;gap:6px;height:auto!important;overflow:visible!important}
+.rsi .ingr .rmv{display:none!important}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
