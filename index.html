@@ -1477,6 +1477,12 @@ header,.bnav{transform:translateZ(0)}
 .stctx .stlist button i{width:13px;flex:none}.stctx .stlist button svg{width:13px;height:13px;color:var(--acc)}
 .stctx .stlist button b{margin-left:auto;font-size:11px;color:var(--mute);font-weight:700}
 .stctx .stlist button.on{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+/* phones: no text highlighting anywhere except in boxes you type in */
+@media (hover:none) and (pointer:coarse){
+ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+ *{-webkit-tap-highlight-color:transparent}
+}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
