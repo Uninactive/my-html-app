@@ -1483,6 +1483,86 @@ header,.bnav{transform:translateZ(0)}
  input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
  *{-webkit-tap-highlight-color:transparent}
 }
+/* ===== Keys app ===== */
+#keys,#keystab{display:none}.at-keys #keys{display:block}
+.at-keys>header,.at-keys>main,.at-keys #home,.at-keys .fab,.at-keys #tabbar,.at-keys #hub,.at-keys #pay,.at-keys #paytab,.at-keys #tasks,.at-keys #tasktab,.at-keys #books,.at-keys #booktab,.at-keys #watch,.at-keys #watchtab,.at-keys #budget,.at-keys #budgettab,.at-keys #garage,.at-keys #garagetab,.at-keys #grocery,.at-keys #grocerytab{display:none!important}
+body:not(.at-keys) #keys,body:not(.at-keys) #keystab{display:none!important}
+.kybtn{background:#a855f7!important;color:#fff!important;border-color:#a855f7!important}
+.at-keys .shh h2 svg,#keys .pcard h3 svg{color:#a855f7}
+.kywrap{max-width:1100px}
+.kystats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kystats .dst b{font-size:22px;font-family:"Chakra Petch",ui-monospace,monospace}.kystats .dst span{font-size:12.5px;color:var(--mute)}
+.kym3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kyup b{color:#22a559}.kydn b{color:#e5484d}.kygood{color:#22a559}.kybad{color:#e5484d}
+.kywb{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.kytool{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kysearch{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.kysearch input{border:0;background:none;outline:0;font:inherit;color:var(--ink);flex:1;min-width:0}
+.kytool select{height:44px;border-radius:14px;padding:0 34px 0 12px}
+.kychips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.kychips .chip em{font-style:normal;opacity:.6;font-size:12px;margin-left:2px}.kysep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.kygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.kycard{display:flex;flex-direction:column;border-radius:18px;background:var(--panel);border:1px solid var(--line);overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+@media(hover:hover){.kycard:hover{transform:translateY(-3px);box-shadow:var(--sh)}}
+.kyart{position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--panel2)}
+.kyart .fb,.kyart img,.kyecv .fb,.kyecv img,.kymc .fb,.kymc img,.kyfc .fb,.kyfc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kyart .fb{padding:12px 12px 52px}.kyart .fb em{top:44px;left:12px;font-size:38px}
+.kyecv .fb,.kymc .fb,.kyfc .fb{padding:6px}
+.kymc .fb span,.kyfc .fb span,.kyecv .fb span{display:none}.kymc .fb em{font-size:16px;top:6px;left:6px}.kyecv .fb em,.kyfc .fb em{font-size:26px;top:8px;left:8px}
+.kyst{position:absolute;left:8px;top:8px;padding:3px 9px;border-radius:99px;background:var(--c);color:#fff;font-size:11.5px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.kyex{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 8px;border-radius:10px;font-size:12px;font-weight:800;color:#fff;background:#d97706;box-shadow:0 2px 10px rgba(0,0,0,.3)}.kyex.bad{background:#dc2626}.kyex .i{width:14px;height:14px}
+.kycopy{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:11px;border:0;display:grid;place-items:center;background:rgba(20,14,30,.72);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}.kycopy .i{width:17px;height:17px}
+.kyi{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;min-width:0}
+.kyt{font-size:14.5px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kym,.kyacct{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kyacct{display:flex;align-items:center;gap:4px}.kyacct .i{width:12px;height:12px;flex:none}
+.kyp{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:13px}.kyp b{font-size:15px}.kyp span{font-size:12px;color:var(--mute)}.kyp span.kygood{color:#22a559}.kyp span.kybad{color:#e5484d}
+.kyempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:50px 16px}.kyempty p{max-width:420px}
+.kynone{padding:30px 0;text-align:center}.lnk{border:0;background:none;color:#a855f7;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.kybtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-6px}.kybtop p{margin:0}
+.kybl{display:flex;flex-direction:column;gap:14px}
+.kybh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.kybh h3{margin:0}.kybh p{margin:2px 0 0;font-size:13px}
+.kybn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.kybn span{display:flex;flex-direction:column;font-size:12px;color:var(--mute);padding:10px;border-radius:12px;background:var(--panel2)}.kybn b{font-size:16px;color:var(--ink)}.kybn b.kygood{color:#22a559}.kybn b.kybad{color:#e5484d}
+.kybw{display:flex;gap:8px;align-items:center;margin:0 0 10px;padding:9px 12px;border-radius:12px;font-size:13px;font-weight:600;background:color-mix(in srgb,#ffb72b 16%,var(--panel));color:color-mix(in srgb,#b45309 80%,var(--ink))}.kybw.bad{background:color-mix(in srgb,#ff4f5e 14%,var(--panel));color:color-mix(in srgb,#dc2626 85%,var(--ink))}.kybw.ok{background:var(--panel2);color:var(--mute)}.kybw .i{flex:none;width:16px;height:16px}
+.kybk{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.kybk::-webkit-scrollbar{display:none}
+.kymini{flex:none;width:86px;display:flex;flex-direction:column;gap:4px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.kymc{position:relative;display:block;width:86px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--panel2);box-shadow:inset 0 -3px 0 var(--c)}
+.kymini>span:nth-child(2){font-size:11.5px;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.kymini i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--c)}
+.kymini.add{align-items:center;justify-content:center;width:86px;aspect-ratio:2/3;border:1.5px dashed var(--line);border-radius:10px;color:var(--mute);font-size:12px;text-align:center}
+.kytbl{display:flex;flex-direction:column}.kytbl>div,.kytbl>button{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font:inherit;color:inherit;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font-size:14px}
+.kytbl.kyb2>button{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));cursor:pointer}
+.kytbl span:first-child{display:flex;flex-direction:column;min-width:0;font-weight:600}.kytbl em{font-style:normal;font-size:11.5px;color:var(--mute);font-weight:500}.kytbl>*>:not(:first-child){text-align:right}
+.kytbl .kyth{order:-1;border-top:0;padding-top:0;font-size:11.5px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.kyeh{display:flex;gap:14px;align-items:flex-start}
+.kyecv{position:relative;flex:none;width:96px;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--panel2)}
+.kycvb{display:flex;gap:6px;flex-wrap:wrap}.kycvb .btn.sm{margin-left:0}
+.kyurl{height:38px;border-radius:10px;font-size:13px}
+.kypick{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}.kypick button{border:0;padding:0;border-radius:8px;overflow:hidden;aspect-ratio:2/3;background:var(--panel2);cursor:pointer}.kypick img{width:100%;height:100%;object-fit:cover;display:block}.kypick p{grid-column:1/-1;margin:0}
+.kyseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kyseg button{height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer}
+.kyseg button.on{background:var(--c);border-color:var(--c);color:#fff}
+.kykey{display:flex;gap:8px;align-items:flex-end}.kykey .f{flex:1}.kykey .btn{flex:none;height:44px}
+.mono,input.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace!important;letter-spacing:.5px}
+.kyshare{height:44px;display:flex;align-items:center;gap:4px;padding:0 12px;border-radius:12px;background:var(--panel2);font-weight:500;color:var(--mute);font-size:13px}.kyshare b{color:var(--ink);font-size:15px}
+.kychk{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;font-weight:600;cursor:pointer;align-self:end;min-height:44px}.kychk em{font-style:normal;font-weight:500;color:var(--mute);font-size:12px}.kychk input{width:20px;height:20px;accent-color:#a855f7;flex:none}
+.kysell{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:color-mix(in srgb,#a855f7 7%,var(--panel));border:1px solid color-mix(in srgb,#a855f7 22%,var(--line))}.kysell h3{margin:0;font-size:15px}.kysell .kynet{margin:-2px 0 0}
+.kymod:not(.st-sold) .kysoldf{display:none}
+.kygf{background:#1c1a24!important;color:#fff!important;border-color:#1c1a24!important}
+.kycp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:2px 10px;align-items:center;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font:inherit;color:inherit;text-align:left;cursor:pointer}.kycp span{font-size:11.5px;color:var(--mute);font-weight:700}.kycp b{font-size:14px;font-weight:600;word-break:break-word}.kycp .i{grid-row:1/3;grid-column:2;color:#a855f7}
+.kyml{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto}.kyml button{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font:inherit;color:inherit;font-size:13.5px;text-align:left;cursor:pointer}.kyml span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kyart0{display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,#a855f7 32%,var(--panel2)),color-mix(in srgb,#2c9fd9 14%,var(--panel2)))}
+.kyfan{position:relative;width:200px;height:150px}
+.kyfc{position:absolute;top:8px;left:calc(50% - 46px + (var(--i) - 1) * 62px);width:92px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;transform:rotate(calc((var(--i) - 1) * 8deg)) translateY(calc(var(--i) * 0px));box-shadow:0 10px 24px -8px rgba(0,0,0,.45);background:var(--panel2)}
+.kyfc[style*="--i:1"]{z-index:2;transform:translateY(-6px)}
+.kybig{filter:drop-shadow(0 12px 22px rgba(120,40,200,.35))}
+@media(max-width:760px){
+ .at-keys #keystab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+ #keystab .tab{flex:1;flex-direction:column;height:auto;gap:2px;padding:6px 0;font-size:11px;justify-content:center;border-radius:12px;text-align:center}
+ #keystab .tab svg{width:22px;height:22px}#keystab .tab.on{background:transparent;color:#a855f7}
+ .kystats{grid-template-columns:repeat(2,minmax(0,1fr))}.kym3{grid-template-columns:repeat(3,minmax(0,1fr))}.kym3 .dst b{font-size:17px}
+ .kygrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .kytool{flex-wrap:nowrap}.kysearch{min-width:0}.kytool select{width:104px;flex:none;padding-right:26px}.kytool .btn span{display:none}.kytool .btn{width:44px;flex:none;padding:0;justify-content:center}.kytool .btn .i{margin:0}
+ .kybn{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kyecv{width:78px}
+ .kyseg button{font-size:13px}
+}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1571,6 +1651,8 @@ header,.bnav{transform:translateZ(0)}
 <nav class="tabbar" id="garagetab" aria-label="Garage"></nav>
 <section id="garage" aria-label="Garage"></section>
 <section id="grocery" aria-label="Groceries"></section>
+<section id="keys" aria-label="Keys"></section>
+<nav class="tabbar" id="keystab" aria-label="Keys"></nav>
 <nav class="tabbar" id="grocerytab" aria-label="Groceries"></nav>
 <nav class="tabbar" id="budgettab" aria-label="Budget"></nav>
 <nav class="tabbar" id="booktab" aria-label="Books"></nav>
@@ -2290,8 +2372,8 @@ let revQ=0;function reveal(){revQ=0;if(!revIO||RM.matches)return;document.queryS
 const revMO=new MutationObserver(()=>{if(!revQ)revQ=requestAnimationFrame(reveal)});['#out','#home'].forEach(q=>{const el=$(q);if(el)revMO.observe(el,{childList:true,subtree:true})});
 /* ---------- tab slide ---------- */
 let lastView=null;
-function slideIn(){const hsh=location.hash.replace('#','')||'apps';const ORD=['apps','games','watch','books','backlog','watch-library','books-library','games-stats','watch-stats','books-stats','pay','pay-period','pay-history','pay-setup','tasks','tasks-upcoming','tasks-lists','tasks-l','tasks-done','budget','budget-activity','budget-plan','budget-goals','garage','garage-maint','garage-log','garage-info','grocery','grocery-recipes','grocery-history'];const cur=Math.max(0,ORD.indexOf(hsh.startsWith('tasks-l-')?'tasks-l':hsh));
- if(lastView===null||lastView===cur||RM.matches){lastView=cur;return}const b=document.body.classList;const el=b.contains('at-hub')?$('#hub'):b.contains('at-home')?$('#home'):b.contains('at-pay')?$('#pay'):b.contains('at-tasks')?$('#tasks'):b.contains('at-books')?$('#books'):b.contains('at-watch')?$('#watch'):b.contains('at-budget')?$('#budget'):b.contains('at-garage')?$('#garage'):b.contains('at-grocery')?$('#grocery'):$('main');
+function slideIn(){const hsh=location.hash.replace('#','')||'apps';const ORD=['apps','games','watch','books','backlog','watch-library','books-library','games-stats','watch-stats','books-stats','pay','pay-period','pay-history','pay-setup','tasks','tasks-upcoming','tasks-lists','tasks-l','tasks-done','budget','budget-activity','budget-plan','budget-goals','garage','garage-maint','garage-log','garage-info','grocery','grocery-recipes','grocery-history','keys','keys-bundles','keys-money'];const cur=Math.max(0,ORD.indexOf(hsh.startsWith('tasks-l-')?'tasks-l':hsh));
+ if(lastView===null||lastView===cur||RM.matches){lastView=cur;return}const b=document.body.classList;const el=b.contains('at-hub')?$('#hub'):b.contains('at-home')?$('#home'):b.contains('at-pay')?$('#pay'):b.contains('at-tasks')?$('#tasks'):b.contains('at-books')?$('#books'):b.contains('at-watch')?$('#watch'):b.contains('at-budget')?$('#budget'):b.contains('at-garage')?$('#garage'):b.contains('at-grocery')?$('#grocery'):b.contains('at-keys')?$('#keys'):$('main');
  const dir=cur>lastView?'vin-r':'vin-l';lastView=cur;if(!el)return;el.classList.remove('vin-r','vin-l');void el.offsetWidth;el.classList.add(dir);el.addEventListener('animationend',()=>el.classList.remove(dir),{once:true})}
 ov.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(!b||!CS)return;const k=b.dataset.case;
  if(k==='go')caseSpin();else if(k==='skip')CS.skip=true;else if(k==='snd'){settings.caseMute=!settings.caseMute;persist();b.innerHTML=sndIco()}});
@@ -2475,10 +2557,10 @@ function bundleForm(b0,{onSave,fromCopy}={}){closeLayer();const isNew=!bundles.s
 const atHome=()=>document.body.classList.contains('at-home');
 function go(h){h=String(h||'').replace(/^#/,'');if(location.hash.replace(/^#/,'')!==h){try{location.hash=h}catch(e){}}route()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey)return;e.preventDefault();go(a.getAttribute('href'))});
-function route(){const hsh=location.hash,b=document.body.classList;const pay=/^#pay(-|$)/.test(hsh),game=hsh==='#backlog'||hsh==='#games'||hsh==='#games-stats',tasks=/^#tasks(-|$)/.test(hsh),books=/^#books(-|$)/.test(hsh),watch=/^#watch(-|$)/.test(hsh),budget=/^#budget(-|$)/.test(hsh),garage=/^#garage(-|$)/.test(hsh),grocery=/^#grocery(-|$)/.test(hsh);
- b.toggle('at-hub',!pay&&!game&&!tasks&&!books&&!watch&&!budget&&!garage&&!grocery);b.toggle('at-grocery',grocery);b.toggle('at-garage',garage);b.toggle('at-budget',budget);b.toggle('at-books',books);b.toggle('at-watch',watch);b.toggle('at-home',hsh==='#games'||hsh==='#games-stats');b.toggle('at-gstats',hsh==='#games-stats');b.toggle('in-game',game);b.toggle('at-pay',pay);b.toggle('at-tasks',tasks);b.toggle('in-app',pay||game||tasks||books||watch||budget||garage||grocery);
+function route(){const hsh=location.hash,b=document.body.classList;const pay=/^#pay(-|$)/.test(hsh),game=hsh==='#backlog'||hsh==='#games'||hsh==='#games-stats',tasks=/^#tasks(-|$)/.test(hsh),books=/^#books(-|$)/.test(hsh),watch=/^#watch(-|$)/.test(hsh),budget=/^#budget(-|$)/.test(hsh),garage=/^#garage(-|$)/.test(hsh),grocery=/^#grocery(-|$)/.test(hsh),kys=/^#keys(-|$)/.test(hsh);
+ b.toggle('at-hub',!pay&&!game&&!tasks&&!books&&!watch&&!budget&&!garage&&!grocery&&!kys);b.toggle('at-grocery',grocery);b.toggle('at-keys',kys);b.toggle('at-garage',garage);b.toggle('at-budget',budget);b.toggle('at-books',books);b.toggle('at-watch',watch);b.toggle('at-home',hsh==='#games'||hsh==='#games-stats');b.toggle('at-gstats',hsh==='#games-stats');b.toggle('in-game',game);b.toggle('at-pay',pay);b.toggle('at-tasks',tasks);b.toggle('in-app',pay||game||tasks||books||watch||budget||garage||grocery||kys);
  if(ov.classList.contains('open')&&!game&&!document.getElementById('syncM'))closeOv(true);closeLayer();
- drawTabs();if(b.contains('at-hub'))renderHub();else if(tasks)renderTasks();else if(books)renderBooks();else if(watch)renderWatch();else if(budget)renderBudget();else if(garage)renderGarage();else if(grocery)renderGrocery();else if(pay)renderPay();else if(b.contains('at-home'))renderHome();else render();window.scrollTo(0,0);slideIn()}
+ drawTabs();if(b.contains('at-hub'))renderHub();else if(tasks)renderTasks();else if(books)renderBooks();else if(watch)renderWatch();else if(budget)renderBudget();else if(garage)renderGarage();else if(grocery)renderGrocery();else if(kys)renderKeys();else if(pay)renderPay();else if(b.contains('at-home'))renderHome();else render();window.scrollTo(0,0);slideIn()}
 const atHub=()=>document.body.classList.contains('at-hub');
 function tabsHTML(){const cur=location.hash==='#backlog'?'lib':location.hash==='#games'?'home':location.hash==='#games-stats'?'stats':'hub';
  return[['hub','apps','Apps','#apps'],['home','home','Home','#games'],['lib','grid','Library','#backlog'],['stats','sort','Stats','#games-stats']].map(([k,i,l,href])=>`<a class="tab ${cur===k?'on':''}" href="${href}" ${cur===k?'aria-current="page"':''}>${ico(i)}<span>${l}</span></a>`).join('')}
@@ -2511,6 +2593,7 @@ function renderHub(){if(!atHub())return;buildKids();const el=$('#hub');
   ${groceryHubCard()}
   ${tasksHubCard()}
   ${garageHubCard()}
+  ${keysHubCard()}
  </div></div>`;hubSwipeInit()}
 addEventListener('hashchange',route);
 function goBacklog(fn){if(fn){fn();activeSaved=activeSaved||null;$('#q').value=F.q||''}else{}go('backlog')}
@@ -2817,7 +2900,7 @@ document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.close
 function closeLayer(){document.getElementById('ov2')?.remove()}
 document.addEventListener('contextmenu',e=>{const c=e.target.closest('.mc[data-ms]');if(!c||!edit)return;e.preventDefault();
  ctxMenu(e.clientX,e.clientY,[{label:`Delete “${c.dataset.v}”`,icon:'trash',danger:true,run:()=>askDeleteChip(c.dataset.ms,c.dataset.v)}])});
-document.addEventListener('contextmenu',e=>{if(e.defaultPrevented)return;const b=document.body.classList;if(b.contains('at-hub')||b.contains('at-pay')||b.contains('at-tasks')||b.contains('at-books')||b.contains('at-watch')||b.contains('at-budget')||b.contains('at-garage')||b.contains('at-grocery')||ov.classList.contains('open')||document.getElementById('ov2'))return;
+document.addEventListener('contextmenu',e=>{if(e.defaultPrevented)return;const b=document.body.classList;if(b.contains('at-hub')||b.contains('at-pay')||b.contains('at-tasks')||b.contains('at-books')||b.contains('at-watch')||b.contains('at-budget')||b.contains('at-garage')||b.contains('at-grocery')||b.contains('at-keys')||ov.classList.contains('open')||document.getElementById('ov2'))return;
  if(e.target.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault();
  const gEl=e.target.closest('[data-open]');const g=gEl&&games.find(x=>x.id===gEl.dataset.open);const items=[];
  if(g){stMenuGame(g,e.clientX,e.clientY);return}
@@ -4363,12 +4446,233 @@ function groceryHubCard(){if(!GR)grLoad();const todo=GR.items.filter(x=>!x.done)
  <span class="appinfo"><span class="appicon">${GRICON}</span><span class="appname">Groceries</span><span class="appline">${GR.items.length?`<b>${todo.length}</b> to get${cart.length?` · <b>${cart.length}</b> in cart`:''}${est?` · about <b>${usd0(est)}</b>`:''}`:'Lists, recipes and shopping trips'}</span>
  ${bl?`<span class="appnow grnow">${ico('coin')}<span>${usd0(Math.max(0,bl.left))} left for groceries this month</span></span>`:''}<span class="appgo">Open${ico('chev')}</span></span></a>`}
 
+/* ================= KEYS (game key selling) ================= */
+const KYK='keys.v1';let KY=null;const KYX='#a855f7';
+const KPLAT=['Steam','GOG','Epic','Ubisoft','EA app','Battle.net','Xbox','PlayStation','Nintendo','Other'];
+const KSRC=['Humble Bundle','Humble Choice','Fanatical','Indie Gala','Green Man Gaming','GOG','Prime Gaming','Steam gift','Other'];
+const KST=[['unsold','To sell','#2c9fd9'],['listed','Listed','#f59e0b'],['sold','Sold','#22a559'],['mine','Mine','#a855f7']];
+const KSM=Object.fromEntries(KST.map(x=>[x[0],x]));
+const GF_SELL='https://gameflip.com/sell',gfSearchUrl=t=>'https://gameflip.com/shop?term='+encodeURIComponent(t);
+const KYICON=`<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#a855f7"/><circle cx="12" cy="16" r="4.6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M16.4 16H25v3.4M21.4 16v2.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+let kyF='all',kyA='',kyQ='',kySort='new',kyE=null,kyPick=null,kyRet=null;
+const kyRetClose=()=>{if(kyRet){kyE=kyRet;kyRet=null;setTimeout(kyDraw,0)}};
+function kyLoad(){try{KY=JSON.parse(localStorage.getItem(KYK)||'null')}catch(e){KY=null}if(!KY||!Array.isArray(KY.keys))KY={keys:[],bundles:[],accounts:[],fee:10,soonDays:14};KY.bundles=KY.bundles||[];KY.accounts=KY.accounts||[];if(KY.fee==null)KY.fee=10;if(!+KY.soonDays)KY.soonDays=14;KY.keys.forEach(k=>{if(!KSM[k.status])k.status='unsold'})}
+function kySave(){try{localStorage.setItem(KYK,JSON.stringify(KY))}catch(e){toast('Could not save — storage full?')}}
+const atKeys=()=>document.body.classList.contains('at-keys');
+function kyView(){const h=location.hash;return h==='#keys-bundles'?'bundles':h==='#keys-money'?'money':'list'}
+function kyTabs(){const v=kyView();return[['hub','apps','Apps','#apps'],['list','tag','Keys','#keys'],['bundles','box','Bundles','#keys-bundles'],['money','coin','Money','#keys-money']].map(([k,i,l,href])=>`<a class="tab ${v===k?'on':''}" href="${href}" ${v===k?'aria-current="page"':''}>${ico(i)}<span>${l}</span></a>`).join('')}
+const kyB=k=>k&&k.bundle?KY.bundles.find(b=>b.id===k.bundle)||null:null;
+const kySrc=k=>k.source||kyB(k)?.source||'',kyAcct=k=>k.account||kyB(k)?.account||'',kyDate=k=>k.date||kyB(k)?.date||'',kyExpD=k=>k.expires||kyB(k)?.expires||'';
+const kyInB=id=>KY.keys.filter(x=>x.bundle===id);
+function kyCost(k){const b=kyB(k);if(b)return(+b.cost||0)/(kyInB(b.id).length||1);return +k.cost||0}
+const kyHas=k=>!!(k.key&&String(k.key).trim())||!!k.got||k.status==='sold'||k.status==='mine';
+const kyDays=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
+function kyExp(k){const d=kyExpD(k);if(!d||kyHas(k))return null;const n=kyDays(d);
+ if(n<0)return{k:'bad',n,label:'Expired',txt:`Expired ${fmtD(d)}`};
+ if(n<=KY.soonDays)return{k:'warn',n,label:n===0?'Expires today':n===1?'1 day left':`${n} days left`,txt:`Get the key by ${fmtD(d)}`};
+ return{k:'ok',n,label:`By ${fmtD(d,false)}`,txt:`Get the key by ${fmtD(d)}`}}
+const kyNorm=t=>String(t||'').toLowerCase().replace(/^(the|a|an)\s+/,'').replace(/[^a-z0-9]/g,'');
+function kyCover(k){if(k.cover&&coverSrc(k))return k.cover;const n=kyNorm(k.title);const g=n&&typeof games!=='undefined'?games.find(x=>kyNorm(x.title)===n&&coverSrc(x)):null;return g?g.cover:null}
+const kyCv=k=>({title:k.title,cover:kyCover(k)});
+const kyFee=n=>(+n||0)*(1-(+KY.fee||0)/100);
+function kyTotals(){const spent=KY.bundles.reduce((t,b)=>t+(+b.cost||0),0)+KY.keys.filter(k=>!kyB(k)).reduce((t,k)=>t+(+k.cost||0),0);
+ const sold=KY.keys.filter(k=>k.status==='sold'),got=sold.reduce((t,k)=>t+(+k.sold||0),0),soldCost=sold.reduce((t,k)=>t+kyCost(k),0);
+ const mine=KY.keys.filter(k=>k.status==='mine'),mineCost=mine.reduce((t,k)=>t+kyCost(k),0);
+ const open=KY.keys.filter(k=>k.status==='unsold'||k.status==='listed'),listedV=KY.keys.filter(k=>k.status==='listed').reduce((t,k)=>t+kyFee(k.list),0);
+ return{spent,got,profit:got-spent,soldCost,soldProfit:got-soldCost,sold,mine,mineCost,open,listedV}}
+function kyMatch(k){if(kyA&&kyAcct(k)!==kyA)return false;
+ if(kyF==='sell'&&!(k.status==='unsold'||k.status==='listed'))return false;if(['listed','sold','mine'].includes(kyF)&&k.status!==kyF)return false;
+ if(kyF==='exp'){const e=kyExp(k);if(!e||e.k==='ok')return false}
+ if(kyQ){const q=kyQ.toLowerCase();if(![k.title,k.platform,kySrc(k),kyAcct(k),kyB(k)?.name,k.notes].some(v=>String(v||'').toLowerCase().includes(q)))return false}return true}
+function kyPriceLine(k){const c=kyCost(k);
+ if(k.status==='sold'){const p=(+k.sold||0)-c;return`<b class="kygood">${usd(+k.sold||0)}</b><span class="${p>=0?'kygood':'kybad'}">${p>=0?'+':''}${usd(p)}</span>`}
+ if(k.status==='listed')return`<b>${+k.list?usd(+k.list):'Listed'}</b><span>cost ${usd(c)}</span>`;
+ if(k.status==='mine')return`<b>Kept</b><span>cost ${usd(c)}</span>`;
+ return`<b>${usd(c)}</b><span>${kyB(k)?'bundle share':'paid'}</span>`}
+function kyCard(k){const st=KSM[k.status],ex=kyExp(k);
+ return`<div class="kycard" data-kyopen="${k.id}" tabindex="0"><div class="kyart">${coverHTML(kyCv(k))}<span class="kyst" style="--c:${st[2]}">${st[1]}</span>${ex&&ex.k!=='ok'?`<span class="kyex ${ex.k}">${ico('clock')}${esc(ex.label)}</span>`:''}${k.key?`<button class="kycopy" data-kycopy="${k.id}" aria-label="Copy key" title="Copy key">${ico('copy')}</button>`:''}</div>
+ <div class="kyi"><b class="kyt">${esc(k.title||'Untitled')}</b><span class="kym">${esc([k.platform,kySrc(k)].filter(Boolean).join(' · ')||'—')}</span>${kyAcct(k)?`<span class="kyacct">${ico('users')}${esc(kyAcct(k))}</span>`:''}<span class="kyp">${kyPriceLine(k)}</span></div></div>`}
+function kySorted(L){const s=kySort;return L.slice().sort(s==='title'?(a,b)=>kyNorm(a.title).localeCompare(kyNorm(b.title)):s==='exp'?(a,b)=>((kyExp(a)?.n??1e9)-(kyExp(b)?.n??1e9))||kyNorm(a.title).localeCompare(kyNorm(b.title)):s==='cost'?(a,b)=>kyCost(b)-kyCost(a):(a,b)=>(kyDate(b)||'').localeCompare(kyDate(a)||'')||(b.added||0)-(a.added||0))}
+function kyStats(T){return`<div class="kystats"><div class="dst"><b>${usd(T.spent)}</b><span>spent</span></div><div class="dst"><b>${usd(T.got)}</b><span>sold</span></div><div class="dst ${T.profit>=0?'kyup':'kydn'}"><b>${T.profit>=0?'+':''}${usd(T.profit)}</b><span>${T.profit>=0?'ahead':'behind'}</span></div><div class="dst"><b>${T.open.length}</b><span>to sell</span></div></div>`}
+function kyListHTML(){const T=kyTotals();if(!KY.keys.length)return`<div class="kyempty">${KYICON.replace(/width="30" height="30"/,'width="64" height="64"')}<h2>No keys yet</h2><p class="mut">Add keys from Humble, Fanatical and other stores — or add a whole bundle at once and its price is split across the games.</p><div class="bkha"><button class="btn kybtn" data-kynew>${ico('plus')}Add a key</button><button class="btn ghost" data-kybnew>${ico('box')}Add a bundle</button></div></div>`;
+ const warn=KY.keys.map(k=>[k,kyExp(k)]).filter(x=>x[1]&&x[1].k!=='ok').sort((a,b)=>a[1].n-b[1].n);
+ const L=kySorted(KY.keys.filter(kyMatch));const cnt=f=>KY.keys.filter(k=>{const o=kyF;kyF=f;const r=kyMatch(k);kyF=o;return r}).length;
+ const accts=[...new Set(KY.keys.map(kyAcct).filter(Boolean))];
+ return`${kyStats(T)}
+ ${warn.length?`<div class="buwarn">${warn.slice(0,4).map(([k,e])=>`<button class="bw ${e.k} kywb" data-kyopen="${k.id}">${ico('flag')}<div><b>${esc(k.title)} — ${esc(e.label)}</b><span>${esc(e.txt)}${kyAcct(k)?' · '+esc(kyAcct(k)):''}${kySrc(k)?' · '+esc(kySrc(k)):''}</span></div></button>`).join('')}${warn.length>4?`<button class="chip sm" data-kyf="exp">See all ${warn.length}</button>`:''}</div>`:''}
+ <div class="kytool"><label class="kysearch">${ico('search')}<input id="kyQ" type="search" placeholder="Search keys" value="${esc(kyQ)}" autocomplete="off"></label><select id="kySort" aria-label="Sort"><option value="new" ${kySort==='new'?'selected':''}>Newest</option><option value="title" ${kySort==='title'?'selected':''}>A–Z</option><option value="exp" ${kySort==='exp'?'selected':''}>Expiring</option><option value="cost" ${kySort==='cost'?'selected':''}>Cost</option></select><button class="btn kybtn" data-kynew>${ico('plus')}<span>Key</span></button><button class="btn ghost" data-kybnew>${ico('box')}<span>Bundle</span></button></div>
+ <div class="kychips">${[['all','All'],['sell','To sell'],['listed','Listed'],['sold','Sold'],['mine','Mine'],['exp','Expiring']].map(([f,l])=>{const n=cnt(f);return f!=='all'&&!n&&kyF!==f?'':`<button class="chip sm ${kyF===f?'on':''}" data-kyf="${f}">${l}<em>${n}</em></button>`}).join('')}
+ ${accts.length>1?`<span class="kysep"></span>`+accts.map(a=>`<button class="chip sm ${kyA===a?'on':''}" data-kya="${esc(a)}">${ico('users')}${esc(a)}</button>`).join(''):''}</div>
+ ${L.length?`<div class="kygrid">${L.map(kyCard).join('')}</div>`:`<p class="mut kynone">Nothing matches. <button class="lnk" data-kyclear>Clear filters</button></p>`}`}
+function kyBundlesHTML(){const B=KY.bundles.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const head=`<div class="kybtop"><p class="mut busm">Bundle price is split evenly across its games.</p><button class="btn kybtn" data-kybnew>${ico('plus')}New bundle</button></div>`;
+ if(!B.length)return head+`<p class="mut">No bundles yet. Add one and list its games — the price is shared across every game in it.</p>`;
+ return head+`<div class="kybl">${B.map(b=>{const K=kyInB(b.id),n=K.length,per=n?(+b.cost||0)/n:0,got=K.filter(k=>k.status==='sold').reduce((t,k)=>t+(+k.sold||0),0),p=got-(+b.cost||0);
+  const ex=b.expires?kyDays(b.expires):null;const pend=K.filter(k=>{const e=kyExp(k);return e&&e.k!=='ok'}).length;
+  return`<div class="pcard kybc"><div class="kybh"><div><h3>${esc(b.name||'Bundle')}</h3><p class="mut">${esc([b.source,b.account,b.date&&fmtD(b.date)].filter(Boolean).join(' · '))}</p></div><button class="ib" data-kbedit="${b.id}" aria-label="Edit bundle">${ico('pen')}</button></div>
+  <div class="kybn"><span><b>${usd(+b.cost||0)}</b>paid</span><span><b>${n}</b>game${n===1?'':'s'}</span><span><b>${usd(per)}</b>each</span><span><b class="${p>=0?'kygood':'kybad'}">${got?(p>=0?'+':'')+usd(p):'—'}</b>${got?`sold ${usd(got)}`:'nothing sold'}</span></div>
+  ${pend?`<p class="kybw ${K.some(k=>kyExp(k)?.k==='bad')?'bad':''}">${ico('flag')}${pend} key${pend>1?'s':''} ${K.some(k=>kyExp(k)?.k==='bad')?'expired or ':''}expiring soon — get ${pend>1?'them':'it'} before ${fmtD(b.expires||'')}</p>`:''}
+  <div class="kybk">${K.map(k=>`<button class="kymini" data-kyopen="${k.id}" style="--c:${KSM[k.status][2]}"><span class="kymc">${coverHTML(kyCv(k))}</span><span>${esc(k.title)}</span><i>${KSM[k.status][1]}</i></button>`).join('')}<button class="kymini add" data-kbadd="${b.id}">${ico('plus')}<span>Add games</span></button></div></div>`}).join('')}</div>`}
+function kyMoneyHTML(){const T=kyTotals();const grp=fn=>{const m={};KY.bundles.forEach(b=>{const k=fn(b)||'—';(m[k]=m[k]||{s:0,g:0,n:0}).s+=+b.cost||0});KY.keys.forEach(k=>{const g=fn(k,1)||'—';const o=m[g]=m[g]||{s:0,g:0,n:0};o.n++;if(!kyB(k))o.s+=+k.cost||0;if(k.status==='sold')o.g+=+k.sold||0});return Object.entries(m).sort((a,b)=>b[1].s-a[1].s)};
+ const tbl=(t,rows)=>rows.length?`<div class="pcard"><h3>${t}</h3><div class="kytbl">${rows.map(([n,o])=>{const p=o.g-o.s;return`<div><span>${esc(n)}<em>${o.n} key${o.n===1?'':'s'}</em></span><span>${usd(o.s)}</span><span>${usd(o.g)}</span><b class="${p>=0?'kygood':'kybad'}">${p>=0?'+':''}${usd(p)}</b></div>`}).join('')}<div class="kyth"><span></span><span>spent</span><span>sold</span><span>net</span></div></div></div>`:'';
+ const best=T.sold.map(k=>[k,(+k.sold||0)-kyCost(k)]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ return`${kyStats(T)}
+ <div class="kystats"><div class="dst"><b>${T.sold.length}</b><span>sold · ${usd(T.soldProfit)} over cost</span></div><div class="dst"><b>${T.mine.length}</b><span>kept · ${usd(T.mineCost)} of cost</span></div><div class="dst"><b>${usd(T.listedV)}</b><span>coming if listed sell</span></div><div class="dst"><b>${usd(T.spent-T.mineCost)}</b><span>spent on keys to sell</span></div></div>
+ ${tbl('By store',grp((x,isK)=>isK?kySrc(x):x.source))}${tbl('By account',grp((x,isK)=>isK?kyAcct(x):x.account))}
+ ${best.length?`<div class="pcard"><h3>Best sales</h3><div class="kytbl kyb2">${best.map(([k,p])=>`<button data-kyopen="${k.id}"><span>${esc(k.title)}<em>${k.soldDate?fmtD(k.soldDate):''}</em></span><span>${usd(+k.sold||0)}</span><b class="${p>=0?'kygood':'kybad'}">${p>=0?'+':''}${usd(p)}</b></button>`).join('')}</div></div>`:''}
+ <div class="pcard fs"><h3>Settings</h3><div class="g2"><label class="f"><span>Gameflip fee %</span><input id="kyFee" type="number" inputmode="decimal" step="0.5" min="0" max="50" value="${esc(KY.fee)}"></label><label class="f"><span>Warn when a key expires within … days</span><input id="kySoon" type="number" inputmode="numeric" min="1" max="120" value="${esc(KY.soonDays)}"></label></div>
+ <p class="mut busm">The fee is only used to show what you'd take home from a listing price. Check Gameflip's current fees and set it to match.</p>
+ <label class="f"><span>Accounts (one per line — e.g. your two Humble emails)</span><textarea id="kyAccts" rows="3" placeholder="Main Humble&#10;Second Humble">${esc(KY.accounts.join('\n'))}</textarea></label>
+ <div class="bkha"><button class="btn ghost sm" data-kyexport>${ico('down')}Export CSV</button></div></div>`}
+function renderKeys(){if(!atKeys())return;if(!KY)kyLoad();const el=$('#keys'),v=kyView();const foc=document.activeElement?.id==='kyQ';
+ el.innerHTML=`<div class="pbar"><button class="ib appsb" data-act="hub" aria-label="All apps" title="All apps">${ico('apps')}</button><div class="brand pbrand">${KYICON}<h1>Keys</h1></div><span class="tabs-top ptabs">${kyTabs()}</span><span class="sp" style="flex:1"></span></div>
+ <div class="pwrap kywrap">${v==='bundles'?`<h2 class="tvh">Bundles</h2>`+kyBundlesHTML():v==='money'?`<h2 class="tvh">Money</h2>`+kyMoneyHTML():kyListHTML()}</div>`;$('#keystab').innerHTML=kyTabs();
+ if(foc){const i=$('#kyQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
+/* ---- hub card ---- */
+function keysHubCard(){if(!KY)kyLoad();const T=kyTotals();const warn=KY.keys.map(kyExp).filter(e=>e&&e.k!=='ok');const bad=warn.filter(e=>e.k==='bad').length;
+ const art=KY.keys.filter(k=>k.status==='unsold'||k.status==='listed').slice(0,3);
+ return`<a class="appcard" href="#keys" aria-label="Open Keys"><span class="appart kyart0">${art.length?`<span class="kyfan">${art.map((k,i)=>`<span class="kyfc" style="--i:${i}">${coverHTML(kyCv(k))}</span>`).join('')}</span>`:`<span class="kybig">${KYICON.replace(/width="30" height="30"/,'width="86" height="86"')}</span>`}</span>
+ <span class="appinfo"><span class="appicon">${KYICON}</span><span class="appname">Keys</span><span class="appline">${KY.keys.length?`<b>${T.open.length}</b> to sell · <b>${usd0(T.got)}</b> sold of <b>${usd0(T.spent)}</b> spent`:'Game keys to sell or keep'}</span>
+ ${warn.length?`<span class="appnow ${bad?'buwn':'gawn'}">${ico('flag')}<span>${bad?`${bad} expired`:''}${bad&&warn.length>bad?' · ':''}${warn.length>bad?`${warn.length-bad} expiring soon`:''}</span></span>`:''}<span class="appgo">Open${ico('chev')}</span></span></a>`}
+/* ---- key editor ---- */
+function kyOpts(list,cur){return[...new Set([...list,cur].filter(Boolean))].map(x=>`<option value="${esc(x)}" ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}
+function kyEdit(id,preset){const k=id?KY.keys.find(x=>x.id===id):null;kyE=k?JSON.parse(JSON.stringify(k)):{id:'',title:'',platform:'Steam',source:'',account:'',bundle:'',cost:'',date:today(),expires:'',key:'',got:false,status:'unsold',list:'',sold:'',soldDate:'',notes:'',cover:null,...(preset||{})};kyPick=null;kyDraw();setTimeout(()=>{if(!id&&!ov.contains(document.activeElement))$('#keT')?.focus()},60)}
+function kyCollect(){if(!kyE)return;const v=s=>$(s)?.value??'';kyE.title=v('#keT').trim();kyE.platform=v('#keP');kyE.source=v('#keS').trim();kyE.account=v('#keA').trim();kyE.bundle=v('#keB');kyE.cost=v('#keC');kyE.date=v('#keD');kyE.expires=v('#keX');kyE.key=v('#keK').trim();kyE.got=!!$('#keG')?.checked;kyE.list=v('#keL');kyE.sold=v('#keSo');kyE.soldDate=v('#keSd');kyE.notes=v('#keN');const u=v('#keU').trim();if(u&&isImgUrl(u))kyE.cover={url:u};else if(!u&&kyE.cover&&kyE.cover.url&&!kyE.cover.data)kyE.cover=null}
+function kyDraw(){const e=kyE;if(!e)return;const b=e.bundle&&e.bundle!=='__new'?KY.bundles.find(x=>x.id===e.bundle):null;const n=b?kyInB(b.id).filter(x=>x.id!==e.id).length+1:0;const share=b?(+b.cost||0)/n:0;
+ const ex=kyExp({...e,bundle:e.bundle==='__new'?'':e.bundle});const accts=[...new Set([...KY.accounts,...KY.keys.map(kyAcct),...KY.bundles.map(x=>x.account)].filter(Boolean))];
+ const cv=kyCover(e);const net=kyFee(e.list);
+ openOv(`<div class="modal kymod st-${e.status}" style="--ax:${KYX}"><div class="dh"><h2>${e.id?'Edit key':'New key'}</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div><div class="db fs">
+ <div class="kyeh"><div class="kyecv">${coverHTML({title:e.title||'?',cover:cv})}</div><div class="fs" style="flex:1;min-width:0">
+  <label class="f"><span>Game</span><input id="keT" value="${esc(e.title)}" placeholder="Game name" list="kydl-g" autocomplete="off"></label><datalist id="kydl-g">${(typeof games!=='undefined'?games:[]).slice(0,400).map(g=>`<option value="${esc(g.title)}">`).join('')}</datalist>
+  <div class="kycvb"><button class="btn ghost sm" data-kyart>${ico('image')}Find art</button><button class="btn ghost sm" data-kyup>${ico('up')}Photo</button>${e.cover?`<button class="btn ghost sm" data-kycvx>${ico('x')}Remove</button>`:''}</div>
+  <input id="keU" class="kyurl" placeholder="…or paste an image link" value="${esc(e.cover&&e.cover.url||'')}" autocomplete="off"></div></div>
+ ${kyPick?`<div class="kypick">${kyPick.loading?'<p class="mut">Looking for art…</p>':kyPick.err?`<p class="mut">${esc(kyPick.err)}</p>`:kyPick.grids.length?kyPick.grids.map((g,i)=>`<button data-kypk="${i}"><img src="${esc(g.thumb||g.url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join(''):'<p class="mut">No art found for that name.</p>'}</div>`:''}
+ <div class="kyseg" role="group" aria-label="Status">${KST.map(([k,l,c])=>`<button class="${e.status===k?'on':''}" style="--c:${c}" data-kest="${k}">${l}</button>`).join('')}</div>
+ <div class="kykey"><label class="f"><span>Key</span><input id="keK" class="mono" value="${esc(e.key)}" placeholder="XXXXX-XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn kybtn" data-kecopy aria-label="Copy key">${ico('copy')}Copy</button></div>
+ <div class="g2"><label class="f"><span>Platform</span><select id="keP">${kyOpts(KPLAT,e.platform)}</select></label><label class="f"><span>Account</span><input id="keA" value="${esc(e.account)}" placeholder="${esc(b&&b.account||'Which email/account')}" list="kydl-a" autocomplete="off"></label></div><datalist id="kydl-a">${accts.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+ <div class="g2"><label class="f"><span>From</span><input id="keS" value="${esc(e.source)}" placeholder="${esc(b&&b.source||'Humble, Fanatical…')}" list="kydl-s" autocomplete="off"></label><label class="f"><span>Bundle</span><select id="keB"><option value="">Not in a bundle</option>${KY.bundles.slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map(x=>`<option value="${x.id}" ${e.bundle===x.id?'selected':''}>${esc(x.name||'Bundle')}</option>`).join('')}<option value="__new" ${e.bundle==='__new'?'selected':''}>+ New bundle…</option></select></label></div><datalist id="kydl-s">${KSRC.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+ ${e.bundle==='__new'?`<div class="g2 kynb"><label class="f"><span>Bundle name</span><input id="keBN" placeholder="Humble Choice Jan 2027"></label><label class="f"><span>Bundle price</span><input id="keBC" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></label></div>`:''}
+ <div class="g2">${b?`<div class="f"><span>Cost</span><div class="kyshare"><b>${usd(share)}</b> share of ${usd(+b.cost||0)} · ${n} game${n===1?'':'s'}</div></div>`:e.bundle==='__new'?`<div class="f"><span>Cost</span><div class="kyshare">Split across the bundle</div></div>`:`<label class="f"><span>Paid</span><input id="keC" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(e.cost)}" placeholder="0.00"></label>`}<label class="f"><span>Bought</span><input id="keD" type="date" value="${esc(e.date)}"></label></div>
+ <div class="g2"><label class="f"><span>Get key by (expires)</span><input id="keX" type="date" value="${esc(e.expires)}" ${b&&b.expires?`placeholder="${esc(b.expires)}"`:''}></label><label class="kychk"><input id="keG" type="checkbox" ${e.got?'checked':''}><span>I have the key already<br><em>Expiry won't matter</em></span></label></div>
+ ${ex&&!e.key?`<p class="kybw ${ex.k==='bad'?'bad':ex.k==='ok'?'ok':''}">${ico(ex.k==='ok'?'clock':'flag')}${esc(ex.k==='ok'?ex.txt:ex.label+' — '+ex.txt)}</p>`:''}
+ <div class="kysell"><h3>Selling</h3><div class="g2"><label class="f"><span>Listing price</span><input id="keL" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(e.list)}" placeholder="0.00"></label><div class="f"><span>&nbsp;</span><button class="btn ghost" data-kymatch>${ico('search')}Quick match</button></div></div>
+  <p class="mut busm kynet">${+e.list?`You'd get about <b>${usd(net)}</b> after a ${esc(KY.fee)}% fee${(net-kyCost(e))?` · ${net-kyCost(e)>=0?'+':''}${usd(net-kyCost(e))} over cost`:''}`:'Use Quick match to see what it sells for on Gameflip.'}</p>
+  <div class="g2 kysoldf"><label class="f"><span>Sold for (what you got)</span><input id="keSo" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(e.sold)}" placeholder="0.00"></label><label class="f"><span>Sold on</span><input id="keSd" type="date" value="${esc(e.soldDate)}"></label></div>
+  <button class="btn kygf" data-kypost>${ico('ext')}Quick post to Gameflip</button></div>
+ <label class="f"><span>Notes</span><textarea id="keN" rows="2" placeholder="Region, DLC, who it's for…">${esc(e.notes)}</textarea></label>
+ </div><div class="df">${e.id?`<button class="btn ghost danger-t" data-kedel>${ico('trash')}Delete</button>`:''}<span style="flex:1"></span><button class="btn kybtn" data-kesave>${ico('check')}Save</button></div></div>`,()=>{kyE=null;kyPick=null})}
+function kyRedraw(){const y=$('.kymod .db')?.scrollTop||0;kyCollect();kyDraw();const d=$('.kymod .db');if(d)d.scrollTop=y}
+async function kyArt(){kyCollect();if(!kyE.title){toast('Type the game name first');$('#keT')?.focus();return}
+ if(typeof keys==='undefined'||!keys.sgdb){toast('Add a SteamGridDB key in Game Backlog settings to find art — or paste an image link');return}
+ kyPick={loading:true,grids:[]};kyRedraw();try{const ms=await sgdbSearch(kyE.title);if(!ms.length)throw new Error('No match for “'+kyE.title+'”');const m=bestMatch(ms,kyE.title);kyPick.grids=(await sgdbGrids(m.id)).slice(0,12)}catch(er){kyPick.err=er.message}kyPick.loading=false;if(kyE)kyRedraw()}
+const kyFile=document.createElement('input');kyFile.type='file';kyFile.accept='image/*';kyFile.hidden=true;document.body.appendChild(kyFile);
+kyFile.addEventListener('change',async()=>{const f=kyFile.files[0];kyFile.value='';if(!f||!kyE)return;try{const url=URL.createObjectURL(f);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const W=300,H=450,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const r=Math.max(W/img.width,H/img.height);x.drawImage(img,(W-img.width*r)/2,(H-img.height*r)/2,img.width*r,img.height*r);URL.revokeObjectURL(url);kyCollect();kyE.cover={data:c.toDataURL('image/jpeg',.8)};$('#keU').value='';kyRedraw()}catch(e){toast('Could not use that image')}});
+function kyCopy(text,msg){const done=()=>toast(msg||'Copied');try{navigator.clipboard.writeText(text).then(done,()=>{kyCopyFallback(text);done()})}catch(e){kyCopyFallback(text);done()}}
+function kyCopyFallback(t){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+function kySaveEdit(){kyCollect();const e=kyE;if(!e.title){toast('Add the game name');$('#keT')?.focus();return}
+ if(e.bundle==='__new'){const nb={id:'kb'+Date.now().toString(36),name:$('#keBN')?.value.trim()||(e.source||'Bundle')+' '+(e.date||''),cost:$('#keBC')?.value||'',source:e.source,account:e.account,date:e.date,expires:e.expires};KY.bundles.push(nb);e.bundle=nb.id}
+ if(e.bundle){const b=kyB(e);if(b){if(e.source===b.source)e.source='';if(e.account===b.account)e.account='';if(e.date===b.date)e.date='';if(e.expires===b.expires)e.expires=''}}
+ if(e.account&&!KY.accounts.includes(e.account))KY.accounts.push(e.account);
+ if(e.status==='sold'&&!e.soldDate)e.soldDate=today();
+ const isNew=!e.id;if(isNew){e.id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);e.added=Date.now()}
+ const i=KY.keys.findIndex(x=>x.id===e.id);if(i<0)KY.keys.push(e);else KY.keys[i]=e;kySave();kyE=null;closeOv(true);renderKeys();toast(isNew?`Added ${e.title}`:'Saved')}
+function kySet(k,st,extra){const old=JSON.stringify(k);Object.assign(k,{status:st},extra||{});if(st==='sold'&&!k.soldDate)k.soldDate=today();kySave();renderKeys();toast(`${k.title}: ${KSM[st][1]}`,()=>{Object.assign(k,JSON.parse(old));kySave();renderKeys()})}
+function kyDel(k){const i=KY.keys.indexOf(k);if(i<0)return;KY.keys.splice(i,1);kySave();closeOv(true);renderKeys();toast(`Deleted ${k.title}`,()=>{KY.keys.splice(i,0,k);kySave();renderKeys()})}
+/* ---- Gameflip ---- */
+function kyPostText(k){const p=k.platform||'Steam';return{title:`${k.title} — ${p} Key`.slice(0,80),desc:`${k.title} — digital ${p} key${/^(Steam|GOG|Epic)$/.test(p)?' (PC)':''}. Redeem on ${p}. Code delivered digitally right after purchase.`}}
+function kyPost(k,fromEd){const t=kyPostText(k);if(fromEd){kyRet=JSON.parse(JSON.stringify(k));kyE=null}kyCopy(t.title,'Title copied — paste it on Gameflip');
+ openOv(`<div class="modal sm" style="--ax:${KYX}"><div class="dh"><h2>Post to Gameflip</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div><div class="db fs">
+ <p class="mut busm">Gameflip doesn't let apps post for you, so tap each piece to copy it, then paste into Gameflip's sell form.</p>
+ <button class="kycp" data-kycp="${esc(t.title)}"><span>Title</span><b>${esc(t.title)}</b>${ico('copy')}</button>
+ <button class="kycp" data-kycp="${esc(t.desc)}"><span>Description</span><b>${esc(t.desc)}</b>${ico('copy')}</button>
+ ${+k.list?`<button class="kycp" data-kycp="${esc((+k.list).toFixed(2))}"><span>Price</span><b>${usd(+k.list)}</b>${ico('copy')}</button>`:''}
+ ${k.key?`<button class="kycp" data-kycp="${esc(k.key)}"><span>Key (for the listing's code field)</span><b class="mono">${esc(k.key)}</b>${ico('copy')}</button>`:''}
+ </div><div class="df"><a class="btn ghost" href="${GF_SELL}" target="_blank" rel="noopener">${ico('ext')}Open Gameflip</a><span style="flex:1"></span>${(fromEd||k.id)&&k.status!=='listed'?`<button class="btn kybtn" data-kylisted="${k.id||''}">${ico('check')}Mark listed</button>`:''}</div></div>`,kyRetClose)}
+async function kyGfFetch(title){const u=`https://production-gameflip.fingershock.com/api/v1/listing?term=${encodeURIComponent(title)}&category=DIGITAL_INS&status=onsale&limit=40`;
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error('Gameflip said '+r.status);const j=await r.json();const L=(j.data||[]).filter(x=>x&&+x.price>0);
+ const n=kyNorm(title);const hit=L.filter(x=>kyNorm(x.name).includes(n));return(hit.length?hit:L).map(x=>({name:String(x.name||''),price:+x.price/100,id:x.id})).sort((a,b)=>a.price-b.price)}finally{clearTimeout(to)}}
+async function kyMatchPrice(k,fromEd){const title=k.title;if(!title){toast('Add the game name first');return}if(fromEd){kyRet=JSON.parse(JSON.stringify(k));kyE=null}
+ const show=(body,foot)=>openOv(`<div class="modal sm" style="--ax:${KYX}"><div class="dh"><h2>${esc(title)} on Gameflip</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div><div class="db fs">${body}</div><div class="df">${foot||''}</div></div>`,kyRetClose);
+ const manual=`<label class="f"><span>Price to list at</span><input id="kmP" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(k.list||'')}" placeholder="0.00"></label>`;
+ const foot=`<a class="btn ghost" href="${gfSearchUrl(title)}" target="_blank" rel="noopener">${ico('ext')}Search Gameflip</a><span style="flex:1"></span><button class="btn kybtn" data-kmuse="${k.id||''}">${ico('check')}Use price</button>`;
+ show(`<p class="mut" id="kmWait">Checking Gameflip…</p>`,'');
+ let L=null,err='';try{L=await kyGfFetch(title)}catch(e){err=e.name==='AbortError'?'Gameflip took too long to answer.':'Gameflip blocked the price check from this app.'}
+ if(!document.getElementById('kmWait'))return;
+ if(L&&L.length){const P=L.map(x=>x.price),lo=P[0],md=P[Math.floor(P.length/2)],sug=Math.max(.5,Math.round((lo-.05)*100)/100);
+  show(`<div class="kystats kym3"><div class="dst"><b>${usd(lo)}</b><span>lowest</span></div><div class="dst"><b>${usd(md)}</b><span>typical</span></div><div class="dst"><b>${L.length}</b><span>for sale</span></div></div>
+  <p class="mut busm">Suggested: <b>${usd(sug)}</b> to be the cheapest — you'd get about ${usd(kyFee(sug))} after fees${kyCost(k)?`, ${usd(kyFee(sug)-kyCost(k))} over your cost`:''}.</p>
+  <div class="kyml">${L.slice(0,8).map(x=>`<button data-kmset="${x.price}"><span>${esc(x.name)}</span><b>${usd(x.price)}</b></button>`).join('')}</div>${manual.replace(`value="${esc(k.list||'')}"`,`value="${sug.toFixed(2)}"`)}`,foot)}
+ else show(`<p class="kybw">${ico('flag')}${L?'No matching listings found right now.':esc(err)+' Tap Search Gameflip, check the prices, and type yours below.'}</p>${manual}`,foot);}
+/* ---- bundle editor ---- */
+function kbEdit(id,addOnly){const b=id?KY.bundles.find(x=>x.id===id):null;const K=b?kyInB(b.id):[];const accts=[...new Set([...KY.accounts,...KY.keys.map(kyAcct),...KY.bundles.map(x=>x.account)].filter(Boolean))];
+ openOv(`<div class="modal sm kbmod" style="--ax:${KYX}"><div class="dh"><h2>${b?(addOnly?'Add games to '+esc(b.name):'Edit bundle'):'New bundle'}</h2><button class="ib" data-act="close" aria-label="Close">${ico('x')}</button></div><div class="db fs">
+ ${addOnly?'':`<label class="f"><span>Name</span><input id="kbN" value="${esc(b?b.name:'')}" placeholder="Humble Choice — January"></label>
+ <div class="g2"><label class="f"><span>From</span><input id="kbS" value="${esc(b?b.source:'Humble Bundle')}" list="kydl-s2"></label><label class="f"><span>Account</span><input id="kbA" value="${esc(b?b.account:'')}" list="kydl-a2" placeholder="Which email"></label></div>
+ <datalist id="kydl-s2">${KSRC.map(s=>`<option value="${esc(s)}">`).join('')}</datalist><datalist id="kydl-a2">${accts.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+ <div class="g2"><label class="f"><span>Total price</span><input id="kbC" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(b?b.cost:'')}" placeholder="0.00"></label><label class="f"><span>Bought</span><input id="kbD" type="date" value="${esc(b?b.date:today())}"></label></div>
+ <div class="g2"><label class="f"><span>Get keys by (expires)</span><input id="kbX" type="date" value="${esc(b?b.expires||'':'')}"></label><label class="f"><span>Platform</span><select id="kbP">${kyOpts(KPLAT,'Steam')}</select></label></div>`}
+ <label class="f"><span>${b&&K.length?`Add more games (${K.length} already in it)`:'Games in it — one per line'}</span><textarea id="kbG" rows="6" placeholder="Hades&#10;Dead Cells&#10;Celeste"></textarea></label>
+ <p class="mut busm">The price is split evenly across every game in the bundle${b&&!addOnly&&K.length?` — now ${usd((+b.cost||0)/K.length)} each`:''}.</p>
+ </div><div class="df">${b&&!addOnly?`<button class="btn ghost danger-t" data-kbdel="${b.id}">${ico('trash')}Delete</button>`:''}<span style="flex:1"></span><button class="btn kybtn" data-kbsave="${b?b.id:''}" data-add="${addOnly?1:''}">${ico('check')}Save</button></div></div>`);setTimeout(()=>$(addOnly?'#kbG':'#kbN')?.focus(),60)}
+function kbSave(id,addOnly){let b=id?KY.bundles.find(x=>x.id===id):null;const v=s=>$(s)?.value??'';const plat=v('#kbP')||'Steam';
+ if(!addOnly){const o={name:v('#kbN').trim(),source:v('#kbS').trim(),account:v('#kbA').trim(),cost:v('#kbC'),date:v('#kbD'),expires:v('#kbX')};if(!o.name){toast('Give the bundle a name');$('#kbN')?.focus();return}
+  if(b)Object.assign(b,o);else{b={id:'kb'+Date.now().toString(36),...o};KY.bundles.push(b)}if(o.account&&!KY.accounts.includes(o.account))KY.accounts.push(o.account)}
+ const names=v('#kbG').split(/\n|,(?=\s*[A-Z0-9])/).map(x=>x.trim().replace(/^[-•*\d.)\s]+(?=\S)/,'')).filter(Boolean);
+ const have=new Set(kyInB(b.id).map(k=>kyNorm(k.title)));let n=0;names.forEach((t,i)=>{if(have.has(kyNorm(t)))return;have.add(kyNorm(t));n++;KY.keys.push({id:'k'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5),title:t,platform:plat,source:'',account:'',bundle:b.id,cost:'',date:'',expires:'',key:'',got:false,status:'unsold',list:'',sold:'',soldDate:'',notes:'',cover:null,added:Date.now()+i})});
+ kySave();closeOv(true);renderKeys();toast(n?`${b.name}: added ${n} game${n>1?'s':''}`:'Saved')}
+function kbDel(id){const b=KY.bundles.find(x=>x.id===id);if(!b)return;const K=kyInB(id);if(!confirm(`Delete “${b.name}”${K.length?` and its ${K.length} key${K.length>1?'s':''}`:''}?`))return;
+ const snapB=KY.bundles.slice(),snapK=KY.keys.slice();KY.bundles=KY.bundles.filter(x=>x.id!==id);KY.keys=KY.keys.filter(k=>k.bundle!==id);kySave();closeOv(true);renderKeys();toast(`Deleted ${b.name}`,()=>{KY.bundles=snapB;KY.keys=snapK;kySave();renderKeys()})}
+function kyCSV(){const rows=[['Game','Platform','From','Account','Bundle','Cost','Bought','Expires','Status','Listed','Sold for','Sold on','Key']];KY.keys.forEach(k=>rows.push([k.title,k.platform,kySrc(k),kyAcct(k),kyB(k)?.name||'',kyCost(k).toFixed(2),kyDate(k),kyExpD(k),KSM[k.status][1],k.list||'',k.sold||'',k.soldDate||'',k.key||'']));
+ const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='keys.csv';document.body.appendChild(a);a.click();a.remove()}
+function kyMenu(k,x,y){const it=[];if(k.key)it.push({label:'Copy key',icon:'copy',run:()=>kyCopy(k.key,'Key copied')});
+ it.push({label:'Quick match',icon:'search',run:()=>kyMatchPrice(k)},{label:'Post to Gameflip',icon:'ext',run:()=>kyPost(k)});
+ KST.filter(s=>s[0]!==k.status).forEach(([s,l])=>it.push({label:s==='sold'?'Sold…':'Mark '+l.toLowerCase(),icon:s==='sold'?'coin':s==='mine'?'heart':s==='listed'?'tag':'refresh',run:()=>s==='sold'?kyEdit(k.id,{status:'sold',soldDate:today()}):kySet(k,s)}));
+ it.push({label:'Edit',icon:'pen',run:()=>kyEdit(k.id)},{label:'Delete',icon:'trash',danger:true,run:()=>kyDel(k)});ctxMenu(x,y,it)}
+window._ky=()=>({KY,kyTotals});
+/* ---- events ---- */
+let kyEat=0;
+document.addEventListener('click',e=>{if(!atKeys())return;if(Date.now()-kyEat<450){const c=e.target.closest('[data-kyopen]');if(c){e.preventDefault();e.stopPropagation();return}}
+ const t=e.target.closest('[data-kyopen],[data-kycopy],[data-kynew],[data-kybnew],[data-kyf],[data-kya],[data-kyclear],[data-kbedit],[data-kbadd],[data-kbsave],[data-kbdel],[data-kest],[data-kecopy],[data-kesave],[data-kedel],[data-kyart],[data-kyup],[data-kycvx],[data-kypk],[data-kymatch],[data-kypost],[data-kycp],[data-kylisted],[data-kmset],[data-kmuse],[data-kyexport]');if(!t)return;const d=t.dataset;
+ if(d.kycopy!==undefined){e.stopPropagation();const k=KY.keys.find(x=>x.id===d.kycopy);if(k)kyCopy(k.key,`${k.title} key copied`);return}
+ if(d.kyopen!==undefined){kyEdit(d.kyopen);return}
+ if(d.kynew!==undefined)return kyEdit(null);if(d.kybnew!==undefined)return kbEdit(null);
+ if(d.kyf!==undefined){kyF=kyF===d.kyf&&d.kyf!=='all'?'all':d.kyf;return renderKeys()}if(d.kya!==undefined){kyA=kyA===d.kya?'':d.kya;return renderKeys()}
+ if(d.kyclear!==undefined){kyF='all';kyA='';kyQ='';return renderKeys()}
+ if(d.kbedit!==undefined)return kbEdit(d.kbedit);if(d.kbadd!==undefined)return kbEdit(d.kbadd,true);if(d.kbsave!==undefined)return kbSave(d.kbsave,!!d.add);if(d.kbdel!==undefined)return kbDel(d.kbdel);
+ if(d.kyexport!==undefined)return kyCSV();
+ if(d.kycp!==undefined)return kyCopy(d.kycp,'Copied');
+ if(d.kylisted!==undefined){if(kyRet){kyE=kyRet;kyRet=null;kyE.status='listed';kyDraw();toast('Marked listed — tap Save to keep it');return}const k=KY.keys.find(x=>x.id===d.kylisted);closeOv(true);if(k)kySet(k,'listed');return}
+ if(d.kmset!==undefined){const i=$('#kmP');if(i)i.value=(+d.kmset-.05>0?+d.kmset-.05:+d.kmset).toFixed(2);return}
+ if(d.kmuse!==undefined){const p=$('#kmP')?.value||'';if(kyRet){kyE=kyRet;kyRet=null;kyE.list=p;kyDraw();return}const k=KY.keys.find(x=>x.id===d.kmuse);closeOv(true);if(k){k.list=p;kySave();renderKeys();toast(`${k.title}: list at ${usd(+p)}`)}return}
+ if(!kyE)return;
+ if(d.kest!==undefined){kyCollect();kyE.status=d.kest;if(d.kest==='sold'&&!kyE.soldDate)kyE.soldDate=today();return kyRedraw()}
+ if(d.kecopy!==undefined){const v=$('#keK').value.trim();if(!v){toast('No key yet — paste it in first');$('#keK').focus();return}return kyCopy(v,'Key copied')}
+ if(d.kesave!==undefined)return kySaveEdit();
+ if(d.kedel!==undefined){const k=KY.keys.find(x=>x.id===kyE.id);if(k)kyDel(k);return}
+ if(d.kyart!==undefined)return kyArt();if(d.kyup!==undefined)return kyFile.click();
+ if(d.kycvx!==undefined){kyCollect();kyE.cover=null;$('#keU').value='';kyE.cover=null;return kyDraw()}
+ if(d.kypk!==undefined){const g=kyPick&&kyPick.grids[+d.kypk];if(g){kyCollect();kyE.cover={url:g.url};kyPick=null;kyDraw()}return}
+ if(d.kymatch!==undefined){kyCollect();if(!kyE.title){toast('Add the game name first');return}return kyMatchPrice(kyE,true)}
+ if(d.kypost!==undefined){kyCollect();if(!kyE.title){toast('Add the game name first');return}return kyPost(kyE,true)}
+});
+document.addEventListener('input',e=>{if(!atKeys())return;if(e.target.id==='kyQ'){kyQ=e.target.value;renderKeys()}});
+document.addEventListener('change',e=>{if(!atKeys())return;const id=e.target.id;
+ if(id==='kySort'){kySort=e.target.value;renderKeys()}else if(id==='keB'&&kyE)kyRedraw();else if(id==='keL'&&kyE){const n=$('.kynet');const v=+e.target.value;if(n)n.innerHTML=v?`You'd get about <b>${usd(kyFee(v))}</b> after a ${esc(KY.fee)}% fee`:''}
+ else if(id==='keX'&&kyE)kyRedraw();else if(id==='keG'&&kyE)kyRedraw();
+ else if(id==='kyFee'){KY.fee=Math.max(0,Math.min(50,+e.target.value||0));kySave()}else if(id==='kySoon'){KY.soonDays=Math.max(1,Math.min(120,+e.target.value||14));kySave();renderKeys()}
+ else if(id==='kyAccts'){KY.accounts=[...new Set(e.target.value.split('\n').map(x=>x.trim()).filter(Boolean))];kySave()}});
+document.addEventListener('keydown',e=>{if(!kyE||!$('.kymod'))return;if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();kySaveEdit()}});
+document.addEventListener('contextmenu',e=>{if(!atKeys()||ov.classList.contains('open'))return;const c=e.target.closest('[data-kyopen]');if(!c)return;const k=KY.keys.find(x=>x.id===c.dataset.kyopen);if(!k)return;e.preventDefault();kyMenu(k,e.clientX,e.clientY)});
+{let lp=0,sx=0,sy=0;document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!atKeys()||ov.classList.contains('open'))return;const c=e.target.closest('#keys [data-kyopen]');if(!c||e.target.closest('[data-kycopy]'))return;sx=e.clientX;sy=e.clientY;clearTimeout(lp);
+ lp=setTimeout(()=>{const k=KY.keys.find(x=>x.id===c.dataset.kyopen);if(!k)return;try{getSelection().removeAllRanges()}catch(_){}kyEat=Date.now();navigator.vibrate?.(10);kyMenu(k,sx,sy)},500)},{passive:true});
+ const stop=()=>clearTimeout(lp);document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop);document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()},{passive:true})}
+
 /* ================= SYNC (Firebase) ================= */
 /* Optional: paste your firebaseConfig object here so you don't have to enter it on every device, e.g.
    const FB_CONFIG={apiKey:"…",authDomain:"…",projectId:"…",appId:"…"}; */
 const FB_CONFIG={apiKey:"AIzaSyAweRxQoq9C9CTO5Saxg39lC08GwDW__gc",authDomain:"myapp-1794a.firebaseapp.com",databaseURL:"https://myapp-1794a-default-rtdb.firebaseio.com",projectId:"myapp-1794a",storageBucket:"myapp-1794a.firebasestorage.app",messagingSenderId:"465061301095",appId:"1:465061301095:web:34c86fa5ddc944c74f7dc2"};
-const SYNC_KEYS=['gbl.v1','pay.v1','tasks.v1','books.v1','watch.v1','budget.v1','garage.v1','grocery.v1','gbl.keys','watch.tmdb'];
-const SYNC_LABEL={'gbl.v1':'Game Backlog','pay.v1':'Pay','tasks.v1':'Tasks','books.v1':'Books','watch.v1':'Watch','budget.v1':'Budget','garage.v1':'Garage','grocery.v1':'Groceries','gbl.keys':'API keys','watch.tmdb':'TMDB key','hub.slide':'Home screen'};
+const SYNC_KEYS=['gbl.v1','pay.v1','tasks.v1','books.v1','watch.v1','budget.v1','garage.v1','grocery.v1','keys.v1','gbl.keys','watch.tmdb'];
+const SYNC_LABEL={'gbl.v1':'Game Backlog','pay.v1':'Pay','tasks.v1':'Tasks','books.v1':'Books','watch.v1':'Watch','budget.v1':'Budget','garage.v1':'Garage','grocery.v1':'Groceries','keys.v1':'Keys','gbl.keys':'API keys','watch.tmdb':'TMDB key','hub.slide':'Home screen'};
 const FBV='10.12.2',CHUNK=300000;
 const _lsSet=Storage.prototype.setItem,_lsDel=Storage.prototype.removeItem;
 const rawGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -4406,7 +4710,7 @@ async function syncPush(){if(!SY.user||!SY.dirty.size)return;const keys=[...SY.d
   await flush();smSave();SY.last=Date.now();rawSet('sync.last',String(SY.last));syncSetState(SY.dirty.size?'pending':'synced')}
  catch(e){keys.forEach(k=>SY.dirty.add(k));const off=!navigator.onLine||/unavailable|offline|network/i.test(String(e&&e.code||e));syncSetState(off?'offline':'error',off?'':(e.code==='permission-denied'?'Firestore blocked the save — check your security rules.':'Could not save to the cloud.'));clearTimeout(SY.timer);SY.timer=setTimeout(syncPush,off?15000:30000)}}
 function applyRemote(k,r){if(r.del)_lsDel.call(localStorage,k);else rawSet(k,r.v);SM[k]={...(SM[k]||{}),t:r.t,n:r.n,lt:r.t,uid:SY.user.uid};smSave()}
-function syncReload(){const sy=window.scrollY,sx=document.scrollingElement&&document.scrollingElement.scrollLeft;const rails=[...document.querySelectorAll('.rail,.rail2,.bkchips,.hubtrack,[data-keepx]')].map(e=>[e,e.scrollLeft]);[load,payLoad,tLoad,bkLoad,wkLoad,buLoad,gaLoad,grLoad,applySettingsUI,render,route].forEach(f=>{try{f()}catch(e){console.warn('sync reload',f.name,e)}});requestAnimationFrame(()=>{window.scrollTo(0,sy);rails.forEach(([e,x])=>{if(e.isConnected)e.scrollLeft=x})})}
+function syncReload(){const sy=window.scrollY,sx=document.scrollingElement&&document.scrollingElement.scrollLeft;const rails=[...document.querySelectorAll('.rail,.rail2,.bkchips,.hubtrack,[data-keepx]')].map(e=>[e,e.scrollLeft]);[load,payLoad,tLoad,bkLoad,wkLoad,buLoad,gaLoad,grLoad,kyLoad,applySettingsUI,render,route].forEach(f=>{try{f()}catch(e){console.warn('sync reload',f.name,e)}});requestAnimationFrame(()=>{window.scrollTo(0,sy);rails.forEach(([e,x])=>{if(e.isConnected)e.scrollLeft=x})})}
 function applyWhenIdle(){if(ov.classList.contains('open')||document.getElementById('ov2')){clearTimeout(SY.idleT);SY.idleT=setTimeout(applyWhenIdle,1500);return}const p=SY.pending;SY.pending=[];if(!p.length)return;p.forEach(([k,r])=>applyRemote(k,r));syncReload();toast(`Synced from your other device · ${[...new Set(p.map(x=>SYNC_LABEL[x[0]]))].slice(0,3).join(', ')}`)}
 async function syncStart(){const uid=SY.user.uid;syncSetState('syncing');try{const snap=await SY.fb.getDocs(dataCol());const R=assemble(snap.docs);
   const conflicts=[],toApply=[],toPush=[];
@@ -4722,7 +5026,7 @@ document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.c
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-hst]');if(!t)return;e.preventDefault();e.stopPropagation();const k=t.dataset.hst,a=new Set(settings.allHide||[]);
  a.has(k)?a.delete(k):a.add(k);settings.allHide=[...a];saveSettings();render();const nm=k==='none'?'Unsorted':(SMAP[k]||[0,k])[1];toast(a.has(k)?`${nm} games hidden from All`:`${nm} games back in All`)},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.hst){e.preventDefault();e.target.click()}},true);
-load();payLoad();tLoad();bkLoad();grLoad();gaLoad();buLoad();wkLoad();applySettingsUI();render();route();
+load();payLoad();tLoad();bkLoad();grLoad();kyLoad();gaLoad();buLoad();wkLoad();applySettingsUI();render();route();
 }
 
 
