@@ -1865,9 +1865,14 @@ const sortT=t=>String(t||'').trim().replace(/^["'“‘(\[¡¿.…\-–—\s]+/,
 const titleCmp=(x,y)=>sortT(x).localeCompare(sortT(y),undefined,{numeric:true,sensitivity:'base'})||String(x||'').localeCompare(String(y||''));
 const SVEX=new Set(),SVNF=new WeakMap(),KX=new Set(),SVON=new Set();let svexBusy=false,kxOff=false,svonOff=false;
 const kxTest=(k,g)=>k==='next'?+g.priority===4:k==='vr'?isVR(g):k==='pwf'?isPWF(g):(k==='soon'||k==='out')?relOf(g)===k:g.kind===k;
+/* a game is hidden by hidden saved filters only when every copy it has is covered by one of them
+   (Steam hidden + game also on Epic → still shown; hide Epic too → gone) */
+function svexHides(g){const V=[...SVEX].map(id=>(settings.saved||[]).find(x=>x.id===id)).filter(Boolean);if(!V.length)return false;
+ const cs=Array.isArray(g.copies)?g.copies:[];if(cs.length<2)return V.some(v=>svMatch(g,v));
+ return cs.every(c=>{const one={...g,copies:[c]};return V.some(v=>svMatch(one,v))})}
 function svMatch(g,v){svexBusy=true;const F0=F;try{let n=SVNF.get(v);if(!n){n=normF(v.F);SVNF.set(v,n)}F=n;return match(g)}finally{F=F0;svexBusy=false}}
 function match(g){
- if(F.hidden==='hide'&&g.hidden)return false;if(KX.size&&!kxOff&&!svexBusy){for(const k of KX)if(kxTest(k,g))return false}if(SVON.size&&!svexBusy&&!svonOff){for(const id of SVON){const v=(settings.saved||[]).find(x=>x.id===id);if(v&&!svMatch(g,v))return false}}if(SVEX.size&&!svexBusy){for(const id of SVEX){const v=(settings.saved||[]).find(x=>x.id===id);if(v&&svMatch(g,v))return false}}if(!F.status.length&&!activeSaved&&(settings.allHide||[]).includes(g.status||'none'))return false;if(F.hidden==='only'&&!g.hidden)return false;
+ if(F.hidden==='hide'&&g.hidden)return false;if(KX.size&&!kxOff&&!svexBusy){for(const k of KX)if(kxTest(k,g))return false}if(SVON.size&&!svexBusy&&!svonOff){for(const id of SVON){const v=(settings.saved||[]).find(x=>x.id===id);if(v&&!svMatch(g,v))return false}}if(SVEX.size&&!svexBusy&&svexHides(g))return false;if(!F.status.length&&!activeSaved&&(settings.allHide||[]).includes(g.status||'none'))return false;if(F.hidden==='only'&&!g.hidden)return false;
  if(F.q){const hay=[g.title,...g.runs.map(r=>r.diff||''),g.developer,g.publisher,g.franchise,g.verdict,g.released,...COPYK.flatMap(k=>vals(g,k)),...g.devices,...g.pov,...g.genres,...g.subgenres,...g.tags].join(' ').toLowerCase();
   if(!F.q.toLowerCase().split(/\s+/).filter(Boolean).every(t=>hay.includes(t)))return false}
  for(const k of MULTI){const sel=F[k];if(!sel.length)continue;
