@@ -1563,6 +1563,12 @@ body:not(.at-keys) #keys,body:not(.at-keys) #keystab{display:none!important}
  .kyecv{width:78px}
  .kyseg button{font-size:13px}
 }
+/* platform badges */
+.pflags{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.pflags>span{width:28px;height:28px;border-radius:8px;background:rgb(15 8 22/.72);color:#fff;display:grid;place-items:center}
+.pflags svg.i{width:17px;height:17px;overflow:visible}
+.pflags .pmore{font:700 11.5px/1 "Chakra Petch",sans-serif}
+.cv:has(.pflags) .fb em{left:44px}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1930,8 +1936,63 @@ function render0(){
 function flagsHTML(g){const f=[],cs=g.copies;if(cs.some(c=>c.ownership==='Pirated'))f.push(['flag','Pirated']);if(cs.some(c=>c.emulated))f.push(['chip','Emulated'+(vals(g,'emulator').length?' ('+uniq(vals(g,'emulator')).join(', ')+')':'')]);const rv=uniq(vals(g,'release').filter(r=>r!=='Original'));if(rv.length)f.push(['wrench',rv.join(', ')]);const bu=uniq(vals(g,'bundle'));if(bu.length)f.push(['gift','From '+bu.join(', ')]);const kd=kidsOf(g.id),ni=kd.filter(k=>k.kind==='inc').length,nd=kd.filter(k=>k.kind==='dlc').length,nm=kd.length-nd-ni;if(!nestNow){if(ni)f.push(['apps',ni+' games']);if(nd)f.push(['box',nd+' DLC']);if(nm)f.push(['puzzle',nm+' mod'+(nm>1?'s':'')])}
  return f.slice(0,4).map(x=>`<span title="${esc(x[1])}" aria-label="${esc(x[1])}">${ico(x[0])}</span>`).join('')}
 function timeTxt(g){return g.hltb.main?hrs(g.hltb.main):''}
+/* platform / launcher poster badges */
+const PSYM={
+ pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ deck:'<rect x="1.5" y="6.5" width="21" height="11" rx="3"/><rect x="7.5" y="8.8" width="9" height="6.4" rx=".8"/><circle cx="4.6" cy="10" r="1"/><circle cx="19.4" cy="14" r="1"/>',
+ slab:'<rect x="3" y="3" width="6.5" height="18" rx="2"/><path d="M5 7.5h2.5"/>',
+ pill:'<rect x="1.5" y="7" width="21" height="10" rx="5"/><rect x="7.5" y="9.2" width="9" height="5.6" rx=".8"/>',
+ vita:'<rect x="1.5" y="7" width="21" height="10" rx="5"/><rect x="7.5" y="9.2" width="9" height="5.6" rx=".8"/><circle cx="4.8" cy="12" r=".9"/><circle cx="19.2" cy="12" r=".9"/>',
+ sw:'<rect x="6.5" y="5" width="11" height="14" rx="1"/><path d="M6.5 5H4.8A2.8 2.8 0 0 0 2 7.8v8.4A2.8 2.8 0 0 0 4.8 19h1.7M17.5 5h1.7A2.8 2.8 0 0 1 22 7.8v8.4a2.8 2.8 0 0 1-2.8 2.8h-1.7"/>',
+ remote:'<rect x="4" y="2" width="6" height="20" rx="3"/><path d="M7 5v3M5.5 6.5h3"/><circle cx="7" cy="12.5" r=".8"/>',
+ cube:'<path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75M12 12v9.5"/>',
+ cart:'<path d="M4 3h16v14.5L17.5 21h-11L4 17.5z"/>',
+ gb:'<rect x="5.5" y="2" width="13" height="20" rx="2"/><rect x="8" y="4.5" width="8" height="6.5" rx=".6"/><path d="M9.5 14.5v3M8 16h3"/><circle cx="15.2" cy="15.5" r=".9"/>',
+ gba:'<rect x="1.5" y="6" width="21" height="12" rx="4"/><rect x="7.5" y="8.5" width="9" height="7" rx=".6"/><path d="M4.5 10.5v3M3 12h3"/><circle cx="19.2" cy="12" r=".9"/>',
+ ds:'<rect x="5" y="2" width="14" height="9.5" rx="1.6"/><rect x="5" y="12.5" width="14" height="9.5" rx="1.6"/>',
+ box:'<rect x="2" y="6.5" width="20" height="11" rx="2.2"/>',
+ disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5"/>',
+ ring:'<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-20 12 12)"/>',
+ arcade:'<path d="M7 2h10v6l2 3.5V22H5V11.5L7 8z"/><rect x="8.5" y="4" width="7" height="4.5" rx=".5"/><path d="M5 15h14M9.5 15v-2.5"/><circle cx="9.5" cy="12" r=".8"/>',
+ joy:'<path d="M5 21h14l-1.5-5h-11z"/><path d="M12 16V8.5"/><circle cx="12" cy="6" r="2.6"/><circle cx="16.5" cy="14.3" r=".6"/>',
+ phone:'<rect x="6.5" y="2" width="11" height="20" rx="2.2"/><path d="M10.8 18.5h2.4"/>',
+ floppy:'<path d="M4 3h13l3 3v15H4z"/><path d="M8 3v5h7V3M7 21v-7h10v7"/>',
+ steam:'<path d="M7 21c-2-2.2 2-4.3 0-6.5s2-4.3 0-6.5M12 21c-2-2.2 2-4.3 0-6.5s2-4.3 0-6.5M17 21c-2-2.2 2-4.3 0-6.5s2-4.3 0-6.5"/><path d="M5 4.5h4M10 3h4M15 4.5h4"/>',
+ epic:'<path d="M13.5 2L4.5 13.5h6.5L9.8 22l9.2-11.8h-6.6z"/>',
+ gog:'<path d="M12 12.6a.6.6 0 1 1 .6-.6M12.6 12a3 3 0 1 1-3-3M9.6 9a5.6 5.6 0 1 1-1.4 7.4M8.2 16.4A8.4 8.4 0 1 1 20.4 12"/>',
+ ea:'<path d="M6.5 4h11l3.5 5-9 11L3 9z"/><path d="M3 9h18M9.5 4L12 9l2.5-5M12 9v11"/>',
+ ubi:'<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.2-1.2"/>',
+ bnet:'<path d="M4 4l12.5 12.5M20 4L7.5 16.5M14 19l5-5M10 19l-5-5M4.5 21.5l3-3M19.5 21.5l-3-3"/>',
+ parcel:'<rect x="3" y="8" width="18" height="12.5" rx="1"/><path d="M3 8l2.2-4.5h13.6L21 8M10 3.5V11h4V3.5"/>',
+ itch:'<path d="M3 9.5L5 4h14l2 5.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12.5V20h14v-7.5M10 20v-4.5h4V20"/>',
+ star:'<path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.4 6.8L12 17.6 5.9 21l1.4-6.8-5-4.7 6.8-.8z"/>',
+ shield:'<path d="M12 2.5l8 3v6c0 5-3.5 8.8-8 10.5-4.5-1.7-8-5.5-8-10.5v-6z"/><path d="M9 12l2 2 4-4"/>',
+ play:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',
+ flask:'<path d="M9 2.5h6M10 2.5v6L5.2 18.3A2 2 0 0 0 7 21.5h10a2 2 0 0 0 1.8-3.2L14 8.5v-6M7.6 15h8.8"/>',
+ unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.8M12 15v2"/>',
+ cloud:'<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z"/>'};
+/* label positions per shape: [x,y,size] */
+const PSLAB={slab:[16.5,16.4,12],box:[12,15.2,8],cart:[12,13.8,8],sw:[12,15.6,9.5],remote:[16.5,16.4,12],ds:[12,9.6,7.5],pill:[12,14.6,6.5]};
+const PLATSYM={'pc':['pc'],'steam deck':['deck'],'deck':['deck'],'rog ally':['deck'],'legion go':['deck'],'ps5':['slab','5'],'ps4':['slab','4'],'ps3':['slab','3'],'ps2':['slab','2'],'ps1':['slab','1'],'psx':['slab','1'],'psp':['pill'],'ps vita':['vita'],'vita':['vita'],
+ 'switch':['sw'],'switch 2':['sw','2'],'wii':['remote'],'wii u':['remote','U'],'gamecube':['cube'],'n64':['cart','64'],'snes':['cart','S'],'nes':['cart','N'],'game boy':['gb'],'gbc':['gb'],'game boy color':['gb'],'gba':['gba'],'game boy advance':['gba'],'ds':['ds'],'3ds':['ds','3'],
+ 'xbox series':['box','S'],'xbox series x':['box','S'],'xbox series s':['box','S'],'xbox one':['box','1'],'xbox 360':['box','360'],'xbox':['box','X'],'dreamcast':['disc'],'saturn':['ring'],'genesis':['cart','G'],'mega drive':['cart','G'],'arcade':['arcade'],'mobile':['phone'],'ios':['phone'],'android':['phone'],'dos':['floppy'],
+ 'atari 2600':['joy'],'turbografx-16':['cart','TG'],'neo geo':['cart','NG'],'stadia':['cloud'],'cloud':['cloud']};
+const LNCHSYM=[[/steam/i,'steam'],[/epic/i,'epic'],[/gog/i,'gog'],[/^ea\b|origin/i,'ea'],[/ubisoft|uplay/i,'ubi'],[/battle/i,'bnet'],[/xbox|game pass|microsoft/i,['box','X']],[/amazon|prime/i,'parcel'],[/itch/i,'itch'],[/rockstar/i,'star'],[/heroic/i,'shield'],[/playnite/i,'play'],[/lutris/i,'flask'],[/drm/i,'unlock'],[/playstation|ps store/i,['slab','']],[/nintendo|eshop/i,['sw','']],[/geforce|cloud|luna|stadia/i,'cloud']];
+function psvg(k,l){const p=PSLAB[k];return`<svg class="i" viewBox="0 0 24 24">${PSYM[k]||PSYM.pc}${l&&p?`<text x="${p[0]}" y="${p[1]}" font-size="${l.length>2?p[2]-1.5:p[2]}" text-anchor="middle" fill="currentColor" stroke="none" font-family="'Chakra Petch',system-ui,sans-serif" font-weight="700">${esc(l)}</text>`:''}</svg>`}
+function platSymOf(name){const n=String(name||'').trim().toLowerCase();if(!n)return null;const m=PLATSYM[n];if(m)return m;
+ if(/^ps ?(\d)/.test(n))return['slab',n.match(/\d/)[0]];if(/switch/.test(n))return['sw',/2/.test(n)?'2':''];if(/xbox/.test(n))return['box','X'];if(/deck|ally|legion|handheld/.test(n))return['deck'];if(/pc|windows|linux|mac/.test(n))return['pc'];return['cart',name.replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()]}
+function lnchSymOf(name){const r=LNCHSYM.find(x=>x[0].test(name||''));if(!r)return null;return Array.isArray(r[1])?r[1]:[r[1]]}
+const PC_STORE_L=/^(steam|gog|epic|itch|ubisoft|ea\b|battle|amazon|rockstar)/i;
+function platBadges(g){const out=[],seen=new Set();const add=(s,t)=>{if(!s)return;const id=s[0]+'|'+(s[1]||'');if(seen.has(id)){const o=out.find(x=>x.id===id);if(o&&!o.t.includes(t))o.t+=', '+t;return}seen.add(id);out.push({id,s,t})};
+ const cs=(g.copies||[]).filter(c=>c.ownership!=='Wishlist');
+ cs.forEach(c=>{const isPC=!c.platform||/^pc$/i.test(c.platform);const ln=c.launcher||(isPC&&PC_STORE_L.test(c.store||'')?c.store:'');
+  if(ln&&isPC){const s=lnchSymOf(ln);if(s){add(s,(c.platform||'PC')+' · '+ln);return}}
+  if(c.platform)add(platSymOf(c.platform),c.platform+(ln?' · '+ln:''))});
+ if(!out.length&&g.platform)add(platSymOf(g.platform),g.platform);return out}
+function platBadgesHTML(g){const b=platBadges(g);if(!b.length)return'';const show=b.length>3?b.slice(0,2):b;
+ return`<span class="pflags">${show.map(x=>`<span title="${esc(x.t)}" aria-label="${esc(x.t)}">${psvg(x.s[0],x.s[1])}</span>`).join('')}${b.length>3?`<span class="pmore" title="${esc(b.slice(2).map(x=>x.t).join(', '))}">+${b.length-2}</span>`:''}</span>`}
 function cardHTML(g){const s=SMAP[g.status]||SMAP[''],t=timeTxt(g),y=yearOf(g);
- return`<article class="card ${g.hidden?'hiddenc':''} ${g.parent&&nestNow?'kidc':''}"><div class="cvw"><button class="cv" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)}">${coverHTML(g)}<span class="st" style="background:${s[2]}">${s[1]}</span><span class="flags">${flagsHTML(g)}</span>${g.hidden?`<span class="hid">${ico('eyeoff')}</span>`:''}</button>${kidBtn(g)}</div>
+ return`<article class="card ${g.hidden?'hiddenc':''} ${g.parent&&nestNow?'kidc':''}"><div class="cvw"><button class="cv" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)}">${coverHTML(g)}<span class="st" style="background:${s[2]}">${s[1]}</span><span class="flags">${flagsHTML(g)}</span>${platBadgesHTML(g)}${g.hidden?`<span class="hid">${ico('eyeoff')}</span>`:''}</button>${kidBtn(g)}</div>
  <div class="meta">${g.parent?`<p class="kid">${ico(KICO[g.kind]||'box')}<span class="kt2" title="${esc(kidLab(g))}"><span class="mq">${esc(kidLab(g))}</span></span></p>`:''}<h3>${esc(g.title)}</h3><p>${platTxt(g)?`<span>${platHTML(g)}</span>`:''}${g.released&&g.released>today()?`<span class="soonb">· Out ${esc(/^\d{4}-\d{2}-\d{2}$/.test(g.released)?fmtD(g.released):g.released)}</span>`:!g.released&&g.tba?`<span class="soonb">· Coming soon</span>`:y?`<span>· ${esc(y)}</span>`:''}${t?`<span title="HowLongToBeat main story">· ${ico('clock')} ${esc(t)}</span>`:''}</p>${g.rating?`<p><span class="stars">${starsHTML(g.rating)}</span>${g.verdict?`<span>${esc(g.verdict)}</span>`:''}</p>`:''}</div></article>`}
 function fmtD(d,yr=true){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return d||'';return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,yr?{month:'short',day:'numeric',year:'numeric'}:{month:'short',day:'numeric'})}
 function dayDiff(a,b){const p=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};const A=p(a),B=p(b);return A&&B?Math.round((B-A)/864e5):null}
