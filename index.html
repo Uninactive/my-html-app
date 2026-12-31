@@ -1566,15 +1566,16 @@ body:not(.at-keys) #keys,body:not(.at-keys) #keystab{display:none!important}
 /* platform badges */
 .cv .st{background:color-mix(in srgb,var(--sc) 72%,transparent)}
 .kidbtn.on{background:color-mix(in srgb,var(--teal) 72%,transparent)}
-.pflags{position:absolute;bottom:8px;right:8px;display:flex;flex-direction:column-reverse;gap:5px;pointer-events:none}
-.cvw:has(.kidbtn) .pflags{bottom:41px}
-.pflags>span{width:28px;height:28px;border-radius:8px;background:rgb(15 8 22/.72);color:#fff;display:grid;place-items:center}
+.pflags{position:absolute;bottom:8px;right:8px;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:5px;pointer-events:none}
+.cvw:has(.kidbtn) .pflags,.cv:has(.psys) .pflags{bottom:41px}
+.pflags .pbrow{display:flex;gap:4px;justify-content:flex-end}
+.pflags .pb{width:28px;height:28px;border-radius:8px;background:rgb(15 8 22/.72);color:#fff;display:grid;place-items:center}
 .pflags svg.i{width:18px;height:18px;overflow:visible;stroke-width:2.2}
 .ps .pf{fill:currentColor;stroke:none}.ps .pk{fill:#1b1222;stroke:none}.ps .pks{fill:none;stroke:#1b1222;stroke-width:1.6}.ps .pkt{fill:#1b1222;stroke:none}.ps .pft{fill:currentColor;stroke:none}
 .pflags .pmore{font:700 11.5px/1 "Chakra Petch",sans-serif}
 .cv:has(.pflags) .fb{padding-right:44px}
 /* badge icons */
-.pflags>span{position:relative}
+.pflags .pb{position:relative}
 .cv .pflags img.pimg,.pflags img.pimg{position:static!important;inset:auto!important;transform:none!important;opacity:.72;width:20px!important;height:20px!important;max-width:none;object-fit:contain!important;display:block!important;margin:0!important;border-radius:0;animation:none;transition:none;filter:none}
 .pflags .pgen{position:absolute;right:-3px;bottom:-3px;min-width:13px;height:13px;padding:0 2px;border-radius:5px;background:#fff;color:#1b1222;font:800 9px/13px "Chakra Petch",sans-serif;text-align:center}
 .bigrid{display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -2024,14 +2025,15 @@ function platSymOf(name){const n=String(name||'').trim().toLowerCase();if(!n)ret
  if(/^ps ?(\d)/.test(n))return['slab',n.match(/\d/)[0]];if(/switch/.test(n))return['sw',/2/.test(n)?'2':''];if(/xbox/.test(n))return['box','X'];if(/deck|ally|legion|handheld/.test(n))return['deck'];if(/pc|windows|linux|mac/.test(n))return['pc'];return['cart',name.replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()]}
 function lnchSymOf(name){const r=LNCHSYM.find(x=>x[0].test(name||''));if(!r)return null;return Array.isArray(r[1])?r[1]:[r[1]]}
 const PC_STORE_L=/^(steam|gog|epic|itch|ubisoft|ea\b|battle|amazon|rockstar)/i;
-function platBadges(g){const out=[],seen=new Set();const add=(s,t)=>{if(!s)return;const id=s[0]+'|'+(s[1]||'');if(seen.has(id)){const o=out.find(x=>x.id===id);if(o&&!o.t.includes(t))o.t+=', '+t;return}seen.add(id);out.push({id,s,t})};
+function platBadges(g){const out=[],seen=new Set();const add=(s,t,sy,syn)=>{if(!s)return;const id=s[0]+'|'+(s[1]||'')+(sy?'<'+sy[0]+'|'+(sy[1]||''):'');if(seen.has(id)){const o=out.find(x=>x.id===id);if(o&&!o.t.includes(t))o.t+=', '+t;return}seen.add(id);out.push({id,s,t,sy,syn})};
  const cs=(g.copies||[]).filter(c=>c.ownership!=='Wishlist');
  cs.forEach(c=>{const isPC=!c.platform||/^pc$/i.test(c.platform);const ln=c.launcher||(isPC&&PC_STORE_L.test(c.store||'')?c.store:'');
-  if(ln&&isPC){const s=lnchSymOf(ln);if(s){add(s,(c.platform||'PC')+' · '+ln);return}}
-  if(c.platform)add(platSymOf(c.platform),c.platform+(ln?' · '+ln:''))});
+  const sy=c.system&&String(c.system).toLowerCase()!==String(c.platform||'').toLowerCase()?platSymOf(c.system):null;
+  if(ln&&isPC){const s=lnchSymOf(ln);if(s){add(s,(c.platform||'PC')+' · '+ln,sy,c.system);return}}
+  if(c.platform)add(platSymOf(c.platform),c.platform+(ln?' · '+ln:''),sy,c.system);else if(sy)add(sy,c.system)});
  if(!out.length&&g.platform)add(platSymOf(g.platform),g.platform);return out}
 function platBadgesHTML(g){const b=platBadges(g);if(!b.length)return'';const show=b.length>3?b.slice(0,2):b;
- return`<span class="pflags">${show.map(x=>`<span title="${esc(x.t)}" aria-label="${esc(x.t)}">${psvg(x.s[0],x.s[1])}</span>`).join('')}${b.length>3?`<span class="pmore" title="${esc(b.slice(2).map(x=>x.t).join(', '))}">+${b.length-2}</span>`:''}</span>`}
+ return`<span class="pflags">${show.map(x=>`<span class="pbrow">${x.sy?`<span class="pb psys" title="Originally ${esc(x.syn)}" aria-label="Originally ${esc(x.syn)}">${psvg(x.sy[0],x.sy[1])}</span>`:''}<span class="pb" title="${esc(x.t)}" aria-label="${esc(x.t)}">${psvg(x.s[0],x.s[1])}</span></span>`).join('')}${b.length>3?`<span class="pbrow"><span class="pb pmore" title="${esc(b.slice(2).map(x=>x.t).join(', '))}">+${b.length-2}</span></span>`:''}</span>`}
 function cardHTML(g){const s=SMAP[g.status]||SMAP[''],t=timeTxt(g),y=yearOf(g);
  return`<article class="card ${g.hidden?'hiddenc':''} ${g.parent&&nestNow?'kidc':''}"><div class="cvw"><button class="cv" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)}">${coverHTML(g)}<span class="st" style="--sc:${s[2]}">${s[1]}</span><span class="flags">${flagsHTML(g)}</span>${platBadgesHTML(g)}${g.hidden?`<span class="hid">${ico('eyeoff')}</span>`:''}</button>${kidBtn(g)}</div>
  <div class="meta">${g.parent?`<p class="kid">${ico(KICO[g.kind]||'box')}<span class="kt2" title="${esc(kidLab(g))}"><span class="mq">${esc(kidLab(g))}</span></span></p>`:''}<h3>${esc(g.title)}</h3><p>${platTxt(g)?`<span>${platHTML(g)}</span>`:''}${g.released&&g.released>today()?`<span class="soonb">· Out ${esc(/^\d{4}-\d{2}-\d{2}$/.test(g.released)?fmtD(g.released):g.released)}</span>`:!g.released&&g.tba?`<span class="soonb">· Coming soon</span>`:y?`<span>· ${esc(y)}</span>`:''}${t?`<span title="HowLongToBeat main story">· ${ico('clock')} ${esc(t)}</span>`:''}</p>${g.rating?`<p><span class="stars">${starsHTML(g.rating)}</span>${g.verdict?`<span>${esc(g.verdict)}</span>`:''}</p>`:''}</div></article>`}
