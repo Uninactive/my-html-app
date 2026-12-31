@@ -2003,6 +2003,8 @@ function biCut(img){const M=400,r=Math.min(1,M/Math.max(img.width,img.height)),W
   if(near>cols.length*.6){const bl=bg[0]+bg[1]+bg[2]<150,lo=bl?55:38,hi=bl?150:110;
    for(let i=0;i<p.length;i+=4){const a=Math.min(1,Math.max(0,(dist(i)-lo)/(hi-lo)));p[i+3]=Math.round(p[i+3]*a)}
    x.putImageData(d,0,0)}}
+ {const D=x.getImageData(0,0,W,H),z=D.data;let n=0,L=0;for(let i=0;i<z.length;i+=4)if(z[i+3]>150){n++;L+=.299*z[i]+.587*z[i+1]+.114*z[i+2]}
+  if(n&&L/n<70){for(let i=0;i<z.length;i+=4){z[i]=z[i+1]=z[i+2]=255}x.putImageData(D,0,0)}}
  let x0=W,y0=H,x1=-1,y1=-1;const q=x.getImageData(0,0,W,H).data;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(q[(j*W+i)*4+3]>150){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
  if(x1<0)return c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
 const biFile=document.createElement('input');biFile.type='file';biFile.accept='image/*';biFile.hidden=true;document.body.appendChild(biFile);let biKey='';
@@ -2125,7 +2127,7 @@ function openSettings(msg){
  <p class="hint">It only talks to SteamGridDB and RAWG, so nobody else can use it for anything. Your keys pass only through your own proxy. Cloudflare's free plan allows 100,000 requests a day.</p>
  </details>
  <details class="guide biguide"><summary>${ico('image')}Badge icons — use your own pictures</summary>
- <p class="hint">Upload a picture and it replaces that console's or launcher's symbol in the corner of your posters. Solid or dark backgrounds are removed for you and the picture is trimmed to fit. Generation numbers like PS5's 5 still show in the corner.</p>
+ <p class="hint">Upload a picture and it replaces that console's or launcher's symbol in the corner of your posters. Solid or dark backgrounds are removed for you, dark logos are turned white so they show on the badge, and the picture is trimmed to fit. Generation numbers like PS5's 5 still show in the corner.</p>
  <div class="bigrid" id="biGrid">${biRowsHTML()}</div></details>
  <div id="kRes" class="note" style="display:none"></div>
  <p class="hint">Keys stay in this browser and are left out of backups. HowLongToBeat has no public API, so its times are entered by hand from the HLTB button on each game.</p></div>
