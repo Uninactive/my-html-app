@@ -1570,6 +1570,15 @@ body:not(.at-keys) #keys,body:not(.at-keys) #keystab{display:none!important}
 .ps .pf{fill:currentColor;stroke:none}.ps .pk{fill:#1b1222;stroke:none}.ps .pks{fill:none;stroke:#1b1222;stroke-width:1.6}.ps .pkt{fill:#1b1222;stroke:none}.ps .pft{fill:currentColor;stroke:none}
 .pflags .pmore{font:700 11.5px/1 "Chakra Petch",sans-serif}
 .cv:has(.pflags) .fb em{left:44px}
+/* badge icons */
+.pflags>span{position:relative}
+.pflags .pimg{width:20px;height:20px;object-fit:contain;display:block}
+.pflags .pgen{position:absolute;right:-3px;bottom:-3px;min-width:13px;height:13px;padding:0 2px;border-radius:5px;background:#fff;color:#1b1222;font:800 9px/13px "Chakra Petch",sans-serif;text-align:center}
+.bigrid{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.birow{display:flex;align-items:center;gap:10px}
+.bip{flex:none;width:32px;height:32px;border-radius:9px;background:rgb(15 8 22/.72);color:#fff;display:grid;place-items:center;position:relative}
+.bip svg.i{width:19px;height:19px;stroke-width:2.2;overflow:visible}.bip .pimg{width:22px;height:22px;object-fit:contain}.bip .pgen{display:none}
+.bil{flex:1;min-width:0;font-size:14px;font-weight:600}
 /* overlap fixes: Safari/Firefox date fields, narrow phones */
 .g2>*,.g3>*,.f{min-width:0;max-width:100%}
 .f input,.f select,.f textarea,.sub input{display:block;min-width:0;max-width:100%;box-sizing:border-box}
@@ -1979,7 +1988,16 @@ const PLATSYM={'pc':['pc'],'steam deck':['deck'],'deck':['deck'],'rog ally':['de
  'xbox series':['box','S'],'xbox series x':['box','S'],'xbox series s':['box','S'],'xbox one':['box','1'],'xbox 360':['box','360'],'xbox':['box','X'],'dreamcast':['disc'],'saturn':['ring'],'genesis':['cart','G'],'mega drive':['cart','G'],'arcade':['arcade'],'mobile':['phone'],'ios':['phone'],'android':['phone'],'dos':['floppy'],
  'atari 2600':['joy'],'turbografx-16':['cart','TG'],'neo geo':['cart','NG'],'stadia':['cloud'],'cloud':['cloud']};
 const LNCHSYM=[[/steam/i,'steam'],[/epic/i,'epic'],[/gog/i,'gog'],[/^ea\b|origin/i,'ea'],[/ubisoft|uplay/i,'ubi'],[/battle/i,'bnet'],[/xbox|game pass|microsoft/i,['box','X']],[/amazon|prime/i,'parcel'],[/itch/i,'itch'],[/rockstar/i,'star'],[/heroic/i,'shield'],[/playnite/i,'play'],[/lutris/i,'flask'],[/drm/i,'unlock'],[/playstation|ps store/i,['slab','']],[/nintendo|eshop/i,['sw','']],[/geforce|cloud|luna|stadia/i,'cloud']];
-function psvg(k,l){const p=PSLAB[k];const dark=/^(box|cart|ds|pill)$/.test(k);return`<svg class="i ps" viewBox="0 0 24 24">${PSYM[k]||PSYM.pc}${l&&p?`<text class="${dark?'pkt':'pft'}" x="${p[0]}" y="${p[1]}" font-size="${l.length>2?p[2]-1.5:p[2]}" text-anchor="middle" font-family="'Chakra Petch',system-ui,sans-serif" font-weight="800">${esc(l)}</text>`:''}</svg>`}
+function psvg(k,l){const ci=settings.bicon&&settings.bicon[bkey([k,l])];if(ci)return`<img class="pimg" src="${ci}" alt="">${l&&PSLAB[k]?`<b class="pgen">${esc(l)}</b>`:''}`;return psvg0(k,l)}
+function psvg0(k,l){const p=PSLAB[k];const dark=/^(box|cart|ds|pill)$/.test(k);return`<svg class="i ps" viewBox="0 0 24 24">${PSYM[k]||PSYM.pc}${l&&p?`<text class="${dark?'pkt':'pft'}" x="${p[0]}" y="${p[1]}" font-size="${l.length>2?p[2]-1.5:p[2]}" text-anchor="middle" font-family="'Chakra Petch',system-ui,sans-serif" font-weight="800">${esc(l)}</text>`:''}</svg>`}
+const bkey=s=>s[0]==='cart'?'cart-'+(s[1]||''):s[0];
+const BICON_ROWS=[['box','Xbox — all consoles + Xbox app'],['slab','PlayStation — PS1 to PS5'],['pill','PSP'],['vita','PS Vita'],['sw','Switch / Switch 2'],['remote','Wii / Wii U'],['cube','GameCube'],['cart-64','N64'],['cart-S','SNES'],['cart-N','NES'],['cart-G','Genesis'],['gb','Game Boy'],['gba','GBA'],['ds','DS / 3DS'],['pc','PC'],['deck','Steam Deck & PC handhelds'],['disc','Dreamcast'],['ring','Saturn'],['arcade','Arcade'],['phone','Mobile'],['floppy','DOS'],['joy','Atari'],['steam','Steam'],['epic','Epic'],['gog','GOG'],['ea','EA app'],['ubi','Ubisoft Connect'],['bnet','Battle.net'],['parcel','Amazon Games'],['itch','itch.io'],['star','Rockstar'],['shield','Heroic'],['play','Playnite'],['flask','Lutris'],['unlock','DRM-free'],['cloud','Cloud streaming']];
+function biRowsHTML(){const C=settings.bicon||{};return BICON_ROWS.map(([k,l])=>{const s=k.startsWith('cart-')?['cart',k.slice(5)]:[k,''];return`<div class="birow"><span class="bip">${psvg(s[0],s[1])}</span><span class="bil">${esc(l)}</span><button class="btn ghost sm" data-biup="${k}">${ico('up')}${C[k]?'Change':'Upload'}</button>${C[k]?`<button class="ib sm" data-bix="${k}" aria-label="Remove picture" title="Remove picture">${ico('x')}</button>`:''}</div>`}).join('')}
+const biFile=document.createElement('input');biFile.type='file';biFile.accept='image/*';biFile.hidden=true;document.body.appendChild(biFile);let biKey='';
+biFile.addEventListener('change',async()=>{const f=biFile.files[0];biFile.value='';if(!f||!biKey)return;try{const url=URL.createObjectURL(f);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+ const S=72,c=document.createElement('canvas');c.width=S;c.height=S;const x=c.getContext('2d');x.imageSmoothingQuality='high';const r=Math.min(S/img.width,S/img.height);const w=img.width*r,hh=img.height*r;x.drawImage(img,(S-w)/2,(S-hh)/2,w,hh);URL.revokeObjectURL(url);
+ settings.bicon=settings.bicon||{};settings.bicon[biKey]=c.toDataURL('image/png');saveSettings();const g=$('#biGrid');if(g)g.innerHTML=biRowsHTML();render();toast('Badge picture saved')}catch(e){toast('Could not use that image')}});
+document.addEventListener('click',e=>{const u=e.target.closest('[data-biup]');if(u){biKey=u.dataset.biup;biFile.click();return}const x=e.target.closest('[data-bix]');if(x&&settings.bicon){const k=x.dataset.bix,old=settings.bicon[k];delete settings.bicon[k];saveSettings();const g=$('#biGrid');if(g)g.innerHTML=biRowsHTML();render();toast('Picture removed',()=>{settings.bicon[k]=old;saveSettings();const g=$('#biGrid');if(g)g.innerHTML=biRowsHTML();render()})}});
 function platSymOf(name){const n=String(name||'').trim().toLowerCase();if(!n)return null;const m=PLATSYM[n];if(m)return m;
  if(/^ps ?(\d)/.test(n))return['slab',n.match(/\d/)[0]];if(/switch/.test(n))return['sw',/2/.test(n)?'2':''];if(/xbox/.test(n))return['box','X'];if(/deck|ally|legion|handheld/.test(n))return['deck'];if(/pc|windows|linux|mac/.test(n))return['pc'];return['cart',name.replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()]}
 function lnchSymOf(name){const r=LNCHSYM.find(x=>x[0].test(name||''));if(!r)return null;return Array.isArray(r[1])?r[1]:[r[1]]}
@@ -2094,6 +2112,9 @@ function openSettings(msg){
  <div class="codebox"><textarea id="wcode" readonly spellcheck="false" aria-label="Proxy code">${esc(WORKER_CODE)}</textarea><button class="btn ghost sm" data-act="copyworker">${ico('copy')}Copy code</button></div>
  <p class="hint">It only talks to SteamGridDB and RAWG, so nobody else can use it for anything. Your keys pass only through your own proxy. Cloudflare's free plan allows 100,000 requests a day.</p>
  </details>
+ <details class="guide biguide"><summary>${ico('image')}Badge icons — use your own pictures</summary>
+ <p class="hint">Upload a picture (a transparent background looks best) and it replaces that console's or launcher's symbol in the corner of your posters. Generation numbers like PS5's 5 still show in the corner.</p>
+ <div class="bigrid" id="biGrid">${biRowsHTML()}</div></details>
  <div id="kRes" class="note" style="display:none"></div>
  <p class="hint">Keys stay in this browser and are left out of backups. HowLongToBeat has no public API, so its times are entered by hand from the HLTB button on each game.</p></div>
  <div class="df"><button class="btn ghost" data-act="testkeys">${ico('spark')}Test</button><button class="btn" data-act="savekeys">${ico('check')}Save</button></div></div>`)}
