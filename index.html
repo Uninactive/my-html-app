@@ -2155,7 +2155,7 @@ let edit=null,dirty=false;
 function openEditor(id){
  const g=id?games.find(x=>x.id===id):null;
  edit=g?JSON.parse(JSON.stringify(g)):fresh();edit._new=!g;dirty=false;
- if(!g){if(F.status.length===1)edit.status=F.status[0];if(F.prio.length===1)edit.priority=+F.prio[0];if(F.kind.length===1&&F.kind[0]!=='game'){}}
+ if(!g){edit.status=F.status.length===1?F.status[0]:'';if(F.prio.length===1)edit.priority=+F.prio[0];if(F.kind.length===1&&F.kind[0]!=='game'){}}
  openOv(`<div class="modal" role="dialog" aria-label="Game details" id="edm"></div>`,()=>{if(dirty&&!confirmLeave())return false});
  drawEditor();if(!g)setTimeout(()=>$('#edTitle')?.focus(),60)}
 function confirmLeave(){if($('#leave'))return true;const h=$('.ed-h');const d=document.createElement('div');d.id='leave';d.style.cssText='display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-weight:600;flex-wrap:wrap';d.innerHTML=`<span style="flex:1">Unsaved changes</span><button class="btn ghost" data-act="discard">Discard</button><button class="btn" data-act="save">${ico('check')}Save</button>`;h.after(d);return false}
@@ -2563,7 +2563,7 @@ function goKid(id,kind){collect();
  const par=edit;if(par._new||dirty){par.copies=par.copies.filter(c=>!copyEmpty(c));saveGame(par);dirty=false}
  const pid=par.id;closeOv(true);
  if(id){openEditor(id);edit._ret=pid;return}
- const c=fresh();c.kind=kind||'dlc';c.parent=pid;const pp=vals(par,'platform')[0];c.copies=c.kind==='mod'||c.kind==='inc'?[]:[{...blankCopy(),platform:pp||''}];if(c.kind==='inc'){c.status=par.status==='wish'?'wish':'backlog'}
+ const c=fresh();c.status='';c.kind=kind||'dlc';c.parent=pid;const pp=vals(par,'platform')[0];c.copies=c.kind==='mod'||c.kind==='inc'?[]:[{...blankCopy(),platform:pp||''}];if(c.kind==='inc'){c.status=par.status==='wish'?'wish':'backlog'}
  c.genres=[...par.genres];c.franchise=par.franchise;c.developer=par.developer;
  edit=c;edit._new=true;edit._ret=pid;dirty=false;
  openOv(`<div class="modal" role="dialog" aria-label="Details" id="edm"></div>`,()=>{if(dirty&&!confirmLeave())return false});drawEditor();setTimeout(()=>$('#edTitle')?.focus(),60)}
